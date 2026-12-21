@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { getDatabaseInfo } from '@/db/queries/devInfo';
+import { setOnboardingDone } from '@/db/queries/settings';
 import { Text } from '@/components/Text';
 import { useThemeStore } from '@/store/theme';
 import type { ColorMode, ThemeId } from '@/theme/tokens';
@@ -103,6 +104,12 @@ export default function ThemeDevScreen() {
             </View>
           ))}
         </Section>
+
+        <Pressable
+          onPress={() => setOnboardingDone(false)}
+          className="min-h-[48px] items-center justify-center rounded-full border border-outline-variant bg-surface">
+          <Text className="font-label text-label-lg text-on-surface">{t('dev.resetOnboarding')}</Text>
+        </Pressable>
 
         <Section title={t('language.title')}>
           <LanguagePicker />

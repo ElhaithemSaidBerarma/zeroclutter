@@ -24,3 +24,9 @@ export function incrementSetting(key: string): number {
   setSetting(key, String(next));
   return next;
 }
+
+const ONBOARDING_DONE = 'onboarding.done';
+
+/** Onboarding is shown only on first launch (task 1.1). */
+export const isOnboardingDone = () => getSetting(ONBOARDING_DONE) === '1';
+export const setOnboardingDone = (done: boolean) => setSetting(ONBOARDING_DONE, done ? '1' : '0');

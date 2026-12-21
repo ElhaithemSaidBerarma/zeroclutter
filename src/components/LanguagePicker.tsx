@@ -8,7 +8,7 @@ import { LANGUAGES, type Language } from '@/i18n/languages';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Text } from './Text';
 
-/** Three language choices; used in onboarding and Settings. */
+/** Segmented language picker, ported from the onboarding header in the Original design. */
 export function LanguagePicker() {
   const { t } = useTranslation();
   const current = useLanguage();
@@ -24,7 +24,9 @@ export function LanguagePicker() {
   const tNew = i18n.getFixedT(pending ?? current);
 
   return (
-    <View className="flex-row gap-gutter-sm">
+    <View
+      accessibilityRole="radiogroup"
+      className="flex-row items-center self-start rounded-full border border-outline-variant bg-surface p-1 shadow-sm">
       {LANGUAGES.map((language) => {
         const active = language === current;
         return (
@@ -33,13 +35,11 @@ export function LanguagePicker() {
             accessibilityRole="radio"
             accessibilityState={{ selected: active }}
             onPress={() => choose(language)}
-            className={`min-h-[48px] flex-1 items-center justify-center rounded-full border ${
-              active ? 'border-primary bg-primary' : 'border-outline-variant bg-surface'
-            }`}>
+            className={`min-h-10 items-center justify-center rounded-full px-3 ${active ? 'bg-keep' : ''}`}>
             {/* Each language is shown in its own name and font. */}
             <Text
-              className={`text-label-lg ${language === 'ar' ? 'font-arabic' : 'font-label'} ${
-                active ? 'text-on-primary' : 'text-on-surface'
+              className={`${language === 'ar' ? 'font-arabic text-arabic-md' : 'font-label text-label-sm'} ${
+                active ? 'text-on-keep' : 'text-on-surface-variant'
               }`}>
               {t(`language.${language}`)}
             </Text>

@@ -28,7 +28,8 @@
     "launches": "App launches",
     "migrations": "Migrations applied",
     "tables": "Tables",
-    "routes": "All screens (test)"
+    "routes": "All screens (test)",
+    "resetOnboarding": "Show onboarding again (test)"
   },
   "errors": {
     "databaseTitle": "Couldn't open your data"
@@ -48,5 +49,41 @@
     "stats": "Stats",
     "paywall": "ZeroClutter Pro",
     "settings": "Settings"
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "keepBadge": "KEEP",
+    "deleteBadge": "DELETE",
+    "swipeImageAlt": "A card being swiped between delete and keep",
+    "slide1Title": "Swipe to clean",
+    "slide1Body": "Right keeps, left deletes",
+    "photos": "Photos",
+    "photosBody": "Screenshots & camera roll",
+    "videos": "Videos",
+    "videosBody": "Heavy clips & recordings",
+    "files": "Files",
+    "filesBody": "PDFs, APKs & downloads",
+    "slide2Title": "Photos, videos and files",
+    "slide2Body": "Clean every corner of your phone in minutes.",
+    "privateBadge": "Offline & Private",
+    "slide3Title": "100% on your phone, nothing uploaded",
+    "slide3Body": "Your memories and documents stay strictly on your device.",
+    "next": "Next",
+    "getStarted": "Get started",
+    "slideLabel": "Slide {{n}}"
+  },
+  "permission": {
+    "imageAlt": "Phone with floating photos and a privacy shield",
+    "title": "Access your photos & videos",
+    "body": "ZeroClutter scans locally on your phone to help you reclaim space fast.",
+    "reasonBigFiles": "Find big files",
+    "reasonPrivate": "Nothing leaves your phone",
+    "reasonConfirm": "You confirm every delete",
+    "allow": "Allow access",
+    "photosOnly": "Choose photos only",
+    "deniedTitle": "Photo access is off",
+    "deniedBody": "ZeroClutter can only show photos you allow. Open Settings › Permissions › Photos and videos, then come back.",
+    "openSettings": "Open settings",
+    "notNow": "Not now"
   }
 }

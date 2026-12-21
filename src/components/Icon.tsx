@@ -1,4 +1,5 @@
 import { SymbolView } from 'expo-symbols';
+import { I18nManager } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ColorToken } from '@/theme/tokens';
@@ -12,6 +13,16 @@ const ICONS = {
   park: { android: 'park', ios: 'tree' },
   delete: { android: 'delete', ios: 'trash' },
   bar_chart: { android: 'bar_chart', ios: 'chart.bar' },
+  photo_library: { android: 'photo_library', ios: 'photo.on.rectangle' },
+  videocam: { android: 'videocam', ios: 'video' },
+  description: { android: 'description', ios: 'doc.text' },
+  lock: { android: 'lock', ios: 'lock.fill' },
+  arrow_forward: { android: 'arrow_forward', ios: 'arrow.right' },
+  folder_zip: { android: 'folder_zip', ios: 'doc.zipper' },
+  verified_user: { android: 'verified_user', ios: 'checkmark.shield' },
+  check_circle: { android: 'check_circle', ios: 'checkmark.circle' },
+  no_photography: { android: 'no_photography', ios: 'camera.badge.ellipsis' },
+  settings: { android: 'settings', ios: 'gearshape' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
@@ -21,9 +32,18 @@ type Props = {
   /** Theme color token, e.g. 'primary' or 'on-surface-variant'. */
   color?: ColorToken;
   size?: number;
+  /** Flip horizontally in Arabic (arrows). */
+  mirrorInRTL?: boolean;
 };
 
-export function Icon({ name, color = 'on-surface', size = 24 }: Props) {
+export function Icon({ name, color = 'on-surface', size = 24, mirrorInRTL = false }: Props) {
   const { colors } = useTheme();
-  return <SymbolView name={ICONS[name]} tintColor={colors[color]} size={size} />;
+  return (
+    <SymbolView
+      name={ICONS[name]}
+      tintColor={colors[color]}
+      size={size}
+      style={mirrorInRTL && I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
+    />
+  );
 }

@@ -28,7 +28,8 @@
     "launches": "Lancements de l'app",
     "migrations": "Migrations appliquées",
     "tables": "Tables",
-    "routes": "Tous les écrans (test)"
+    "routes": "Tous les écrans (test)",
+    "resetOnboarding": "Revoir l’accueil (test)"
   },
   "errors": {
     "databaseTitle": "Impossible d'ouvrir vos données"
@@ -48,5 +49,41 @@
     "stats": "Statistiques",
     "paywall": "ZeroClutter Pro",
     "settings": "Réglages"
+  },
+  "onboarding": {
+    "skip": "Passer",
+    "keepBadge": "GARDER",
+    "deleteBadge": "SUPPRIMER",
+    "swipeImageAlt": "Une carte balayée entre supprimer et garder",
+    "slide1Title": "Balayez pour nettoyer",
+    "slide1Body": "À droite on garde, à gauche on supprime",
+    "photos": "Photos",
+    "photosBody": "Captures d'écran et pellicule",
+    "videos": "Vidéos",
+    "videosBody": "Clips lourds et enregistrements",
+    "files": "Fichiers",
+    "filesBody": "PDF, APK et téléchargements",
+    "slide2Title": "Photos, vidéos et fichiers",
+    "slide2Body": "Nettoyez chaque recoin de votre téléphone en quelques minutes.",
+    "privateBadge": "Hors ligne et privé",
+    "slide3Title": "100 % sur votre téléphone, rien n’est envoyé",
+    "slide3Body": "Vos souvenirs et documents restent uniquement sur votre appareil.",
+    "next": "Suivant",
+    "getStarted": "Commencer",
+    "slideLabel": "Diapositive {{n}}"
+  },
+  "permission": {
+    "imageAlt": "Téléphone avec des photos flottantes et un bouclier de confidentialité",
+    "title": "Accédez à vos photos et vidéos",
+    "body": "ZeroClutter analyse tout sur votre téléphone pour vous aider à libérer de l’espace rapidement.",
+    "reasonBigFiles": "Trouvez les gros fichiers",
+    "reasonPrivate": "Rien ne quitte votre téléphone",
+    "reasonConfirm": "Vous confirmez chaque suppression",
+    "allow": "Autoriser l’accès",
+    "photosOnly": "Photos uniquement",
+    "deniedTitle": "L’accès aux photos est désactivé",
+    "deniedBody": "ZeroClutter ne peut afficher que les photos que vous autorisez. Ouvrez Réglages › Autorisations › Photos et vidéos, puis revenez.",
+    "openSettings": "Ouvrir les réglages",
+    "notNow": "Plus tard"
   }
 }
