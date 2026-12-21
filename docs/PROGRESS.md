@@ -7,7 +7,7 @@ Current task = the first unticked one.
 - [x] 0.1 Scaffold the Expo app
 - [x] 0.2 Theme system (both themes)
 - [x] 0.3 Languages and RTL
-- [ ] 0.4 Database
+- [x] 0.4 Database
 - [ ] 0.5 Navigation shell
 
 ## Phase 1: Core photo swipe (docs/tasks/phase-1-core-swipe.md)
@@ -46,3 +46,4 @@ Current task = the first unticked one.
 - 2026-12-21 · 0.1 · Expo SDK 58 + NativeWind 4, EAS dev build (cloud), app renamed ZeroClutter (com.madebyinfinite.zeroclutter), Original set as primary theme; tested on owner's phone via tunnel (`npx expo start --dev-client --tunnel`)
 - 2026-12-21 · 0.2 · Tokens follow Original names (bg-surface, text-on-surface…); Electric Myth mapped to same slots + a dark palette we designed; 11 font files; choice saved in expo-sqlite kv; tested on phone
 - 2026-12-21 · 0.3 · i18next en/fr/ar, phone language default; Arabic = RTL via I18nManager + app restart behind a rounded ConfirmDialog; Arabic fonts per role; shared Text fixes Arabic line height
+- 2026-12-21 · 0.4 · drizzle schema 10 tables, migrations run on start (packed by scripts/build-migrations.js, `npm run db:generate`), query helpers; launch counter verified on phone across restarts

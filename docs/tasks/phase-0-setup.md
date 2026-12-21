@@ -44,7 +44,7 @@ Done when:
 - Migrations run on app start. Small typed query helpers in `src/db/queries/`.
 
 Done when:
-- [ ] App starts with a fresh database and with an existing one (migration runs once).
+- [x] App starts with a fresh database and with an existing one (migration runs once).
 
 ## 0.5 Navigation shell
 
