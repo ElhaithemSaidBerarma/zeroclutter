@@ -6,8 +6,12 @@ import { ScreenPlaceholder } from '@/components/ScreenPlaceholder';
 import { Text } from '@/components/Text';
 
 // Temporary links to every route so they can be checked on the phone (task 0.5).
+// Windows typegen bug in Expo: folder index routes are typed as '/onboarding/index' (it strips
+// '/index' before converting '\' to '/'), but the real URL is '/onboarding'. Hence the cast.
+const ONBOARDING = '/onboarding' as Href;
+
 const DEV_LINKS = [
-  ['/onboarding/index', 'screens.onboarding'],
+  [ONBOARDING, 'screens.onboarding'],
   ['/permission', 'screens.permission'],
   [{ pathname: '/swipe/[deckId]', params: { deckId: 'all' } }, 'screens.swipe'],
   ['/success', 'screens.success'],
