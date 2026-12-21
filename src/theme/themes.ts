@@ -89,6 +89,38 @@ const electricMyth: Palette = {
   'on-lavender': '#0500AB',
 };
 
+// Electric Myth dark: not in the Stitch design, made by us in the same style (owner request,
+// 2026-12-21). Ink canvas, paper text and 1px paper rules, a lighter cobalt so it reads on ink,
+// vermilion still only for delete.
+const electricMythDark: Palette = {
+  background: '#0A0A33', // ink
+  'on-background': '#F3F2EE', // paper
+  surface: '#0A0A33',
+  'on-surface': '#F3F2EE',
+  'surface-container': '#16164A',
+  'on-surface-variant': '#C4C8FF', // cobalt-tint
+  outline: '#8B8BB0',
+  'outline-variant': '#F3F2EE', // 1px paper rules
+  primary: '#5B63FF', // cobalt-soft
+  'on-primary': '#FFFFFF',
+  'primary-container': '#0500AB', // cobalt-deep
+  'on-primary-container': '#E0E0FF', // cobalt-wash
+  keep: '#5B63FF',
+  'on-keep': '#FFFFFF',
+  delete: '#FF4B1F', // vermilion
+  'on-delete': '#FFFFFF',
+  'delete-container': '#4A1405',
+  'on-delete-container': '#FFD2C4',
+  unsure: '#F3F2EE',
+  'on-unsure': '#0A0A33',
+  'unsure-container': '#16164A',
+  'on-unsure-container': '#F3F2EE',
+  sky: '#373CFF', // cobalt-mid
+  'on-sky': '#FFFFFF',
+  lavender: '#0500AB',
+  'on-lavender': '#E0E0FF',
+};
+
 const originalFonts: Record<FontToken, FontFamily> = {
   display: 'Inter_800ExtraBold',
   headline: 'Inter_700Bold',
@@ -119,9 +151,8 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
   },
   electricMyth: {
     id: 'electricMyth',
-    // Electric Myth has a single paper/cobalt scheme, so dark mode keeps it.
     light: electricMyth,
-    dark: electricMyth,
+    dark: electricMythDark,
     fonts: electricMythFonts,
     radii: { sm: 4, DEFAULT: 4, md: 6, lg: 6, xl: 6 },
   },

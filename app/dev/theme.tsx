@@ -122,8 +122,10 @@ export default function ThemeDevScreen() {
         <Section title="Radii">
           <View className="flex-row flex-wrap gap-gutter-md">
             {RADII.map(([name, cls]) => (
-              <View key={name} className={`h-16 w-16 items-center justify-center border border-outline-variant bg-surface-container ${cls}`}>
-                <Text className="font-label text-label-sm text-on-surface">{name}</Text>
+              <View key={name} className={`h-16 w-20 items-center justify-center px-gutter-xs border border-outline-variant bg-surface-container ${cls}`}>
+                <Text numberOfLines={1} adjustsFontSizeToFit className="font-label text-label-sm text-on-surface">
+                  {name}
+                </Text>
               </View>
             ))}
           </View>
