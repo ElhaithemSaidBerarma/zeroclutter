@@ -6,6 +6,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
 import { useFitSize } from '@/hooks/useFitSize';
+import { useTheme } from '@/theme/ThemeProvider';
 import type { ColorToken } from '@/theme/tokens';
 
 function SlideText({ title, body }: { title: string; body: string }) {
@@ -29,6 +30,7 @@ function useCardSize() {
 
 export function SwipeSlide() {
   const { t } = useTranslation();
+  const { definition } = useTheme();
   const size = useCardSize();
   return (
     <View className="items-center gap-6">
@@ -39,7 +41,7 @@ export function SwipeSlide() {
           source={require('../../../assets/images/onboarding-swipe.webp')}
           contentFit="cover"
           accessibilityLabel={t('onboarding.swipeImageAlt')}
-          className="h-full w-full rounded-lg"
+          style={{ width: '100%', height: '100%', borderRadius: definition.radii.lg }}
         />
         <View className="absolute right-5 top-5 rotate-6 rounded-full bg-keep px-3 py-1 shadow-sm">
           <Text className="font-label text-label-sm text-on-keep">{t('onboarding.keepBadge')}</Text>

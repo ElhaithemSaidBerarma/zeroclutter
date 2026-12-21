@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, ScrollView, View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -12,8 +12,8 @@ import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
 import { HOME_ROUTE } from '@/constants/routes';
 import { setOnboardingDone } from '@/db/queries/settings';
-import { useFitSize } from '@/hooks/useFitSize';
 import { getMediaAccess, openAppSettings, requestMediaAccess } from '@/services/media';
+import { useTheme } from '@/theme/ThemeProvider';
 
 const REASONS: { icon: IconName; key: 'reasonBigFiles' | 'reasonPrivate' | 'reasonConfirm' }[] = [
   { icon: 'folder_zip', key: 'reasonBigFiles' },
@@ -30,9 +30,7 @@ export default function PermissionScreen() {
   const { t } = useTranslation();
   const [denied, setDenied] = useState(false);
   const [busy, setBusy] = useState(false);
-  // Design: h-56 (224px). Shrinks on shorter phones so both buttons stay on screen.
-  // ~600px = texts, reasons card, buttons, paddings and gaps.
-  const imageHeight = useFitSize(600, 224, 96);
+  const { definition } = useTheme();
 
   // Coming back from the phone's Settings: continue if access was turned on there.
   useEffect(() => {
@@ -59,7 +57,7 @@ export default function PermissionScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <ScrollView contentContainerClassName="min-h-full justify-between gap-6 px-page-margin py-6">
+      <View className="flex-1 justify-between gap-6 px-page-margin py-6">
         <View className="flex-1 justify-center gap-6">
           {denied ? (
             <View className="w-full items-center rounded-xl border border-outline-variant/50 bg-surface p-6 shadow-md">
@@ -68,13 +66,14 @@ export default function PermissionScreen() {
               </View>
             </View>
           ) : (
-            <View className="w-full overflow-hidden rounded-xl border border-outline-variant/50 bg-surface p-4 shadow-md">
+            // Design: image h-56 (224px) + p-4. The card takes the space left on screen, up to that
+            // size, so both buttons stay visible on shorter phones (no scrolling).
+            <View className="max-h-[256px] min-h-[120px] w-full flex-1 overflow-hidden rounded-xl border border-outline-variant/50 bg-surface p-4 shadow-md">
               <Image
                 source={require('../assets/images/permission.webp')}
                 contentFit="cover"
                 accessibilityLabel={t('permission.imageAlt')}
-                style={{ height: imageHeight }}
-                className="w-full rounded-lg"
+                style={{ width: '100%', height: '100%', borderRadius: definition.radii.lg }}
               />
             </View>
           )}
@@ -120,7 +119,7 @@ export default function PermissionScreen() {
             </>
           )}
         </View>
-      </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }
