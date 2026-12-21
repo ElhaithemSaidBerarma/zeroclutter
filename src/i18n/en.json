@@ -23,6 +23,13 @@
     "sample": "Swipe to clean 3.4 GB",
     "delete": "Delete",
     "unsure": "Unsure",
-    "keep": "Keep"
+    "keep": "Keep",
+    "database": "Database",
+    "launches": "App launches",
+    "migrations": "Migrations applied",
+    "tables": "Tables"
+  },
+  "errors": {
+    "databaseTitle": "Couldn't open your data"
   }
 }

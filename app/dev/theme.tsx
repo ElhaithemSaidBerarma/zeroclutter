@@ -4,6 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LanguagePicker } from '@/components/LanguagePicker';
+import { getDatabaseInfo } from '@/db/queries/devInfo';
 import { Text } from '@/components/Text';
 import { useThemeStore } from '@/store/theme';
 import type { ColorMode, ThemeId } from '@/theme/tokens';
@@ -81,11 +82,27 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function ThemeDevScreen() {
   const { t } = useTranslation();
   const { themeId, colorMode, setTheme, setColorMode } = useThemeStore();
+  const dbInfo = getDatabaseInfo();
 
   return (
     <SafeAreaView className="flex-1 bg-background">
       <ScrollView contentContainerClassName="gap-section px-page-margin py-gutter-xl">
         <Text className="font-headline text-headline-lg text-on-background">{t('dev.tokensTitle')}</Text>
+
+        <Section title={t('dev.database')}>
+          {(
+            [
+              ['launches', dbInfo.launches],
+              ['migrations', dbInfo.migrations],
+              ['tables', dbInfo.tables],
+            ] as const
+          ).map(([key, value]) => (
+            <View key={key} className="flex-row justify-between">
+              <Text className="font-body text-body-md text-on-surface-variant">{t(`dev.${key}`)}</Text>
+              <Text className="font-title text-title-md tabular-nums text-on-surface">{value}</Text>
+            </View>
+          ))}
+        </Section>
 
         <Section title={t('language.title')}>
           <LanguagePicker />

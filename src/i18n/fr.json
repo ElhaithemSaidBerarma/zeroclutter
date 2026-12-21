@@ -23,6 +23,13 @@
     "sample": "Balayez pour libérer 3,4 Go",
     "delete": "Supprimer",
     "unsure": "Plus tard",
-    "keep": "Garder"
+    "keep": "Garder",
+    "database": "Base de données",
+    "launches": "Lancements de l'app",
+    "migrations": "Migrations appliquées",
+    "tables": "Tables"
+  },
+  "errors": {
+    "databaseTitle": "Impossible d'ouvrir vos données"
   }
 }

@@ -1,0 +1,33 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '../client';
+import { decisions, pendingDeletes, type DecisionValue } from '../schema';
+
+/**
+ * Record a swipe. A delete only QUEUES the item in the bin (pending_deletes);
+ * nothing is removed from the phone here (CLAUDE.md safety rules).
+ */
+export function recordDecision(itemId: number, decision: DecisionValue, deckId?: number): void {
+  db.transaction((tx) => {
+    tx.insert(decisions)
+      .values({ itemId, decision, deckId, decidedAt: new Date() })
+      .onConflictDoUpdate({ target: decisions.itemId, set: { decision, deckId, decidedAt: new Date() } })
+      .run();
+    if (decision === 'delete') {
+      tx.insert(pendingDeletes)
+        .values({ itemId, status: 'queued', queuedAt: new Date() })
+        .onConflictDoUpdate({ target: pendingDeletes.itemId, set: { status: 'queued', queuedAt: new Date() } })
+        .run();
+    } else {
+      tx.delete(pendingDeletes).where(eq(pendingDeletes.itemId, itemId)).run();
+    }
+  });
+}
+
+/** Undo a swipe: forget the decision and take the item out of the bin. */
+export function undoDecision(itemId: number): void {
+  db.transaction((tx) => {
+    tx.delete(decisions).where(eq(decisions.itemId, itemId)).run();
+    tx.delete(pendingDeletes).where(eq(pendingDeletes.itemId, itemId)).run();
+  });
+}
