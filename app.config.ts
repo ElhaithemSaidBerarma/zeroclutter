@@ -2,11 +2,15 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 // Decision D13: the app name lives here (and in i18n key `app.name`). Rename in one place.
 // The app reads it at runtime via expo-constants (Constants.expoConfig.name).
-const APP_NAME = 'SwipeClean';
+// Name under the icon on the phone (launchers cut long names at ~12 characters).
+const APP_NAME = 'ZeroClutter';
+// Full title for the Play Store / App Store listing.
+export const STORE_TITLE = 'ZeroClutter: Swipe Photo Cleaner';
+// Internal Expo project slug, linked to the EAS project. Not shown to users; leave as is.
 const APP_SLUG = 'swipeclean';
-const APP_SCHEME = 'swipeclean';
-// TODO(owner): confirm the Android package / iOS bundle id before the first build. Hard to change after launch.
-const APP_ID = 'com.changeme.swipeclean';
+const APP_SCHEME = 'zeroclutter';
+// Android package / iOS bundle id. Never change after the first store upload.
+const APP_ID = 'com.madebyinfinite.zeroclutter';
 const EAS_PROJECT_ID = '6daef560-6ad5-4995-af38-dc54ded77915';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({

@@ -16,4 +16,4 @@ The AI must follow these. Only the owner changes this file.
 | D10 | Mascot Zitouna (olive tree). Daily goal 50 swipes or 100 MB. 7 stages. Wilts after 2 missed days, dies after 4 | Garden streak mechanic |
 | D11 | Notifications are local only, opt-in, max 1/day (2 if streak at risk), quiet hours 22:00-09:00, back off after 3 ignored | Fun without being spam |
 | D12 | Storage map: Android maps all shared storage (needs All files access); iPhone maps the photo library only | Apple doesn't allow file scanning |
-| D13 | App name is not final ("SwipeClean" is taken). Keep the name in one place: `app.config.ts` + i18n key `app.name` | Easy rename later |
+| D13 | App name: **ZeroClutter** (store title "ZeroClutter: Swipe Photo Cleaner"), package `com.madebyinfinite.zeroclutter` (owner, 2026-12-21). Formerly: app name is not final ("SwipeClean" is taken). Keep the name in one place: `app.config.ts` + i18n key `app.name` | Easy rename later |
