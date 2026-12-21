@@ -8,7 +8,7 @@ Current task = the first unticked one.
 - [x] 0.2 Theme system (both themes)
 - [x] 0.3 Languages and RTL
 - [x] 0.4 Database
-- [ ] 0.5 Navigation shell
+- [x] 0.5 Navigation shell
 
 ## Phase 1: Core photo swipe (docs/tasks/phase-1-core-swipe.md)
 - [ ] 1.1 Onboarding and permission screens
@@ -47,3 +47,4 @@ Current task = the first unticked one.
 - 2026-12-21 · 0.2 · Tokens follow Original names (bg-surface, text-on-surface…); Electric Myth mapped to same slots + a dark palette we designed; 11 font files; choice saved in expo-sqlite kv; tested on phone
 - 2026-12-21 · 0.3 · i18next en/fr/ar, phone language default; Arabic = RTL via I18nManager + app restart behind a rounded ConfirmDialog; Arabic fonts per role; shared Text fixes Arabic line height
 - 2026-12-21 · 0.4 · drizzle schema 10 tables, migrations run on start (packed by scripts/build-migrations.js, `npm run db:generate`), query helpers; launch counter verified on phone across restarts
+- 2026-12-22 · 0.5 · 5 tabs (Home, Decks, Map, Garden, Bin) per Original's 5-tab nav; Stats opens from Home; all routes open on phone (placeholders)

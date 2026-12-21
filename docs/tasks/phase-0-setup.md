@@ -52,4 +52,4 @@ Done when:
 - Each screen shows only its title for now. Tab bar styled from the primary theme's HTML.
 
 Done when:
-- [ ] All tabs and routes open without errors on the phone.
+- [x] All tabs and routes open without errors on the phone.
