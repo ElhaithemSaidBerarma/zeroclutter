@@ -26,8 +26,8 @@ Done when:
 - Build a temporary `/dev/theme` screen showing all tokens and both fonts, with a toggle.
 
 Done when:
-- [ ] Toggling the theme on the dev screen changes colors and fonts instantly.
-- [ ] No hex color appears outside `src/theme/`.
+- [x] Toggling the theme on the dev screen changes colors and fonts instantly.
+- [x] No hex color appears outside `src/theme/`.
 
 ## 0.3 Languages and RTL
 
