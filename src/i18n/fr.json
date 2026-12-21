@@ -70,7 +70,8 @@
     "slide3Body": "Vos souvenirs et documents restent uniquement sur votre appareil.",
     "next": "Suivant",
     "getStarted": "Commencer",
-    "slideLabel": "Diapositive {{n}}"
+    "slideLabel": "Diapositive {{n}}",
+    "privacyImageAlt": "Un téléphone protégé par un cadenas, avec des photos et un document"
   },
   "permission": {
     "imageAlt": "Téléphone avec des photos flottantes et un bouclier de confidentialité",

@@ -110,16 +110,24 @@ export function MediaTypesSlide() {
   );
 }
 
+// Design has only a lock icon here; owner asked for an illustration (designs/onboarding-privacy,
+// generated in the same style as slide 1). The "Offline & Private" badge is kept on the card.
 export function PrivacySlide() {
   const { t } = useTranslation();
+  const { definition } = useTheme();
   const size = useCardSize();
   return (
     <View className="items-center gap-6">
-      <View style={{ width: size, height: size }} className={`${CARD} items-center justify-center gap-4 p-6`}>
-        <View className="h-24 w-24 items-center justify-center rounded-full bg-primary-container">
-          <Icon name="lock" color="on-primary-container" size={40} />
-        </View>
-        <View className="rounded-full bg-keep px-4 py-1.5">
+      <View
+        style={{ width: size, height: size }}
+        className={`${CARD} relative items-center justify-center overflow-hidden p-4`}>
+        <Image
+          source={require('../../../assets/images/onboarding-privacy.webp')}
+          contentFit="cover"
+          accessibilityLabel={t('onboarding.privacyImageAlt')}
+          style={{ width: '100%', height: '100%', borderRadius: definition.radii.lg }}
+        />
+        <View className="absolute bottom-5 self-center rounded-full bg-keep px-4 py-1.5 shadow-sm">
           <Text className="font-label text-label-sm text-on-keep">{t('onboarding.privateBadge')}</Text>
         </View>
       </View>

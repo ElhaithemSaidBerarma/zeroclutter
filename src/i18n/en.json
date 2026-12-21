@@ -70,7 +70,8 @@
     "slide3Body": "Your memories and documents stay strictly on your device.",
     "next": "Next",
     "getStarted": "Get started",
-    "slideLabel": "Slide {{n}}"
+    "slideLabel": "Slide {{n}}",
+    "privacyImageAlt": "A phone protected by a padlock, with photos and a document"
   },
   "permission": {
     "imageAlt": "Phone with floating photos and a privacy shield",
