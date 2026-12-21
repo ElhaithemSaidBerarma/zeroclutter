@@ -4,7 +4,7 @@ The AI ticks a task only when every item in its "Done when" list is true, then a
 Current task = the first unticked one.
 
 ## Phase 0: Setup (docs/tasks/phase-0-setup.md)
-- [ ] 0.1 Scaffold the Expo app
+- [x] 0.1 Scaffold the Expo app
 - [ ] 0.2 Theme system (both themes)
 - [ ] 0.3 Languages and RTL
 - [ ] 0.4 Database
@@ -43,3 +43,4 @@ Current task = the first unticked one.
 
 ## Log
 <!-- one line per finished task: date, task, short note -->
+- 2026-12-21 · 0.1 · Expo SDK 58 + NativeWind 4, EAS dev build (cloud), app renamed ZeroClutter (com.madebyinfinite.zeroclutter), Original set as primary theme; tested on owner's phone via tunnel (`npx expo start --dev-client --tunnel`)

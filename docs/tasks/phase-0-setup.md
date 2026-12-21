@@ -12,9 +12,9 @@ Goal: an empty but correctly configured Expo app that runs on a real Android pho
 - Init Git with a proper .gitignore.
 
 Done when:
-- [ ] `npx expo start --dev-client` runs the app on the owner's Android phone (development build made with EAS or `npx expo run:android`).
-- [ ] `npx tsc --noEmit` passes.
-- [ ] First Git commit made.
+- [x] `npx expo start --dev-client` runs the app on the owner's Android phone (development build made with EAS or `npx expo run:android`).
+- [x] `npx tsc --noEmit` passes.
+- [x] First Git commit made.
 
 ## 0.2 Theme system (both themes)
 
