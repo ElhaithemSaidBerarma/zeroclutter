@@ -6,7 +6,7 @@ Current task = the first unticked one.
 ## Phase 0: Setup (docs/tasks/phase-0-setup.md)
 - [x] 0.1 Scaffold the Expo app
 - [x] 0.2 Theme system (both themes)
-- [ ] 0.3 Languages and RTL
+- [x] 0.3 Languages and RTL
 - [ ] 0.4 Database
 - [ ] 0.5 Navigation shell
 
@@ -45,3 +45,4 @@ Current task = the first unticked one.
 <!-- one line per finished task: date, task, short note -->
 - 2026-12-21 · 0.1 · Expo SDK 58 + NativeWind 4, EAS dev build (cloud), app renamed ZeroClutter (com.madebyinfinite.zeroclutter), Original set as primary theme; tested on owner's phone via tunnel (`npx expo start --dev-client --tunnel`)
 - 2026-12-21 · 0.2 · Tokens follow Original names (bg-surface, text-on-surface…); Electric Myth mapped to same slots + a dark palette we designed; 11 font files; choice saved in expo-sqlite kv; tested on phone
+- 2026-12-21 · 0.3 · i18next en/fr/ar, phone language default; Arabic = RTL via I18nManager + app restart behind a rounded ConfirmDialog; Arabic fonts per role; shared Text fixes Arabic line height

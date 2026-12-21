@@ -1,9 +1,10 @@
 // Temporary developer screen (tasks 0.2–0.3): shows every theme token. Removed before launch.
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LanguagePicker } from '@/components/LanguagePicker';
+import { Text } from '@/components/Text';
 import { useThemeStore } from '@/store/theme';
 import type { ColorMode, ThemeId } from '@/theme/tokens';
 

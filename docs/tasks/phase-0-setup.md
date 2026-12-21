@@ -36,7 +36,7 @@ Done when:
 - Language picker component (used later in onboarding and Settings).
 
 Done when:
-- [ ] Switching to Arabic mirrors the dev screen and uses the Arabic font.
+- [x] Switching to Arabic mirrors the dev screen and uses the Arabic font.
 
 ## 0.4 Database
 

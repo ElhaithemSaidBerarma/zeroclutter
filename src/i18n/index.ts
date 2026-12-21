@@ -1,7 +1,7 @@
 import { reloadAppAsync } from 'expo';
 import i18n from 'i18next';
 import { initReactI18next, useTranslation } from 'react-i18next';
-import { Alert, I18nManager } from 'react-native';
+import { I18nManager } from 'react-native';
 
 import { useLanguageStore } from '@/store/language';
 
@@ -36,26 +36,14 @@ i18n.use(initReactI18next).init({
 /** True when switching to this language needs a restart (Arabic ↔ others). */
 export const needsRestart = (language: Language) => isRTLLanguage(language) !== I18nManager.isRTL;
 
-async function applyLanguage(language: Language) {
+/**
+ * Switch language. Same direction (English ↔ French) is instant.
+ * A direction change (Arabic ↔ others) restarts the app: ask first (LanguagePicker does).
+ */
+export async function changeLanguage(language: Language) {
   useLanguageStore.getState().setLanguage(language);
   await i18n.changeLanguage(language);
   if (applyDirection(language)) await reloadAppAsync('Text direction changed');
-}
-
-/**
- * Switch language. Same direction (English ↔ French): instant.
- * Direction change (Arabic ↔ others): asks first, in the new language, then restarts.
- */
-export function changeLanguage(language: Language) {
-  if (!needsRestart(language)) {
-    void applyLanguage(language);
-    return;
-  }
-  const tNew = i18n.getFixedT(language);
-  Alert.alert(tNew('language.restartTitle'), tNew('language.restartMessage'), [
-    { text: tNew('language.restartCancel'), style: 'cancel' },
-    { text: tNew('language.restartConfirm'), onPress: () => void applyLanguage(language) },
-  ]);
 }
 
 /** Current language, typed. */
