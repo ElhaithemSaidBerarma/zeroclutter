@@ -27,9 +27,26 @@
     "database": "Database",
     "launches": "App launches",
     "migrations": "Migrations applied",
-    "tables": "Tables"
+    "tables": "Tables",
+    "routes": "All screens (test)"
   },
   "errors": {
     "databaseTitle": "Couldn't open your data"
+  },
+  "tabs": {
+    "home": "Home",
+    "decks": "Decks",
+    "map": "Map",
+    "garden": "Garden",
+    "bin": "Bin"
+  },
+  "screens": {
+    "onboarding": "Welcome",
+    "permission": "Permission",
+    "swipe": "Swipe",
+    "success": "Success",
+    "stats": "Stats",
+    "paywall": "ZeroClutter Pro",
+    "settings": "Settings"
   }
 }

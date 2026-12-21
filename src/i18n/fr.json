@@ -27,9 +27,26 @@
     "database": "Base de données",
     "launches": "Lancements de l'app",
     "migrations": "Migrations appliquées",
-    "tables": "Tables"
+    "tables": "Tables",
+    "routes": "Tous les écrans (test)"
   },
   "errors": {
     "databaseTitle": "Impossible d'ouvrir vos données"
+  },
+  "tabs": {
+    "home": "Accueil",
+    "decks": "Piles",
+    "map": "Carte",
+    "garden": "Jardin",
+    "bin": "Corbeille"
+  },
+  "screens": {
+    "onboarding": "Bienvenue",
+    "permission": "Autorisation",
+    "swipe": "Tri",
+    "success": "Terminé",
+    "stats": "Statistiques",
+    "paywall": "ZeroClutter Pro",
+    "settings": "Réglages"
   }
 }

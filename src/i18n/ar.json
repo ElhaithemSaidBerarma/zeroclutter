@@ -27,9 +27,26 @@
     "database": "قاعدة البيانات",
     "launches": "مرات تشغيل التطبيق",
     "migrations": "الترحيلات المطبّقة",
-    "tables": "الجداول"
+    "tables": "الجداول",
+    "routes": "كل الشاشات (اختبار)"
   },
   "errors": {
     "databaseTitle": "تعذّر فتح بياناتك"
+  },
+  "tabs": {
+    "home": "الرئيسية",
+    "decks": "المجموعات",
+    "map": "الخريطة",
+    "garden": "الحديقة",
+    "bin": "السلة"
+  },
+  "screens": {
+    "onboarding": "الترحيب",
+    "permission": "الأذونات",
+    "swipe": "السحب",
+    "success": "تم التنظيف",
+    "stats": "الإحصائيات",
+    "paywall": "ZeroClutter Pro",
+    "settings": "الإعدادات"
   }
 }
