@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — SwipeClean</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'keep': '#2EE59D',
+        'on-keep': '#002112',
+        'delete': '#FF5A5F',
+        'on-delete': '#1A0002',
+        'unsure': '#FFB020',
+        'on-unsure': '#291800',
+        'sky': '#7CC4FA',
+        'on-sky': '#082032',
+        'lavender': '#C4B5FD',
+        'on-lavender': '#1E1338',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#0F1115',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F1115',
+        'light-surface-container': '#F0F2F5',
+        'light-on-surface-variant': '#45474B',
+        'light-outline': '#8F9096',
+        'light-outline-variant': '#E2E2E8',
+        'light-primary': '#007A50',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#BFFFD9',
+        'light-on-primary-container': '#002112',
+        'light-delete-container': '#FFEDEB',
+        'light-on-delete-container': '#92001B',
+        'light-unsure-container': '#FFEEDC',
+        'light-on-unsure-container': '#624000',
+        'dark-background': '#0F1115',
+        'dark-on-background': '#F7F8FA',
+        'dark-surface': '#181B20',
+        'dark-on-surface': '#F7F8FA',
+        'dark-surface-container': '#22262E',
+        'dark-on-surface-variant': '#AAABB0',
+        'dark-outline': '#5D5E63',
+        'dark-outline-variant': '#2F3035',
+        'dark-primary': '#2EE59D',
+        'dark-on-primary': '#002112',
+        'dark-primary-container': '#005234',
+        'dark-on-primary-container': '#BFFFD9',
+        'dark-delete-container': '#680010',
+        'dark-on-delete-container': '#FFDAD8',
+        'dark-unsure-container': '#442B00',
+        'dark-on-unsure-container': '#FFDDB1',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-swipe': '240ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-swipe': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-swipe': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-6 flex flex-col gap-5" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header with Back -->
+    <header class="flex items-center gap-3">
+      <a href="../home/Home.html" aria-label="Back to Home" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface shadow-sm border border-light-outline-variant/60 dark:border-dark-outline-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-headline text-headline-lg" data-design-text-token="headline-lg">Settings</h1>
+    </header>
+
+    <main class="flex flex-col gap-4">
+      <!-- Appearance & Language -->
+      <section class="rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col gap-1">
+        <button type="button" class="w-full min-h-12 flex items-center justify-between gap-3 py-2 text-left">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">translate</span>
+            <span class="font-title text-title-md" data-design-text-token="title-md">Language</span>
+          </div>
+          <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">English</span>
+        </button>
+
+        <div class="h-px bg-light-outline-variant/60 dark:bg-dark-outline-variant"></div>
+
+        <label class="w-full min-h-12 flex items-center justify-between gap-3 py-2 cursor-pointer">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">dark_mode</span>
+            <span class="font-title text-title-md" data-design-text-token="title-md">Dark theme</span>
+          </div>
+          <button id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Dark theme" class="switch-btn relative inline-flex items-center w-14 h-8 p-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant transition-colors duration-state-change">
+            <span class="switch-thumb w-6 h-6 rounded-full bg-light-surface shadow-sm transition-transform duration-state-change"></span>
+          </button>
+        </label>
+      </section>
+
+      <!-- Swiping & Safety -->
+      <section class="rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col gap-1">
+        <label class="w-full min-h-12 flex items-center justify-between gap-3 py-2 cursor-pointer">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-title text-title-md" data-design-text-token="title-md">Swipe direction swap</span>
+            <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Left-handed: left keeps, right deletes</span>
+          </div>
+          <button type="button" role="switch" aria-checked="false" aria-label="Swipe direction swap" class="switch-btn relative shrink-0 inline-flex items-center w-14 h-8 p-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant transition-colors duration-state-change">
+            <span class="switch-thumb w-6 h-6 rounded-full bg-light-surface shadow-sm transition-transform duration-state-change"></span>
+          </button>
+        </label>
+
+        <div class="h-px bg-light-outline-variant/60 dark:bg-dark-outline-variant"></div>
+
+        <label class="w-full min-h-12 flex items-center justify-between gap-3 py-2 cursor-pointer">
+          <span class="font-title text-title-md" data-design-text-token="title-md">Haptics</span>
+          <button type="button" role="switch" aria-checked="true" aria-label="Haptics" class="switch-btn relative inline-flex items-center justify-end w-14 h-8 p-1 rounded-full bg-keep transition-colors duration-state-change">
+            <span class="switch-thumb w-6 h-6 rounded-full bg-light-surface shadow-sm transition-transform duration-state-change"></span>
+          </button>
+        </label>
+
+        <div class="h-px bg-light-outline-variant/60 dark:bg-dark-outline-variant"></div>
+
+        <label class="w-full min-h-12 flex items-center justify-between gap-3 py-2 cursor-pointer">
+          <span class="font-title text-title-md" data-design-text-token="title-md">Confirm before delete</span>
+          <button type="button" role="switch" aria-checked="true" aria-label="Confirm before delete" class="switch-btn relative inline-flex items-center justify-end w-14 h-8 p-1 rounded-full bg-keep transition-colors duration-state-change">
+            <span class="switch-thumb w-6 h-6 rounded-full bg-light-surface shadow-sm transition-transform duration-state-change"></span>
+          </button>
+        </label>
+      </section>
+
+      <!-- Folders & About -->
+      <section class="rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col gap-1">
+        <button type="button" class="w-full min-h-12 flex items-center justify-between gap-3 py-2 text-left">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">folder_open</span>
+            <span class="font-title text-title-md" data-design-text-token="title-md">Folders to scan</span>
+          </div>
+          <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">3 selected</span>
+        </button>
+
+        <div class="h-px bg-light-outline-variant/60 dark:bg-dark-outline-variant"></div>
+
+        <button type="button" class="w-full min-h-12 flex items-center justify-between gap-3 py-2 text-left">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">shield</span>
+            <span class="font-title text-title-md" data-design-text-token="title-md">Privacy policy</span>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </button>
+
+        <div class="h-px bg-light-outline-variant/60 dark:bg-dark-outline-variant"></div>
+
+        <button type="button" class="w-full min-h-12 flex items-center justify-between gap-3 py-2 text-left">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">star</span>
+            <span class="font-title text-title-md" data-design-text-token="title-md">Rate app</span>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </button>
+
+        <div class="h-px bg-light-outline-variant/60 dark:bg-dark-outline-variant"></div>
+
+        <div class="w-full min-h-12 flex items-center justify-between gap-3 py-2">
+          <span class="font-title text-title-md" data-design-text-token="title-md">Version</span>
+          <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">2.4.0</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.switch-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var checked = btn.getAttribute('aria-checked') === 'true';
+          var next = !checked;
+          btn.setAttribute('aria-checked', String(next));
+          if (next) {
+            btn.classList.remove('bg-light-outline-variant', 'dark:bg-dark-outline-variant');
+            btn.classList.add('bg-keep', 'justify-end');
+          } else {
+            btn.classList.add('bg-light-outline-variant', 'dark:bg-dark-outline-variant');
+            btn.classList.remove('bg-keep', 'justify-end');
+          }
+          if (btn.id === 'theme-toggle') {
+            document.documentElement.classList.toggle('dark', next);
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

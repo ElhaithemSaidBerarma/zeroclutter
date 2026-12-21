@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — SwipeClean</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'keep': '#2EE59D',
+        'on-keep': '#002112',
+        'delete': '#FF5A5F',
+        'on-delete': '#1A0002',
+        'unsure': '#FFB020',
+        'on-unsure': '#291800',
+        'sky': '#7CC4FA',
+        'on-sky': '#082032',
+        'lavender': '#C4B5FD',
+        'on-lavender': '#1E1338',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#0F1115',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F1115',
+        'light-surface-container': '#F0F2F5',
+        'light-on-surface-variant': '#45474B',
+        'light-outline': '#8F9096',
+        'light-outline-variant': '#E2E2E8',
+        'light-primary': '#007A50',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#BFFFD9',
+        'light-on-primary-container': '#002112',
+        'light-delete-container': '#FFEDEB',
+        'light-on-delete-container': '#92001B',
+        'light-unsure-container': '#FFEEDC',
+        'light-on-unsure-container': '#624000',
+        'dark-background': '#0F1115',
+        'dark-on-background': '#F7F8FA',
+        'dark-surface': '#181B20',
+        'dark-on-surface': '#F7F8FA',
+        'dark-surface-container': '#22262E',
+        'dark-on-surface-variant': '#AAABB0',
+        'dark-outline': '#5D5E63',
+        'dark-outline-variant': '#2F3035',
+        'dark-primary': '#2EE59D',
+        'dark-on-primary': '#002112',
+        'dark-primary-container': '#005234',
+        'dark-on-primary-container': '#BFFFD9',
+        'dark-delete-container': '#680010',
+        'dark-on-delete-container': '#FFDAD8',
+        'dark-unsure-container': '#442B00',
+        'dark-on-unsure-container': '#FFDDB1',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-swipe': '240ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-swipe': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-swipe': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="px-page-margin pt-6 flex flex-col gap-5">
+      <!-- Top Header -->
+      <header class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-full bg-keep text-on-keep inline-flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">auto_awesome</span>
+          </span>
+          <h1 class="font-headline text-headline-md" data-design-text-token="headline-md">SwipeClean</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="../stats/Stats.html" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-1.5 min-h-12 px-3.5 py-2 rounded-full bg-light-unsure-container dark:bg-dark-unsure-container text-light-on-unsure-container dark:text-dark-on-unsure-container shadow-sm" aria-label="7 day streak">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+            <span class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">7d</span>
+          </a>
+          <a href="../settings/Settings.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Settings" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface shadow-sm border border-light-outline-variant/60 dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Storage Ring Hero Card -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface dark:bg-dark-surface p-5 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col items-center text-center gap-4">
+        <div class="relative w-44 h-44 flex items-center justify-center">
+          <svg class="w-44 h-44 -rotate-90" viewBox="0 0 160 160" aria-hidden="true">
+            <circle cx="80" cy="80" r="66" fill="none" stroke="currentColor" stroke-width="14" class="text-light-surface-container dark:text-dark-surface-container"></circle>
+            <circle cx="80" cy="80" r="66" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-dasharray="414.69" stroke-dashoffset="110" class="text-keep"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center px-4">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">You freed</span>
+            <span class="font-display text-display-lg-mobile tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="display-lg-mobile">3.4 GB</span>
+            <span class="font-label text-label-sm text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="label-sm">33.8 GB free</span>
+          </div>
+        </div>
+        <div class="w-full grid grid-cols-2 gap-3 pt-1">
+          <div class="rounded-lg bg-light-surface-container dark:bg-dark-surface-container p-3 flex flex-col gap-0.5">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Used storage</span>
+            <span class="font-title text-title-md tabular-nums" data-design-text-token="title-md">94.2 GB</span>
+          </div>
+          <div class="rounded-lg bg-light-surface-container dark:bg-dark-surface-container p-3 flex flex-col gap-0.5">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Available</span>
+            <span class="font-title text-title-md tabular-nums" data-design-text-token="title-md">33.8 GB</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Continue Cleaning Card -->
+      <a href="../swipe-photo/SwipePhoto.html" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-light-surface dark:bg-dark-surface p-5 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex items-center justify-between gap-4 hover:shadow-lg transition-transform duration-state-change active:scale-95">
+        <div class="flex items-center gap-3.5">
+          <span class="w-12 h-12 rounded-full bg-keep text-on-keep inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">swipe</span>
+          </span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-sm text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">Continue cleaning</span>
+            <h2 class="font-title text-title-lg" data-design-text-token="title-lg">December 2026</h2>
+            <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">412 left</span>
+          </div>
+        </div>
+        <span class="w-12 h-12 rounded-full bg-light-surface-container dark:bg-dark-surface-container inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </span>
+      </a>
+
+      <!-- Smart Decks Horizontal List -->
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-lg" data-design-text-token="title-lg">Smart decks</h2>
+          <a href="../decks/Decks.html" class="min-h-12 inline-flex items-center px-2 font-label text-label-lg text-light-primary dark:text-dark-primary" data-design-text-token="label-lg">See all</a>
+        </div>
+
+        <div class="flex gap-3 overflow-x-auto pb-2 -mx-page-margin px-page-margin">
+          <a href="../swipe-photo/SwipePhoto.html" class="shrink-0 w-36 rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-sm border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col gap-3">
+            <span class="w-10 h-10 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">screenshot_monitor</span>
+            </span>
+            <div>
+              <p class="font-title text-title-md" data-design-text-token="title-md">Screenshots</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">1.2 GB</p>
+            </div>
+          </a>
+
+          <a href="../swipe-video/SwipeVideo.html" class="shrink-0 w-36 rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-sm border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col gap-3">
+            <span class="w-10 h-10 rounded-full bg-light-delete-container dark:bg-dark-delete-container text-light-on-delete-container dark:text-dark-on-delete-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">videocam</span>
+            </span>
+            <div>
+              <p class="font-title text-title-md" data-design-text-token="title-md">Big videos</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">4.8 GB</p>
+            </div>
+          </a>
+
+          <a href="../swipe-photo/SwipePhoto.html" class="shrink-0 w-36 rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-sm border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col gap-3">
+            <span class="w-10 h-10 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+            </span>
+            <div>
+              <p class="font-title text-title-md" data-design-text-token="title-md">WhatsApp</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">2.1 GB</p>
+            </div>
+          </a>
+
+          <a href="../swipe-file/SwipeFile.html" class="shrink-0 w-36 rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-sm border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col gap-3">
+            <span class="w-10 h-10 rounded-full bg-light-unsure-container dark:bg-dark-unsure-container text-light-on-unsure-container dark:text-dark-on-unsure-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">folder</span>
+            </span>
+            <div>
+              <p class="font-title text-title-md" data-design-text-token="title-md">Files</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">900 MB</p>
+            </div>
+          </a>
+
+          <a href="../paywall/Paywall.html" class="shrink-0 w-36 rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-sm border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-unsure text-on-unsure font-label text-label-sm" data-design-text-token="label-sm">PRO</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md" data-design-text-token="title-md">Duplicates</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">1.6 GB</p>
+            </div>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-light-surface dark:bg-dark-surface border-t border-light-outline-variant dark:border-dark-outline-variant px-4 py-2 grid grid-cols-4 gap-1 z-30">
+      <a href="../home/Home.html" aria-current="page" class="min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-primary dark:text-dark-primary">
+        <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="../decks/Decks.html" class="min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">layers</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Decks</span>
+      </a>
+      <a href="../bin/ReviewBin.html" class="relative min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Bin</span>
+        <span class="absolute top-1 right-4 min-w-5 h-5 px-1 rounded-full bg-delete text-on-delete font-label text-label-sm inline-flex items-center justify-center tabular-nums" data-design-text-token="label-sm">214</span>
+      </a>
+      <a href="../stats/Stats.html" class="min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Stats</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storage Map — SwipeClean</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'keep': '#2EE59D',
+        'on-keep': '#002112',
+        'delete': '#FF5A5F',
+        'on-delete': '#1A0002',
+        'unsure': '#FFB020',
+        'on-unsure': '#291800',
+        'sky': '#7CC4FA',
+        'on-sky': '#082032',
+        'lavender': '#C4B5FD',
+        'on-lavender': '#1E1338',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#0F1115',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F1115',
+        'light-surface-container': '#F0F2F5',
+        'light-on-surface-variant': '#45474B',
+        'light-outline': '#8F9096',
+        'light-outline-variant': '#E2E2E8',
+        'light-primary': '#007A50',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#BFFFD9',
+        'light-on-primary-container': '#002112',
+        'light-delete-container': '#FFEDEB',
+        'light-on-delete-container': '#92001B',
+        'light-unsure-container': '#FFEEDC',
+        'light-on-unsure-container': '#624000',
+        'dark-background': '#0F1115',
+        'dark-on-background': '#F7F8FA',
+        'dark-surface': '#181B20',
+        'dark-on-surface': '#F7F8FA',
+        'dark-surface-container': '#22262E',
+        'dark-on-surface-variant': '#AAABB0',
+        'dark-outline': '#5D5E63',
+        'dark-outline-variant': '#2F3035',
+        'dark-primary': '#2EE59D',
+        'dark-on-primary': '#002112',
+        'dark-primary-container': '#005234',
+        'dark-on-primary-container': '#BFFFD9',
+        'dark-delete-container': '#680010',
+        'dark-on-delete-container': '#FFDAD8',
+        'dark-unsure-container': '#442B00',
+        'dark-on-unsure-container': '#FFDDB1',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-swipe': '240ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-swipe': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-swipe': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="px-page-margin pt-6 flex flex-col gap-4">
+      <!-- Header + Breadcrumb Chip Row -->
+      <header class="flex flex-col gap-3">
+        <div class="flex items-center gap-3">
+          <a href="../home/Home.html" aria-label="Back to Home" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface shadow-sm border border-light-outline-variant/60 dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 class="font-headline text-headline-lg" data-design-text-token="headline-lg">Where your space goes</h1>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 self-start px-3.5 py-2 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant/60 dark:border-dark-outline-variant shadow-sm" aria-label="Folder path">
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Storage</span>
+          <span class="material-symbols-outlined text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          <span class="font-label text-label-sm text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">WhatsApp</span>
+          <span class="material-symbols-outlined text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Media</span>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">58.2 of 64 GB used · scanned 2 min ago</p>
+          <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+            <div class="h-full w-11/12 rounded-full bg-keep"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Large 24px Rounded Card with Squarified Treemap (4px gaps, 8px block corners) -->
+      <section class="rounded-xl bg-light-surface dark:bg-dark-surface p-3 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant" aria-label="Storage treemap">
+        <div class="w-full h-56 grid grid-cols-12 grid-rows-6 gap-1">
+          <!-- DCIM 14.1 GB (Sky Blue) -->
+          <button type="button" class="col-span-6 row-span-4 rounded-sm bg-sky text-on-sky p-2.5 flex flex-col justify-between text-left">
+            <span class="font-title text-title-md" data-design-text-token="title-md">DCIM</span>
+            <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">14.1 GB</span>
+          </button>
+
+          <!-- WhatsApp 9.8 GB (Mint, selected with dark 2px outline in light mode) -->
+          <button type="button" class="col-span-6 row-span-3 rounded-sm bg-keep text-on-keep p-2.5 flex flex-col justify-between text-left border-2 border-light-on-surface dark:border-dark-on-surface shadow-sm">
+            <span class="font-title text-title-md" data-design-text-token="title-md">WhatsApp</span>
+            <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">9.8 GB</span>
+          </button>
+
+          <!-- Download 3.2 GB (Amber) -->
+          <button type="button" class="col-span-4 row-span-3 rounded-sm bg-unsure text-on-unsure p-2 flex flex-col justify-between text-left">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Download</span>
+            <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3.2 GB</span>
+          </button>
+
+          <!-- Small unlabeled blocks -->
+          <div class="col-span-2 row-span-2 rounded-sm bg-lavender" aria-hidden="true"></div>
+          <div class="col-span-2 row-span-1 rounded-sm bg-delete" aria-hidden="true"></div>
+
+          <!-- Telegram 2.4 GB (Lavender) -->
+          <button type="button" class="col-span-3 row-span-2 rounded-sm bg-lavender text-on-lavender p-2 flex flex-col justify-between text-left">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Telegram</span>
+            <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">2.4 GB</span>
+          </button>
+
+          <!-- Movies 1.9 GB (Coral) -->
+          <button type="button" class="col-span-3 row-span-2 rounded-sm bg-delete text-on-delete p-2 flex flex-col justify-between text-left">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Movies</span>
+            <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">1.9 GB</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Sheet with Rounded Top Corners & Drag Handle -->
+    <section class="mt-4 rounded-t-xl bg-light-surface dark:bg-dark-surface px-page-margin pt-3 pb-5 shadow-lg border-t border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col gap-3">
+      <div class="flex justify-center">
+        <span class="w-10 h-1 rounded-full bg-light-outline-variant dark:bg-dark-outline" aria-hidden="true"></span>
+      </div>
+
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 class="font-title text-title-lg tabular-nums" data-design-text-token="title-lg">WhatsApp · 9.8 GB</h2>
+        <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Biggest files</span>
+      </div>
+
+      <div class="flex flex-col divide-y divide-light-outline-variant/50 dark:divide-dark-outline-variant">
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="images/image_1.png" alt="Video thumbnail" class="w-10 h-10 rounded-sm object-cover shrink-0">
+            <span class="font-body text-body-md truncate" data-design-text-token="body-md">VID_20261104_WA0092.mp4</span>
+          </div>
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0" data-design-text-token="label-sm">1.4 GB</span>
+        </div>
+
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-sm bg-light-surface-container dark:bg-dark-surface-container inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md text-unsure" aria-hidden="true">folder_zip</span>
+            </span>
+            <span class="font-body text-body-md truncate" data-design-text-token="body-md">Backup_Assets_Final.zip</span>
+          </div>
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0" data-design-text-token="label-sm">840 MB</span>
+        </div>
+
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="images/image_2.png" alt="Photo thumbnail" class="w-10 h-10 rounded-sm object-cover shrink-0">
+            <span class="font-body text-body-md truncate" data-design-text-token="body-md">VID_20260918_WA0014.mp4</span>
+          </div>
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0" data-design-text-token="label-sm">612 MB</span>
+        </div>
+
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-sm bg-light-surface-container dark:bg-dark-surface-container inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md text-delete" aria-hidden="true">picture_as_pdf</span>
+            </span>
+            <span class="font-body text-body-md truncate" data-design-text-token="body-md">Contract_Scan_2026.pdf</span>
+          </div>
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0" data-design-text-token="label-sm">318 MB</span>
+        </div>
+      </div>
+
+      <a href="../swipe-video/SwipeVideo.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-12 px-6 py-3 rounded-full bg-keep text-on-keep shadow-md hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Swipe this folder</span>
+      </a>
+    </section>
+
+    <!-- Bottom Tab Bar (Home, Decks, Map, Garden, Bin) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-light-surface dark:bg-dark-surface border-t border-light-outline-variant dark:border-dark-outline-variant px-2 py-2 grid grid-cols-5 gap-1 z-30">
+      <a href="../home/Home.html" class="min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="../decks/Decks.html" class="min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">layers</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Decks</span>
+      </a>
+      <a href="../map-sc/StorageMap.html" aria-current="page" class="min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-primary dark:text-dark-primary">
+        <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_view</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Map</span>
+      </a>
+      <a href="../garden-sc/Garden.html" class="min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">park</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Garden</span>
+      </a>
+      <a href="../bin/ReviewBin.html" class="min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Bin</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

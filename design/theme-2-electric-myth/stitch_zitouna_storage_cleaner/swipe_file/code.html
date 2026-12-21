@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swipe — File</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt': '#1F1FFF',
+        'on-cobalt': '#FFFFFF',
+        'cobalt-deep': '#0500AB',
+        'cobalt-mid': '#373CFF',
+        'cobalt-soft': '#5B63FF',
+        'cobalt-tint': '#C4C8FF',
+        'cobalt-wash': '#E0E0FF',
+        'paper': '#F3F2EE',
+        'on-paper': '#0A0A33',
+        'paper-dim': '#E8E6E0',
+        'ink': '#0A0A33',
+        'ink-muted': '#454557',
+        'ink-subtle': '#5E5D6A',
+        'pure-white': '#FFFFFF',
+        'vermilion': '#FF4B1F',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'card': '6px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'page-x': '20px',
+        'section-y': '24px',
+        'section-lg': '32px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '300' }],
+        'display-lg': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '300' }],
+        'display-md': ['48px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'headline-md': ['28px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '300' }],
+        'headline-sm': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg-semibold': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-mono': ['11px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '500' }],
+        'label-mono-sm': ['10px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'card-snap': '180ms',
+        'tap-feedback': '100ms',
+      },
+      transitionDelay: {
+        'card-snap': '0ms',
+        'tap-feedback': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-snap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'tap-feedback': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-paper text-ink font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-md mx-auto bg-paper flex flex-col justify-between px-page-x pt-12 pb-10" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top bar -->
+    <header class="flex items-center justify-between gap-2">
+      <button type="button" aria-label="Undo last swipe" class="w-10 h-10 rounded-pill border border-ink flex items-center justify-center text-ink">
+        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">undo</span>
+      </button>
+
+      <div class="flex flex-col items-center">
+        <span class="font-label text-label-mono uppercase text-ink tabular-nums" data-design-text-token="label-mono">#019 / 112</span>
+        <span class="font-label text-label-mono-sm uppercase text-ink-muted tabular-nums" data-design-text-token="label-mono-sm">FILES · PDF</span>
+      </div>
+
+      <a href="../bin/ReviewBin.html" aria-label="Open review bin with 15 items" class="inline-flex items-center gap-1.5 border border-ink rounded-pill px-3 py-1.5 text-ink">
+        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete_outline</span>
+        <span class="font-label text-label-mono-sm tabular-nums" data-design-text-token="label-mono-sm">15</span>
+      </a>
+    </header>
+
+    <!-- Card stack -->
+    <section class="relative flex items-center justify-center my-6 flex-1">
+      <div class="absolute w-full max-w-[320px] h-[430px] bg-paper-dim border border-ink rounded-card translate-y-3 scale-95"></div>
+
+      <!-- Active file card -->
+      <article class="relative z-10 w-full max-w-[320px] min-h-[430px] bg-paper border border-ink rounded-card p-5 flex flex-col justify-between gap-4">
+        <!-- PDF first-page thumbnail on paper -->
+        <div class="w-full h-48 border border-ink rounded-sm bg-pure-white p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-ink pb-2">
+            <span class="font-label text-label-mono-sm uppercase text-cobalt" data-design-text-token="label-mono-sm">PDF · PAGE 01</span>
+            <span class="font-label text-label-mono-sm uppercase text-ink-muted" data-design-text-token="label-mono-sm">A4</span>
+          </div>
+          <div class="flex flex-col gap-2 my-2">
+            <div class="h-2.5 w-3/4 bg-ink"></div>
+            <div class="h-1.5 w-full bg-paper-dim"></div>
+            <div class="h-1.5 w-5/6 bg-paper-dim"></div>
+            <div class="h-1.5 w-2/3 bg-paper-dim"></div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-paper-dim">
+            <span class="font-label text-label-mono-sm text-ink-muted">CONTRACT_FINAL</span>
+            <span class="material-symbols-outlined text-cobalt text-body-lg" aria-hidden="true">picture_as_pdf</span>
+          </div>
+        </div>
+
+        <!-- File name & mono metadata rows -->
+        <div class="flex flex-col gap-3">
+          <div class="flex items-baseline justify-between gap-2">
+            <h2 class="font-body text-body-lg-semibold text-ink truncate" data-design-text-token="body-lg-semibold">
+              Lease_Agreement_2025.pdf
+            </h2>
+            <a href="#open" class="font-label text-label-mono-sm uppercase text-cobalt underline underline-offset-4 shrink-0" data-design-text-token="label-mono-sm">Open</a>
+          </div>
+
+          <ul class="divide-y divide-ink border-y border-ink">
+            <li class="py-2 font-label text-label-mono-sm uppercase text-ink tabular-nums" data-design-text-token="label-mono-sm">// 4.6 MB</li>
+            <li class="py-2 font-label text-label-mono-sm uppercase text-ink" data-design-text-token="label-mono-sm">// FROM WHATSAPP</li>
+            <li class="py-2 font-label text-label-mono-sm uppercase text-ink-muted" data-design-text-token="label-mono-sm">// UNTOUCHED 8 MONTHS</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- Bottom round action buttons -->
+    <footer class="flex items-center justify-center gap-6 pt-2">
+      <button data-component-id="button-icon-delete" data-component-type="button" data-component-variant="icon" type="button" aria-label="Delete file" class="inline-flex items-center justify-center w-16 h-16 rounded-pill border border-vermilion text-vermilion bg-paper">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">close</span>
+      </button>
+
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Unsure" class="inline-flex items-center justify-center w-12 h-12 rounded-pill border border-ink text-ink bg-paper">
+        <span class="font-label text-body-lg-semibold" aria-hidden="true">?</span>
+      </button>
+
+      <button data-component-id="button-icon-keep" data-component-type="button" data-component-variant="icon" type="button" aria-label="Keep file" class="inline-flex items-center justify-center w-16 h-16 rounded-pill bg-cobalt text-on-cobalt">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">check</span>
+      </button>
+    </footer>
+  </main>
+
+
+</body></html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt': '#1F1FFF',
+        'on-cobalt': '#FFFFFF',
+        'cobalt-deep': '#0500AB',
+        'cobalt-mid': '#373CFF',
+        'cobalt-soft': '#5B63FF',
+        'cobalt-tint': '#C4C8FF',
+        'cobalt-wash': '#E0E0FF',
+        'paper': '#F3F2EE',
+        'on-paper': '#0A0A33',
+        'paper-dim': '#E8E6E0',
+        'ink': '#0A0A33',
+        'ink-muted': '#454557',
+        'ink-subtle': '#5E5D6A',
+        'pure-white': '#FFFFFF',
+        'vermilion': '#FF4B1F',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'card': '6px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'page-x': '20px',
+        'section-y': '24px',
+        'section-lg': '32px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '300' }],
+        'display-lg': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '300' }],
+        'display-md': ['48px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'headline-md': ['28px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '300' }],
+        'headline-sm': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg-semibold': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-mono': ['11px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '500' }],
+        'label-mono-sm': ['10px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'card-snap': '180ms',
+        'tap-feedback': '100ms',
+      },
+      transitionDelay: {
+        'card-snap': '0ms',
+        'tap-feedback': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-snap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'tap-feedback': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-paper text-ink font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-paper flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top half: full-bleed electric cobalt blue -->
+    <header class="bg-cobalt text-on-cobalt px-page-x pt-12 pb-8 flex flex-col gap-6">
+      <div class="flex items-center justify-between">
+        <a href="../garden/GardenStreak.html" class="inline-flex items-center gap-2.5 border border-cobalt-mid rounded-pill pr-3.5 pl-1 py-1">
+          <img src="images/image_1.png" alt="Zitouna olive tree badge" class="w-7 h-7 rounded-pill object-cover border border-pure-white">
+          <span class="font-label text-label-mono-sm uppercase text-pure-white tabular-nums" data-design-text-token="label-mono-sm">12 DAYS</span>
+        </a>
+        <div class="flex items-center gap-3">
+          <a href="../stats/StatsOverview.html" aria-label="Stats" class="font-label text-label-mono-sm uppercase text-cobalt-tint hover:text-pure-white" data-design-text-token="label-mono-sm">STATS</a>
+          <a href="../settings/Settings.html" aria-label="Settings" class="text-pure-white">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">tune</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1 pt-2">
+        <span class="font-label text-label-mono uppercase text-cobalt-tint" data-design-text-token="label-mono">// FREED SO FAR</span>
+        <div class="font-display text-display-xl text-pure-white tabular-nums" data-design-text-token="display-xl">
+          3.4 GB<sup class="text-headline-md">*</sup>
+        </div>
+      </div>
+
+      <!-- Thin horizontal storage bar -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-mono-sm uppercase text-cobalt-tint" data-design-text-token="label-mono-sm">// DEVICE STORAGE</span>
+          <span class="font-label text-label-mono-sm uppercase text-pure-white tabular-nums" data-design-text-token="label-mono-sm">58.2 / 64 GB</span>
+        </div>
+        <div class="w-full h-1.5 bg-cobalt-deep rounded-none overflow-hidden">
+          <div class="h-full w-11/12 bg-pure-white"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bottom half: warm paper off-white -->
+    <main class="flex-1 bg-paper px-page-x py-6 flex flex-col gap-6">
+      <!-- Continue card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-cobalt text-on-cobalt border border-cobalt rounded-card p-5 flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <span class="font-label text-label-mono-sm uppercase text-cobalt-tint" data-design-text-token="label-mono-sm">// CONTINUE</span>
+          <h2 class="font-headline text-headline-md text-pure-white" data-design-text-token="headline-md">December 2026</h2>
+          <p class="font-label text-label-mono-sm uppercase text-pure-white tabular-nums" data-design-text-token="label-mono-sm">412 LEFT</p>
+        </div>
+        <a href="../swipe-photo/SwipePhoto.html" class="bg-pure-white text-cobalt rounded-pill px-6 py-2.5 font-body text-body-lg-semibold shrink-0">
+          <span data-design-text-token="body-lg-semibold">Swipe</span>
+        </a>
+      </article>
+
+      <!-- Horizontal row of deck cards -->
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-mono uppercase text-ink-muted" data-design-text-token="label-mono">// QUICK DECKS</span>
+          <a href="../decks/DecksList.html" class="font-label text-label-mono-sm uppercase text-cobalt underline underline-offset-4" data-design-text-token="label-mono-sm">ALL DECKS</a>
+        </div>
+
+        <div class="flex gap-3 overflow-x-auto pb-2">
+          <!-- Deck 1: Screenshots -->
+          <a href="../swipe-photo/SwipePhoto.html" class="w-36 shrink-0 bg-paper border border-ink rounded-card overflow-hidden flex flex-col">
+            <div class="h-20 border-b border-ink bg-paper-dim overflow-hidden">
+              <img src="images/image_2.png" alt="Screenshots halftone" class="w-full h-full object-cover">
+            </div>
+            <div class="p-3 flex flex-col gap-0.5">
+              <h3 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">Screenshots</h3>
+              <span class="font-label text-label-mono-sm uppercase text-ink-muted tabular-nums" data-design-text-token="label-mono-sm">1.2 GB</span>
+            </div>
+          </a>
+
+          <!-- Deck 2: Big videos -->
+          <a href="../swipe-video/SwipeVideo.html" class="w-36 shrink-0 bg-paper border border-ink rounded-card overflow-hidden flex flex-col">
+            <div class="h-20 border-b border-ink bg-paper-dim overflow-hidden">
+              <img src="images/image_3.png" alt="Big videos halftone" class="w-full h-full object-cover">
+            </div>
+            <div class="p-3 flex flex-col gap-0.5">
+              <h3 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">Big videos</h3>
+              <span class="font-label text-label-mono-sm uppercase text-ink-muted tabular-nums" data-design-text-token="label-mono-sm">4.8 GB</span>
+            </div>
+          </a>
+
+          <!-- Deck 3: WhatsApp -->
+          <a href="../swipe-file/SwipeFile.html" class="w-36 shrink-0 bg-paper border border-ink rounded-card overflow-hidden flex flex-col">
+            <div class="h-20 border-b border-ink bg-paper-dim overflow-hidden">
+              <img src="images/image_4.png" alt="WhatsApp halftone" class="w-full h-full object-cover">
+            </div>
+            <div class="p-3 flex flex-col gap-0.5">
+              <h3 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">WhatsApp</h3>
+              <span class="font-label text-label-mono-sm uppercase text-ink-muted tabular-nums" data-design-text-token="label-mono-sm">2.1 GB</span>
+            </div>
+          </a>
+
+          <!-- Deck 4: Files -->
+          <a href="../swipe-file/SwipeFile.html" class="w-36 shrink-0 bg-paper border border-ink rounded-card overflow-hidden flex flex-col">
+            <div class="h-20 border-b border-ink bg-paper-dim overflow-hidden">
+              <img src="images/image_2.png" alt="Files halftone" class="w-full h-full object-cover">
+            </div>
+            <div class="p-3 flex flex-col gap-0.5">
+              <h3 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">Files</h3>
+              <span class="font-label text-label-mono-sm uppercase text-ink-muted tabular-nums" data-design-text-token="label-mono-sm">900 MB</span>
+            </div>
+          </a>
+
+          <!-- Deck 5: Duplicates PRO -->
+          <a href="../paywall/PaywallPro.html" class="w-36 shrink-0 bg-paper border border-ink rounded-card overflow-hidden flex flex-col">
+            <div class="h-20 border-b border-ink bg-paper-dim overflow-hidden relative">
+              <img src="images/image_3.png" alt="Duplicates halftone" class="w-full h-full object-cover">
+              <span class="absolute top-2 right-2 bg-cobalt text-pure-white font-label text-label-mono-sm uppercase px-1.5 py-0.5 rounded-sm" data-design-text-token="label-mono-sm">PRO</span>
+            </div>
+            <div class="p-3 flex flex-col gap-0.5">
+              <h3 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">Duplicates</h3>
+              <span class="font-label text-label-mono-sm uppercase text-ink-muted tabular-nums" data-design-text-token="label-mono-sm">820 MB</span>
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom tab bar -->
+    <nav data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" aria-label="Primary navigation" class="w-full bg-paper border-t border-ink px-2 py-3">
+      <div role="tablist" aria-label="App sections" class="grid grid-cols-5 items-center text-center">
+        <a role="tab" href="../home/HomeDashboard.html" aria-selected="true" tabindex="0" class="flex flex-col items-center gap-1 text-cobalt">
+          <span class="w-1.5 h-1.5 rounded-pill bg-cobalt" aria-hidden="true"></span>
+          <span class="font-label text-label-mono-sm uppercase" data-design-text-token="label-mono-sm">HOME</span>
+        </a>
+        <a role="tab" href="../decks/DecksList.html" aria-selected="false" tabindex="-1" class="flex flex-col items-center gap-1 text-ink-muted hover:text-ink">
+          <span class="w-1.5 h-1.5 rounded-pill bg-transparent" aria-hidden="true"></span>
+          <span class="font-label text-label-mono-sm uppercase" data-design-text-token="label-mono-sm">DECKS</span>
+        </a>
+        <a role="tab" href="../map/StorageMap.html" aria-selected="false" tabindex="-1" class="flex flex-col items-center gap-1 text-ink-muted hover:text-ink">
+          <span class="w-1.5 h-1.5 rounded-pill bg-transparent" aria-hidden="true"></span>
+          <span class="font-label text-label-mono-sm uppercase" data-design-text-token="label-mono-sm">MAP</span>
+        </a>
+        <a role="tab" href="../garden/GardenStreak.html" aria-selected="false" tabindex="-1" class="flex flex-col items-center gap-1 text-ink-muted hover:text-ink">
+          <span class="w-1.5 h-1.5 rounded-pill bg-transparent" aria-hidden="true"></span>
+          <span class="font-label text-label-mono-sm uppercase" data-design-text-token="label-mono-sm">GARDEN</span>
+        </a>
+        <a role="tab" href="../bin/ReviewBin.html" aria-selected="false" tabindex="-1" class="flex flex-col items-center gap-1 text-ink-muted hover:text-ink">
+          <span class="w-1.5 h-1.5 rounded-pill bg-transparent" aria-hidden="true"></span>
+          <span class="font-label text-label-mono-sm uppercase" data-design-text-token="label-mono-sm">BIN</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

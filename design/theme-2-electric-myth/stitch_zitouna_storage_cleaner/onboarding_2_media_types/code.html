@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding 2 — Media Types</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt': '#1F1FFF',
+        'on-cobalt': '#FFFFFF',
+        'cobalt-deep': '#0500AB',
+        'cobalt-mid': '#373CFF',
+        'cobalt-soft': '#5B63FF',
+        'cobalt-tint': '#C4C8FF',
+        'cobalt-wash': '#E0E0FF',
+        'paper': '#F3F2EE',
+        'on-paper': '#0A0A33',
+        'paper-dim': '#E8E6E0',
+        'ink': '#0A0A33',
+        'ink-muted': '#454557',
+        'ink-subtle': '#5E5D6A',
+        'pure-white': '#FFFFFF',
+        'vermilion': '#FF4B1F',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'card': '6px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'page-x': '20px',
+        'section-y': '24px',
+        'section-lg': '32px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '300' }],
+        'display-lg': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '300' }],
+        'display-md': ['48px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'headline-md': ['28px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '300' }],
+        'headline-sm': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg-semibold': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-mono': ['11px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '500' }],
+        'label-mono-sm': ['10px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'card-snap': '180ms',
+        'tap-feedback': '100ms',
+      },
+      transitionDelay: {
+        'card-snap': '0ms',
+        'tap-feedback': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-snap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'tap-feedback': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-cobalt text-on-cobalt font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-md mx-auto bg-cobalt flex flex-col justify-between px-page-x pt-12 pb-10" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top bar: progress dashes + EN / FR / AR -->
+    <header class="flex items-center justify-between gap-4">
+      <div class="flex items-center gap-1.5 flex-1" aria-label="Step 2 of 3">
+        <span class="h-0.5 w-6 bg-cobalt-soft"></span>
+        <span class="h-0.5 w-10 bg-pure-white"></span>
+        <span class="h-0.5 w-6 bg-cobalt-soft"></span>
+      </div>
+      <div role="tablist" aria-label="Language switch" class="inline-flex items-center gap-1.5">
+        <button role="tab" aria-selected="true" class="font-label text-label-mono-sm uppercase text-pure-white underline underline-offset-4" data-design-text-token="label-mono-sm">EN</button>
+        <span class="font-label text-label-mono-sm text-cobalt-tint">/</span>
+        <button role="tab" aria-selected="false" class="font-label text-label-mono-sm uppercase text-cobalt-tint" data-design-text-token="label-mono-sm">FR</button>
+        <span class="font-label text-label-mono-sm text-cobalt-tint">/</span>
+        <button role="tab" aria-selected="false" class="font-label text-label-mono-sm uppercase text-cobalt-tint" data-design-text-token="label-mono-sm">AR</button>
+      </div>
+    </header>
+
+    <!-- Three stacked tilted cards -->
+    <section class="relative flex items-center justify-center my-8 h-72">
+      <!-- Card 3: File (back) -->
+      <article class="absolute w-52 bg-paper text-ink border border-ink rounded-card p-4 -rotate-6 -translate-x-8 translate-y-4">
+        <div class="flex items-center justify-between border-b border-ink pb-2 mb-3">
+          <span class="font-label text-label-mono-sm uppercase text-cobalt" data-design-text-token="label-mono-sm">#03 FILE</span>
+          <span class="font-label text-label-mono-sm uppercase text-ink-muted" data-design-text-token="label-mono-sm">4.6 MB</span>
+        </div>
+        <div class="h-24 border border-ink rounded-sm bg-paper-dim flex items-center justify-center mb-2">
+          <span class="material-symbols-outlined text-headline-lg text-cobalt" aria-hidden="true">description</span>
+        </div>
+        <p class="font-body text-body-sm text-ink truncate" data-design-text-token="body-sm">Invoice_Scan_04.pdf</p>
+      </article>
+
+      <!-- Card 2: Video (middle) -->
+      <article class="absolute w-52 bg-paper text-ink border border-ink rounded-card p-4 rotate-6 translate-x-8 translate-y-1">
+        <div class="flex items-center justify-between border-b border-ink pb-2 mb-3">
+          <span class="font-label text-label-mono-sm uppercase text-cobalt" data-design-text-token="label-mono-sm">#02 VIDEO</span>
+          <span class="bg-vermilion text-ink px-1.5 py-0.5 rounded-sm font-label text-label-mono-sm uppercase" data-design-text-token="label-mono-sm">486 MB</span>
+        </div>
+        <div class="h-24 border border-ink rounded-sm overflow-hidden relative mb-2">
+          <img src="images/image_1.png" alt="Video preview frame" class="w-full h-full object-cover">
+        </div>
+        <p class="font-body text-body-sm text-ink" data-design-text-token="body-sm">MOV · 2:41</p>
+      </article>
+
+      <!-- Card 1: Photo (front) -->
+      <article class="relative z-10 w-56 bg-paper text-ink border border-ink rounded-card p-4 -rotate-2">
+        <div class="flex items-center justify-between border-b border-ink pb-2 mb-3">
+          <span class="font-label text-label-mono-sm uppercase text-cobalt" data-design-text-token="label-mono-sm">#01 PHOTO</span>
+          <span class="font-label text-label-mono-sm uppercase text-ink-muted" data-design-text-token="label-mono-sm">3.2 MB</span>
+        </div>
+        <div class="h-28 border border-ink rounded-sm overflow-hidden mb-2">
+          <img src="images/image_2.png" alt="Sunlit Mediterranean terrace photo" class="w-full h-full object-cover">
+        </div>
+        <p class="font-body text-body-sm text-ink" data-design-text-token="body-sm">IMG_4821 · DEC 2026</p>
+      </article>
+    </section>
+
+    <!-- Typography + CTA -->
+    <section class="flex flex-col gap-6">
+      <div class="flex flex-col gap-3">
+        <span class="font-label text-label-mono uppercase text-cobalt-tint" data-design-text-token="label-mono">// ONE DECK FOR EVERYTHING</span>
+        <h1 class="font-display text-display-xl text-pure-white text-balance" data-design-text-token="display-xl">Photos, videos, files<sup class="text-headline-md">*</sup></h1>
+        <p class="font-body text-body-lg text-cobalt-wash text-pretty" data-design-text-token="body-lg">
+          Spot oversized clips, forgotten WhatsApp PDFs, and duplicate bursts in one unified swipe stream.
+        </p>
+      </div>
+
+      <footer class="flex items-center justify-between pt-2">
+        <a href="../permission/Permission.html" class="font-label text-label-mono uppercase text-cobalt-tint underline underline-offset-4" data-design-text-token="label-mono">Skip</a>
+        <a href="../onboarding-3/OnboardingSlide3.html" data-component-id="button-primary-on-cobalt" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center bg-pure-white text-cobalt rounded-pill px-8 py-3.5 font-body text-body-lg-semibold transition-colors duration-tap-feedback ease-tap-feedback hover:bg-paper">
+          <span data-design-text-token="body-lg-semibold">Next</span>
+        </a>
+      </footer>
+    </section>
+  </main>
+
+
+</body></html>

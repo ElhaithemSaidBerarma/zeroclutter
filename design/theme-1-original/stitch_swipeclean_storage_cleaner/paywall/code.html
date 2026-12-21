@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paywall — SwipeClean</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'keep': '#2EE59D',
+        'on-keep': '#002112',
+        'delete': '#FF5A5F',
+        'on-delete': '#1A0002',
+        'unsure': '#FFB020',
+        'on-unsure': '#291800',
+        'sky': '#7CC4FA',
+        'on-sky': '#082032',
+        'lavender': '#C4B5FD',
+        'on-lavender': '#1E1338',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#0F1115',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F1115',
+        'light-surface-container': '#F0F2F5',
+        'light-on-surface-variant': '#45474B',
+        'light-outline': '#8F9096',
+        'light-outline-variant': '#E2E2E8',
+        'light-primary': '#007A50',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#BFFFD9',
+        'light-on-primary-container': '#002112',
+        'light-delete-container': '#FFEDEB',
+        'light-on-delete-container': '#92001B',
+        'light-unsure-container': '#FFEEDC',
+        'light-on-unsure-container': '#624000',
+        'dark-background': '#0F1115',
+        'dark-on-background': '#F7F8FA',
+        'dark-surface': '#181B20',
+        'dark-on-surface': '#F7F8FA',
+        'dark-surface-container': '#22262E',
+        'dark-on-surface-variant': '#AAABB0',
+        'dark-outline': '#5D5E63',
+        'dark-outline-variant': '#2F3035',
+        'dark-primary': '#2EE59D',
+        'dark-on-primary': '#002112',
+        'dark-primary-container': '#005234',
+        'dark-on-primary-container': '#BFFFD9',
+        'dark-delete-container': '#680010',
+        'dark-on-delete-container': '#FFDAD8',
+        'dark-unsure-container': '#442B00',
+        'dark-on-unsure-container': '#FFDDB1',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-swipe': '240ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-swipe': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-swipe': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-6 flex flex-col justify-between gap-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Dismiss -->
+    <header class="flex items-center justify-end">
+      <a href="../home/Home.html" aria-label="Close paywall" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface shadow-sm border border-light-outline-variant/60 dark:border-dark-outline-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </a>
+    </header>
+
+    <main class="flex-1 flex flex-col justify-center gap-6">
+      <!-- Title -->
+      <div class="flex flex-col items-center text-center gap-2">
+        <span class="w-16 h-16 rounded-full bg-unsure text-on-unsure shadow-md inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-display-lg-mobile" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">workspace_premium</span>
+        </span>
+        <h1 class="font-display text-display-lg-mobile" data-design-text-token="display-lg-mobile">SwipeClean Pro</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Unlock every smart deck with zero limits.</p>
+      </div>
+
+      <!-- Benefit List -->
+      <section class="rounded-xl bg-light-surface dark:bg-dark-surface p-5 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col gap-3" aria-label="Pro benefits">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          <span class="font-title text-title-md" data-design-text-token="title-md">Unlimited daily deletes</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          <span class="font-title text-title-md" data-design-text-token="title-md">Duplicates, Blurry &amp; Doc photos</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          <span class="font-title text-title-md" data-design-text-token="title-md">No ads</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          <span class="font-title text-title-md" data-design-text-token="title-md">Home screen storage widget</span>
+        </div>
+      </section>
+
+      <!-- Two Plan Options (Lifetime highlighted + Yearly, no weekly) -->
+      <section class="flex flex-col gap-3" aria-label="Pricing plans">
+        <button type="button" class="relative w-full min-h-12 rounded-xl bg-light-surface dark:bg-dark-surface p-5 shadow-md border-2 border-keep flex items-center justify-between text-left">
+          <span class="absolute -top-3 left-5 px-3 py-0.5 rounded-full bg-keep text-on-keep font-label text-label-sm shadow-sm" data-design-text-token="label-sm">Best value</span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-title text-title-lg" data-design-text-token="title-lg">Lifetime - one payment</span>
+            <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Pay once, own Pro forever</span>
+          </div>
+          <span class="font-headline text-headline-md tabular-nums" data-design-text-token="headline-md">$24.99</span>
+        </button>
+
+        <button type="button" class="w-full min-h-12 rounded-xl bg-light-surface dark:bg-dark-surface p-5 shadow-sm border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between text-left">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-title text-title-lg" data-design-text-token="title-lg">Yearly</span>
+            <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Cancel anytime</span>
+          </div>
+          <span class="font-headline text-headline-md tabular-nums" data-design-text-token="headline-md">$14.99/yr</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Primary CTA & Secondary Links -->
+    <footer class="flex flex-col gap-3 pb-2">
+      <a href="../decks/Decks.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-12 px-6 py-3.5 rounded-full bg-keep text-on-keep shadow-md hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Continue with Lifetime</span>
+      </a>
+      <div class="flex items-center justify-center gap-6">
+        <button type="button" class="min-h-12 px-2 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Restore purchase</button>
+        <a href="../home/Home.html" class="min-h-12 inline-flex items-center px-2 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Not now</a>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

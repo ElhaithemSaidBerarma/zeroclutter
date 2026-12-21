@@ -1,0 +1,9 @@
+{
+  "plugins": [
+    "expo-video",
+    "expo-image",
+    "expo-sqlite",
+    "expo-localization",
+    "expo-font"
+  ]
+}

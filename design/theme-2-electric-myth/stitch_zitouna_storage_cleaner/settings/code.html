@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt': '#1F1FFF',
+        'on-cobalt': '#FFFFFF',
+        'cobalt-deep': '#0500AB',
+        'cobalt-mid': '#373CFF',
+        'cobalt-soft': '#5B63FF',
+        'cobalt-tint': '#C4C8FF',
+        'cobalt-wash': '#E0E0FF',
+        'paper': '#F3F2EE',
+        'on-paper': '#0A0A33',
+        'paper-dim': '#E8E6E0',
+        'ink': '#0A0A33',
+        'ink-muted': '#454557',
+        'ink-subtle': '#5E5D6A',
+        'pure-white': '#FFFFFF',
+        'vermilion': '#FF4B1F',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'card': '6px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'page-x': '20px',
+        'section-y': '24px',
+        'section-lg': '32px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '300' }],
+        'display-lg': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '300' }],
+        'display-md': ['48px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'headline-md': ['28px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '300' }],
+        'headline-sm': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg-semibold': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-mono': ['11px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '500' }],
+        'label-mono-sm': ['10px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'card-snap': '180ms',
+        'tap-feedback': '100ms',
+      },
+      transitionDelay: {
+        'card-snap': '0ms',
+        'tap-feedback': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-snap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'tap-feedback': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-paper text-ink font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-md mx-auto bg-paper flex flex-col px-page-x pt-12 pb-10 gap-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top header -->
+    <header class="flex items-center justify-between border-b border-ink pb-4">
+      <div class="flex items-center gap-3">
+        <a href="../home/HomeDashboard.html" aria-label="Back to Home" class="w-9 h-9 rounded-pill border border-ink flex items-center justify-center text-ink">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-display text-display-lg text-ink" data-design-text-token="display-lg">Settings<sup class="text-headline-sm text-cobalt">*</sup></h1>
+      </div>
+    </header>
+
+    <!-- // GENERAL -->
+    <section class="flex flex-col gap-2">
+      <span class="font-label text-label-mono uppercase text-cobalt" data-design-text-token="label-mono">// GENERAL</span>
+      <ul class="divide-y divide-ink border-y border-ink">
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Language</span>
+          <span class="font-label text-label-mono-sm uppercase text-ink-muted" data-design-text-token="label-mono-sm">EN / FR / AR</span>
+        </li>
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Theme</span>
+          <span class="font-label text-label-mono-sm uppercase text-ink-muted" data-design-text-token="label-mono-sm">LIGHT PAPER</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- // CLEANING -->
+    <section class="flex flex-col gap-2">
+      <span class="font-label text-label-mono uppercase text-cobalt" data-design-text-token="label-mono">// CLEANING</span>
+      <ul class="divide-y divide-ink border-y border-ink">
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Left-handed swipe</span>
+          <button type="button" aria-label="Toggle left-handed swipe" class="w-11 h-6 rounded-pill border border-ink bg-paper p-0.5 flex justify-start items-center">
+            <span class="w-5 h-5 rounded-pill bg-ink"></span>
+          </button>
+        </li>
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Haptics</span>
+          <button type="button" aria-label="Toggle haptics" class="w-11 h-6 rounded-pill bg-cobalt p-0.5 flex justify-end items-center">
+            <span class="w-5 h-5 rounded-pill bg-pure-white"></span>
+          </button>
+        </li>
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Confirm before delete</span>
+          <button type="button" aria-label="Toggle confirm before delete" class="w-11 h-6 rounded-pill bg-cobalt p-0.5 flex justify-end items-center">
+            <span class="w-5 h-5 rounded-pill bg-pure-white"></span>
+          </button>
+        </li>
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Folders to scan</span>
+          <span class="font-label text-label-mono-sm uppercase text-ink-muted" data-design-text-token="label-mono-sm">4 SELECTED</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- // NOTIFICATIONS -->
+    <section class="flex flex-col gap-2">
+      <span class="font-label text-label-mono uppercase text-cobalt" data-design-text-token="label-mono">// NOTIFICATIONS</span>
+      <ul class="divide-y divide-ink border-y border-ink">
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Notification time</span>
+          <span class="font-label text-label-mono-sm uppercase text-ink-muted tabular-nums" data-design-text-token="label-mono-sm">20:30</span>
+        </li>
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Zitouna&#39;s tone</span>
+          <span class="font-label text-label-mono-sm uppercase text-cobalt" data-design-text-token="label-mono-sm">CHEEKY</span>
+        </li>
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Quiet hours</span>
+          <span class="font-label text-label-mono-sm uppercase text-ink-muted tabular-nums" data-design-text-token="label-mono-sm">23:00–08:00</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- // ABOUT -->
+    <section class="flex flex-col gap-2">
+      <span class="font-label text-label-mono uppercase text-cobalt" data-design-text-token="label-mono">// ABOUT</span>
+      <ul class="divide-y divide-ink border-y border-ink">
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Privacy policy</span>
+          <span class="material-symbols-outlined text-body-lg text-ink-muted" aria-hidden="true">north_east</span>
+        </li>
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Rate app</span>
+          <span class="material-symbols-outlined text-body-lg text-ink-muted" aria-hidden="true">north_east</span>
+        </li>
+        <li class="py-3.5 flex items-center justify-between">
+          <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Version</span>
+          <span class="font-label text-label-mono-sm uppercase text-ink-muted tabular-nums" data-design-text-token="label-mono-sm">1.4.2</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+
+</body></html>

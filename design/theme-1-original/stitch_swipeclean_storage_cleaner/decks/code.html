@@ -1,0 +1,281 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Decks — SwipeClean</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'keep': '#2EE59D',
+        'on-keep': '#002112',
+        'delete': '#FF5A5F',
+        'on-delete': '#1A0002',
+        'unsure': '#FFB020',
+        'on-unsure': '#291800',
+        'sky': '#7CC4FA',
+        'on-sky': '#082032',
+        'lavender': '#C4B5FD',
+        'on-lavender': '#1E1338',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#0F1115',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F1115',
+        'light-surface-container': '#F0F2F5',
+        'light-on-surface-variant': '#45474B',
+        'light-outline': '#8F9096',
+        'light-outline-variant': '#E2E2E8',
+        'light-primary': '#007A50',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#BFFFD9',
+        'light-on-primary-container': '#002112',
+        'light-delete-container': '#FFEDEB',
+        'light-on-delete-container': '#92001B',
+        'light-unsure-container': '#FFEEDC',
+        'light-on-unsure-container': '#624000',
+        'dark-background': '#0F1115',
+        'dark-on-background': '#F7F8FA',
+        'dark-surface': '#181B20',
+        'dark-on-surface': '#F7F8FA',
+        'dark-surface-container': '#22262E',
+        'dark-on-surface-variant': '#AAABB0',
+        'dark-outline': '#5D5E63',
+        'dark-outline-variant': '#2F3035',
+        'dark-primary': '#2EE59D',
+        'dark-on-primary': '#002112',
+        'dark-primary-container': '#005234',
+        'dark-on-primary-container': '#BFFFD9',
+        'dark-delete-container': '#680010',
+        'dark-on-delete-container': '#FFDAD8',
+        'dark-unsure-container': '#442B00',
+        'dark-on-unsure-container': '#FFDDB1',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-swipe': '240ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-swipe': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-swipe': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="px-page-margin pt-6 flex flex-col gap-5">
+      <header class="flex items-center justify-between gap-2">
+        <div class="flex flex-col gap-0.5">
+          <h1 class="font-headline text-headline-lg" data-design-text-token="headline-lg">Decks</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Pick a smart stack to clean</p>
+        </div>
+        <a href="../paywall/Paywall.html" class="inline-flex items-center gap-1 min-h-10 px-3.5 py-1.5 rounded-full bg-unsure text-on-unsure font-label text-label-sm shadow-sm" data-design-text-token="label-sm">
+          <span class="material-symbols-outlined text-body-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">workspace_premium</span>
+          <span>PRO</span>
+        </a>
+      </header>
+
+      <!-- 2-Column Grid of Deck Cards -->
+      <main class="grid grid-cols-2 gap-3.5 items-stretch">
+        <!-- Screenshots -->
+        <a href="../swipe-photo/SwipePhoto.html" class="h-full rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-11 h-11 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">screenshot_monitor</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h2 class="font-title text-title-md" data-design-text-token="title-md">Screenshots</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">348 items · 1.2 GB</p>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+            <div class="h-full w-3/5 rounded-full bg-keep"></div>
+          </div>
+        </a>
+
+        <!-- Big videos -->
+        <a href="../swipe-video/SwipeVideo.html" class="h-full rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-11 h-11 rounded-full bg-light-delete-container dark:bg-dark-delete-container text-light-on-delete-container dark:text-dark-on-delete-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">videocam</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h2 class="font-title text-title-md" data-design-text-token="title-md">Big videos</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">42 items · 4.8 GB</p>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+            <div class="h-full w-1/4 rounded-full bg-delete"></div>
+          </div>
+        </a>
+
+        <!-- WhatsApp -->
+        <a href="../swipe-photo/SwipePhoto.html" class="h-full rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-11 h-11 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h2 class="font-title text-title-md" data-design-text-token="title-md">WhatsApp</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">615 items · 2.1 GB</p>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+            <div class="h-full w-2/3 rounded-full bg-keep"></div>
+          </div>
+        </a>
+
+        <!-- Files -->
+        <a href="../swipe-file/SwipeFile.html" class="h-full rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-11 h-11 rounded-full bg-light-unsure-container dark:bg-dark-unsure-container text-light-on-unsure-container dark:text-dark-on-unsure-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">folder</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h2 class="font-title text-title-md" data-design-text-token="title-md">Files</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">128 items · 900 MB</p>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+            <div class="h-full w-2/5 rounded-full bg-unsure"></div>
+          </div>
+        </a>
+
+        <!-- Duplicates (PRO Lock) -->
+        <a href="../paywall/Paywall.html" class="h-full rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-11 h-11 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-unsure text-on-unsure font-label text-label-sm" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-label-sm" aria-hidden="true">lock</span>
+              <span>PRO</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h2 class="font-title text-title-md" data-design-text-token="title-md">Duplicates</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">290 items · 1.6 GB</p>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+            <div class="h-full w-0 rounded-full bg-unsure"></div>
+          </div>
+        </a>
+
+        <!-- Blurry (PRO Lock) -->
+        <a href="../paywall/Paywall.html" class="h-full rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-11 h-11 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">blur_on</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-unsure text-on-unsure font-label text-label-sm" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-label-sm" aria-hidden="true">lock</span>
+              <span>PRO</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h2 class="font-title text-title-md" data-design-text-token="title-md">Blurry</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">114 items · 420 MB</p>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+            <div class="h-full w-0 rounded-full bg-unsure"></div>
+          </div>
+        </a>
+
+        <!-- Doc photos (PRO Lock) -->
+        <a href="../paywall/Paywall.html" class="col-span-2 rounded-xl bg-light-surface dark:bg-dark-surface p-4 shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <span class="w-11 h-11 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined" aria-hidden="true">document_scanner</span>
+            </span>
+            <div class="flex flex-col gap-0.5">
+              <h2 class="font-title text-title-md" data-design-text-token="title-md">Doc photos</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">86 items · 310 MB</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-unsure text-on-unsure font-label text-label-sm shrink-0" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">lock</span>
+            <span>PRO</span>
+          </span>
+        </a>
+      </main>
+    </div>
+
+    <!-- Bottom Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-light-surface dark:bg-dark-surface border-t border-light-outline-variant dark:border-dark-outline-variant px-4 py-2 grid grid-cols-4 gap-1 z-30">
+      <a href="../home/Home.html" class="min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="../decks/Decks.html" aria-current="page" class="min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-primary dark:text-dark-primary">
+        <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">layers</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Decks</span>
+      </a>
+      <a href="../bin/ReviewBin.html" class="relative min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Bin</span>
+        <span class="absolute top-1 right-4 min-w-5 h-5 px-1 rounded-full bg-delete text-on-delete font-label text-label-sm inline-flex items-center justify-center tabular-nums" data-design-text-token="label-sm">214</span>
+      </a>
+      <a href="../stats/Stats.html" class="min-h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Stats</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

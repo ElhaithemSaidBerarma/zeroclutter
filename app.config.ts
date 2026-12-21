@@ -1,0 +1,67 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+// Decision D13: the app name lives here (and in i18n key `app.name`). Rename in one place.
+// The app reads it at runtime via expo-constants (Constants.expoConfig.name).
+const APP_NAME = 'SwipeClean';
+const APP_SLUG = 'swipeclean';
+const APP_SCHEME = 'swipeclean';
+// TODO(owner): confirm the Android package / iOS bundle id before the first build. Hard to change after launch.
+const APP_ID = 'com.changeme.swipeclean';
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: APP_NAME,
+  slug: APP_SLUG,
+  scheme: APP_SCHEME,
+  version: '0.1.0',
+  orientation: 'portrait',
+  icon: './assets/images/icon.png',
+  userInterfaceStyle: 'light',
+  ios: {
+    bundleIdentifier: APP_ID,
+    supportsTablet: false,
+  },
+  android: {
+    package: APP_ID,
+    adaptiveIcon: {
+      backgroundColor: '#FFFFFF',
+      foregroundImage: './assets/images/android-icon-foreground.png',
+      backgroundImage: './assets/images/android-icon-background.png',
+      monochromeImage: './assets/images/android-icon-monochrome.png',
+    },
+    predictiveBackGestureEnabled: false,
+  },
+  web: {
+    favicon: './assets/images/favicon.png',
+  },
+  plugins: [
+    'expo-router',
+    'expo-dev-client',
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: '#FFFFFF',
+        image: './assets/images/splash-icon.png',
+        imageWidth: 76,
+      },
+    ],
+    [
+      'expo-media-library',
+      {
+        photosPermission: `Allow ${APP_NAME} to show your photos and videos so you can sort them. Nothing leaves your phone.`,
+        savePhotosPermission: `Allow ${APP_NAME} to move photos and videos you choose to delete into Recently Deleted.`,
+        isAccessMediaLocationEnabled: false,
+        granularPermissions: ['photo', 'video'],
+      },
+    ],
+    'expo-video',
+    'expo-image',
+    'expo-sqlite',
+    'expo-localization',
+    'expo-font',
+  ],
+  experiments: {
+    typedRoutes: true,
+    reactCompiler: true,
+  },
+});

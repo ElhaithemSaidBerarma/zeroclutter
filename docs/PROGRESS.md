@@ -1,0 +1,45 @@
+# Progress
+
+The AI ticks a task only when every item in its "Done when" list is true, then adds a line to the log.
+Current task = the first unticked one.
+
+## Phase 0: Setup (docs/tasks/phase-0-setup.md)
+- [ ] 0.1 Scaffold the Expo app
+- [ ] 0.2 Theme system (both themes)
+- [ ] 0.3 Languages and RTL
+- [ ] 0.4 Database
+- [ ] 0.5 Navigation shell
+
+## Phase 1: Core photo swipe (docs/tasks/phase-1-core-swipe.md)
+- [ ] 1.1 Onboarding and permission screens
+- [ ] 1.2 SwipeDeck component
+- [ ] 1.3 Photo swipe screen
+- [ ] 1.4 Decisions and undo
+- [ ] 1.5 Bin, batch delete, success screen
+- [ ] 1.6 Basic Home + first tester build (starts the 14-day closed test)
+
+## Phase 2: Videos and decks (docs/tasks/phase-2-videos-decks.md)
+- [ ] 2.1 Video cards
+- [ ] 2.2 Deck engine and Decks screen
+- [ ] 2.3 Home dashboard with real data
+
+## Phase 3: Files and storage map (docs/tasks/phase-3-files-map.md)
+- [ ] 3.1 Kotlin file-scanner module
+- [ ] 3.2 File cards and Files deck
+- [ ] 3.3 Storage map (Android)
+- [ ] 3.4 Storage map (iPhone, media only)
+
+## Phase 4: Pro, garden, notifications, polish (docs/tasks/phase-4-pro-garden-polish.md)
+- [ ] 4.1 Payments and paywall
+- [ ] 4.2 Rewarded ads
+- [ ] 4.3 Zitouna garden
+- [ ] 4.4 Local notifications
+- [ ] 4.5 Stats, settings, share card
+- [ ] 4.6 Crash reports and store prep
+
+## Phase 5: Launch (docs/tasks/phase-5-launch.md)
+- [ ] 5.1 Android public launch
+- [ ] 5.2 iPhone launch
+
+## Log
+<!-- one line per finished task: date, task, short note -->

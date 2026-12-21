@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Garden — Zitouna Streak</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt': '#1F1FFF',
+        'on-cobalt': '#FFFFFF',
+        'cobalt-deep': '#0500AB',
+        'cobalt-mid': '#373CFF',
+        'cobalt-soft': '#5B63FF',
+        'cobalt-tint': '#C4C8FF',
+        'cobalt-wash': '#E0E0FF',
+        'paper': '#F3F2EE',
+        'on-paper': '#0A0A33',
+        'paper-dim': '#E8E6E0',
+        'ink': '#0A0A33',
+        'ink-muted': '#454557',
+        'ink-subtle': '#5E5D6A',
+        'pure-white': '#FFFFFF',
+        'vermilion': '#FF4B1F',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'card': '6px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'page-x': '20px',
+        'section-y': '24px',
+        'section-lg': '32px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '300' }],
+        'display-lg': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '300' }],
+        'display-md': ['48px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'headline-md': ['28px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '300' }],
+        'headline-sm': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg-semibold': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-mono': ['11px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '500' }],
+        'label-mono-sm': ['10px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'card-snap': '180ms',
+        'tap-feedback': '100ms',
+      },
+      transitionDelay: {
+        'card-snap': '0ms',
+        'tap-feedback': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-snap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'tap-feedback': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-cobalt text-on-cobalt font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-cobalt flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Full blue top section -->
+    <main class="flex-1 px-page-x pt-12 pb-6 flex flex-col items-center justify-between gap-5">
+      <div class="w-full flex items-center justify-between">
+        <span class="font-label text-label-mono uppercase text-cobalt-tint" data-design-text-token="label-mono">// 12-DAY STREAK</span>
+        <span class="font-label text-label-mono-sm uppercase text-pure-white" data-design-text-token="label-mono-sm">ZITOUNA · STAGE 3 OF 7</span>
+      </div>
+
+      <!-- Center olive tree halftone -->
+      <div class="w-56 h-56 border border-cobalt-mid rounded-card overflow-hidden bg-cobalt">
+        <img src="images/image_1.png" alt="Halftone engraving of a young olive tree on a small hill with sunburst rays" class="w-full h-full object-cover">
+      </div>
+
+      <!-- 7 day circles -->
+      <div class="w-full flex flex-col gap-4">
+        <div class="grid grid-cols-7 gap-2 text-center">
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="w-8 h-8 rounded-pill bg-pure-white text-cobalt flex items-center justify-center font-label text-label-mono-sm">M</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="w-8 h-8 rounded-pill bg-pure-white text-cobalt flex items-center justify-center font-label text-label-mono-sm">T</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="w-8 h-8 rounded-pill bg-pure-white text-cobalt flex items-center justify-center font-label text-label-mono-sm">W</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="w-8 h-8 rounded-pill bg-pure-white text-cobalt flex items-center justify-center font-label text-label-mono-sm">T</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="w-8 h-8 rounded-pill bg-pure-white text-cobalt flex items-center justify-center font-label text-label-mono-sm">F</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="w-8 h-8 rounded-pill border border-pure-white text-pure-white flex items-center justify-center font-label text-label-mono-sm">S</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="w-8 h-8 rounded-pill border border-cobalt-tint text-cobalt-tint flex items-center justify-center font-label text-label-mono-sm">S</span>
+          </div>
+        </div>
+
+        <!-- Thin progress line -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-mono-sm uppercase text-pure-white tabular-nums" data-design-text-token="label-mono-sm">Today: 34 / 50 swipes to water</span>
+          </div>
+          <div class="w-full h-1 bg-cobalt-deep">
+            <div class="h-full w-2/3 bg-pure-white"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Below on paper: grove + streak freeze -->
+    <section class="bg-paper text-ink px-page-x py-5 border-t border-ink flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <span class="font-label text-label-mono-sm uppercase text-ink-muted" data-design-text-token="label-mono-sm">// PAST GROWN TREES</span>
+        <span class="font-label text-label-mono-sm uppercase text-cobalt" data-design-text-token="label-mono-sm">3 GROWN</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="h-14 border border-ink rounded-card overflow-hidden bg-paper">
+          <img src="images/image_2.png" alt="Grown olive tree 1" class="w-full h-full object-cover">
+        </div>
+        <div class="h-14 border border-ink rounded-card overflow-hidden bg-paper">
+          <img src="images/image_2.png" alt="Grown olive tree 2" class="w-full h-full object-cover">
+        </div>
+        <div class="h-14 border border-ink rounded-card overflow-hidden bg-paper">
+          <img src="images/image_2.png" alt="Grown olive tree 3" class="w-full h-full object-cover">
+        </div>
+      </div>
+
+      <div class="border border-ink rounded-card px-4 py-3 flex items-center justify-between bg-paper">
+        <span class="font-body text-body-lg text-ink" data-design-text-token="body-lg">Streak freeze: 1 left</span>
+        <a href="../paywall/PaywallPro.html" class="font-label text-label-mono-sm uppercase text-cobalt underline underline-offset-4" data-design-text-token="label-mono-sm">GET MORE</a>
+      </div>
+    </section>
+
+    <!-- Bottom tab bar -->
+    <nav data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" aria-label="Primary navigation" class="w-full bg-paper text-ink border-t border-ink px-2 py-3">
+      <div role="tablist" aria-label="App sections" class="grid grid-cols-5 items-center text-center">
+        <a role="tab" href="../home/HomeDashboard.html" aria-selected="false" tabindex="-1" class="flex flex-col items-center gap-1 text-ink-muted hover:text-ink">
+          <span class="w-1.5 h-1.5 rounded-pill bg-transparent" aria-hidden="true"></span>
+          <span class="font-label text-label-mono-sm uppercase" data-design-text-token="label-mono-sm">HOME</span>
+        </a>
+        <a role="tab" href="../decks/DecksList.html" aria-selected="false" tabindex="-1" class="flex flex-col items-center gap-1 text-ink-muted hover:text-ink">
+          <span class="w-1.5 h-1.5 rounded-pill bg-transparent" aria-hidden="true"></span>
+          <span class="font-label text-label-mono-sm uppercase" data-design-text-token="label-mono-sm">DECKS</span>
+        </a>
+        <a role="tab" href="../map/StorageMap.html" aria-selected="false" tabindex="-1" class="flex flex-col items-center gap-1 text-ink-muted hover:text-ink">
+          <span class="w-1.5 h-1.5 rounded-pill bg-transparent" aria-hidden="true"></span>
+          <span class="font-label text-label-mono-sm uppercase" data-design-text-token="label-mono-sm">MAP</span>
+        </a>
+        <a role="tab" href="../garden/GardenStreak.html" aria-selected="true" tabindex="0" class="flex flex-col items-center gap-1 text-cobalt">
+          <span class="w-1.5 h-1.5 rounded-pill bg-cobalt" aria-hidden="true"></span>
+          <span class="font-label text-label-mono-sm uppercase" data-design-text-token="label-mono-sm">GARDEN</span>
+        </a>
+        <a role="tab" href="../bin/ReviewBin.html" aria-selected="false" tabindex="-1" class="flex flex-col items-center gap-1 text-ink-muted hover:text-ink">
+          <span class="w-1.5 h-1.5 rounded-pill bg-transparent" aria-hidden="true"></span>
+          <span class="font-label text-label-mono-sm uppercase" data-design-text-token="label-mono-sm">BIN</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سحب الفيديو — SwipeClean</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'keep': '#2EE59D',
+        'on-keep': '#002112',
+        'delete': '#FF5A5F',
+        'on-delete': '#1A0002',
+        'unsure': '#FFB020',
+        'on-unsure': '#291800',
+        'sky': '#7CC4FA',
+        'on-sky': '#082032',
+        'lavender': '#C4B5FD',
+        'on-lavender': '#1E1338',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#0F1115',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F1115',
+        'light-surface-container': '#F0F2F5',
+        'light-on-surface-variant': '#45474B',
+        'light-outline': '#8F9096',
+        'light-outline-variant': '#E2E2E8',
+        'light-primary': '#007A50',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#BFFFD9',
+        'light-on-primary-container': '#002112',
+        'light-delete-container': '#FFEDEB',
+        'light-on-delete-container': '#92001B',
+        'light-unsure-container': '#FFEEDC',
+        'light-on-unsure-container': '#624000',
+        'dark-background': '#0F1115',
+        'dark-on-background': '#F7F8FA',
+        'dark-surface': '#181B20',
+        'dark-on-surface': '#F7F8FA',
+        'dark-surface-container': '#22262E',
+        'dark-on-surface-variant': '#AAABB0',
+        'dark-outline': '#5D5E63',
+        'dark-outline-variant': '#2F3035',
+        'dark-primary': '#2EE59D',
+        'dark-on-primary': '#002112',
+        'dark-primary-container': '#005234',
+        'dark-on-primary-container': '#BFFFD9',
+        'dark-delete-container': '#680010',
+        'dark-on-delete-container': '#FFDAD8',
+        'dark-unsure-container': '#442B00',
+        'dark-on-unsure-container': '#FFDDB1',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-swipe': '240ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-swipe': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-swipe': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-arabic antialiased overflow-x-hidden">
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-5 flex flex-col justify-between gap-4" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between gap-2">
+      <button type="button" aria-label="تراجع عن السحبة الأخيرة" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface shadow-sm border border-light-outline-variant/60 dark:border-dark-outline-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">undo</span>
+      </button>
+
+      <div class="px-4 py-2 rounded-full bg-light-surface dark:bg-dark-surface shadow-sm border border-light-outline-variant/60 dark:border-dark-outline-variant">
+        <span class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg" dir="ltr">24 / 412</span>
+      </div>
+
+      <a href="../bin-ar/ReviewBinAr.html" aria-label="مراجعة السلة، 214 عنصراً" class="relative inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface shadow-sm border border-light-outline-variant/60 dark:border-dark-outline-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+        <span class="absolute -top-1 -start-1 min-w-5 h-5 px-1 rounded-full bg-delete text-on-delete font-label text-label-sm inline-flex items-center justify-center tabular-nums" aria-hidden="true" data-design-text-token="label-sm">214</span>
+      </a>
+    </header>
+
+    <!-- Video Swipe Card Stack -->
+    <main class="relative flex-1 flex items-center justify-center py-2">
+      <div class="absolute inset-x-3 top-5 bottom-3 rounded-xl bg-light-surface dark:bg-dark-surface shadow-md border border-light-outline-variant/50 dark:border-dark-outline-variant overflow-hidden scale-95 opacity-80">
+        <img src="images/image_1.png" alt="العنصر التالي في القائمة" class="w-full h-full object-cover">
+      </div>
+
+      <article class="relative w-full min-h-96 h-full rounded-xl bg-light-surface dark:bg-dark-surface shadow-xl border border-light-outline-variant/50 dark:border-dark-outline-variant overflow-hidden">
+        <img src="images/image_2.png" alt="فيديو كلب يركض في الحديقة" class="w-full h-full min-h-96 object-cover">
+
+        <!-- Top Metadata Chips -->
+        <div class="absolute top-4 inset-x-4 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-arabic text-label-sm shadow-sm" data-design-text-token="label-sm">28 نوفمبر 2026</span>
+            <span class="px-3 py-1.5 rounded-full bg-dark-background text-dark-on-background font-label text-label-sm tabular-nums shadow-sm inline-flex items-center gap-1" data-design-text-token="label-sm" dir="ltr">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">videocam</span>
+              <span>2:41</span>
+            </span>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-full bg-delete text-on-delete font-label text-label-sm tabular-nums shadow-sm" data-design-text-token="label-sm" dir="ltr">486 MB</span>
+        </div>
+
+        <!-- Center Play Button -->
+        <button type="button" aria-label="تشغيل الفيديو" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-dark-background/75 text-dark-on-background inline-flex items-center justify-center shadow-lg hover:scale-105 transition-transform duration-state-change">
+          <span class="material-symbols-outlined text-display-lg-mobile" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+        </button>
+
+        <!-- Bottom Mute Toggle -->
+        <div class="absolute bottom-4 end-4">
+          <button id="mute-btn" type="button" aria-label="تبديل كتم الصوت" class="w-12 h-12 rounded-full bg-dark-background/75 text-dark-on-background inline-flex items-center justify-center shadow-md">
+            <span id="mute-icon" class="material-symbols-outlined" aria-hidden="true">volume_off</span>
+          </button>
+        </div>
+      </article>
+    </main>
+
+    <!-- Bottom Swipe Action Buttons -->
+    <footer class="flex items-center justify-center gap-6 py-2">
+      <button type="button" aria-label="حذف الفيديو" class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-delete text-on-delete shadow-lg hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+        <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">close</span>
+      </button>
+      <button type="button" aria-label="غير متأكد" class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-unsure text-on-unsure shadow-lg hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">question_mark</span>
+      </button>
+      <button type="button" aria-label="إبقاء الفيديو" class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-keep text-on-keep shadow-lg hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+        <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mute-btn');
+      var icon = document.getElementById('mute-icon');
+      var muted = true;
+      btn.addEventListener('click', function () {
+        muted = !muted;
+        icon.textContent = muted ? 'volume_off' : 'volume_up';
+      });
+    })();
+  </script>
+
+
+</body></html>

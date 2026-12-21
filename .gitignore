@@ -1,0 +1,38 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# generated native folders (rebuilt by prebuild / EAS)
+/android/
+/ios/
+.kotlin/
+
+# signing keys and secrets
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+.env
+.env*.local
+
+# Metro / debug
+.metro-health-check*
+*.orig.*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# OS / TS
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+
+# Claude Code local settings
+.claude/settings.local.json
