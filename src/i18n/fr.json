@@ -7,7 +7,10 @@
     "en": "English",
     "fr": "Français",
     "ar": "العربية",
-    "reloadNote": "L'app redémarre pour changer le sens du texte."
+    "restartTitle": "Passer en français ?",
+    "restartMessage": "ZeroClutter va redémarrer un instant pour changer le sens du texte. Rien n'est perdu.",
+    "restartConfirm": "Redémarrer",
+    "restartCancel": "Annuler"
   },
   "dev": {
     "openThemeScreen": "Écran de test du thème",

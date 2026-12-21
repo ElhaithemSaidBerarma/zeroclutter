@@ -7,7 +7,10 @@
     "en": "English",
     "fr": "Français",
     "ar": "العربية",
-    "reloadNote": "The app restarts to switch text direction."
+    "restartTitle": "Switch to English?",
+    "restartMessage": "ZeroClutter will restart for a moment to change the text direction. Nothing is lost.",
+    "restartConfirm": "Restart",
+    "restartCancel": "Cancel"
   },
   "dev": {
     "openThemeScreen": "Theme test screen",

@@ -7,7 +7,10 @@
     "en": "English",
     "fr": "Français",
     "ar": "العربية",
-    "reloadNote": "سيُعاد تشغيل التطبيق لتغيير اتجاه النص."
+    "restartTitle": "التبديل إلى العربية؟",
+    "restartMessage": "سيُعاد تشغيل ZeroClutter للحظة لتغيير اتجاه النص. لن يضيع أي شيء.",
+    "restartConfirm": "إعادة التشغيل",
+    "restartCancel": "إلغاء"
   },
   "dev": {
     "openThemeScreen": "شاشة اختبار المظهر",
