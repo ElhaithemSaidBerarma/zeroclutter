@@ -1,10 +1,11 @@
 // The three onboarding slides, ported from design/theme-1-original/.../onboarding/code.html.
-import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
+import { useFitSize } from '@/hooks/useFitSize';
 import type { ColorToken } from '@/theme/tokens';
 
 function SlideText({ title, body }: { title: string; body: string }) {
@@ -16,13 +17,24 @@ function SlideText({ title, body }: { title: string; body: string }) {
   );
 }
 
-const CARD = 'w-full max-w-xs aspect-square rounded-xl bg-surface shadow-lg border border-outline-variant/50';
+const CARD = 'rounded-xl bg-surface shadow-lg border border-outline-variant/50';
+
+/**
+ * The design's square card is 320px (max-w-xs). On shorter phones it shrinks so the
+ * slide, dots and button fit without scrolling. ~420px = header, texts, dots, button, gaps.
+ */
+function useCardSize() {
+  return useFitSize(420, 320, 180);
+}
 
 export function SwipeSlide() {
   const { t } = useTranslation();
+  const size = useCardSize();
   return (
     <View className="items-center gap-6">
-      <View className={`${CARD} relative items-center justify-center overflow-hidden p-4`}>
+      <View
+        style={{ width: size, height: size }}
+        className={`${CARD} relative items-center justify-center overflow-hidden p-4`}>
         <Image
           source={require('../../../assets/images/onboarding-swipe.webp')}
           contentFit="cover"
@@ -45,6 +57,7 @@ type Row = { icon: IconName; title: string; body: string; box: string; circle: s
 
 export function MediaTypesSlide() {
   const { t } = useTranslation();
+  const size = useCardSize();
   const rows: Row[] = [
     {
       icon: 'photo_library',
@@ -76,7 +89,8 @@ export function MediaTypesSlide() {
   ];
   return (
     <View className="items-center gap-6">
-      <View className={`${CARD} justify-center gap-4 p-6`}>
+      {/* Same width as the other slides; grows taller only if the rows need it. */}
+      <View style={{ minHeight: size }} className={`${CARD} w-full max-w-xs justify-center gap-4 p-6`}>
         {rows.map((row) => (
           <View key={row.icon} className={`flex-row items-center gap-3 rounded-lg p-3 ${row.box}`}>
             <View className={`h-11 w-11 shrink-0 items-center justify-center rounded-full ${row.circle}`}>
@@ -96,9 +110,10 @@ export function MediaTypesSlide() {
 
 export function PrivacySlide() {
   const { t } = useTranslation();
+  const size = useCardSize();
   return (
     <View className="items-center gap-6">
-      <View className={`${CARD} items-center justify-center gap-4 p-6`}>
+      <View style={{ width: size, height: size }} className={`${CARD} items-center justify-center gap-4 p-6`}>
         <View className="h-24 w-24 items-center justify-center rounded-full bg-primary-container">
           <Icon name="lock" color="on-primary-container" size={40} />
         </View>

@@ -67,7 +67,7 @@ The designs live in `design/`. Read `design/README.md` for which theme is which.
 
 - The app must look **the same as the Stitch HTML**: same layout, spacing, sizes, text and order of elements. Small changes are fine only where React Native can't do something; say what you changed.
 - Port one screen per step. Open the HTML file, then write the screen with NativeWind using the **same Tailwind classes** wherever NativeWind supports them.
-- Replace HTML tags: `div` → `View`, `p/span/h1` → `Text`, `button/a` → `Pressable`, `img` → `expo-image` `Image`, `input` → `TextInput`. Text must always be inside `Text`, imported from `@/components/Text` (not react-native): it fixes Arabic line height. Use `ConfirmDialog` instead of `Alert`.
+- Replace HTML tags: `div` → `View`, `p/span/h1` → `Text`, `button/a` → `Pressable`, `img` → `Image` from `@/components/Image` (expo-image wired for className), `input` → `TextInput`. Text must always be inside `Text`, imported from `@/components/Text` (not react-native): it fixes Arabic line height. Use `ConfirmDialog` instead of `Alert`.
 - **Never hard-code colors or fonts in screens.** Use theme tokens (`bg-surface`, `text-ink`, `font-display`...). This is what makes the two themes switchable.
 - Images and illustrations from Stitch go into `design/assets/` → copy what the app needs into `assets/images/`.
 - After porting a screen, list anything that differs from the HTML.

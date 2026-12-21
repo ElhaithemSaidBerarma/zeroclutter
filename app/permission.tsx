@@ -1,6 +1,5 @@
 // Ported from design/theme-1-original/.../permission/code.html.
 // The "denied" state is not in Stitch: same layout, our own text (task 1.1).
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,9 +8,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
+import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
 import { HOME_ROUTE } from '@/constants/routes';
 import { setOnboardingDone } from '@/db/queries/settings';
+import { useFitSize } from '@/hooks/useFitSize';
 import { getMediaAccess, openAppSettings, requestMediaAccess } from '@/services/media';
 
 const REASONS: { icon: IconName; key: 'reasonBigFiles' | 'reasonPrivate' | 'reasonConfirm' }[] = [
@@ -29,6 +30,9 @@ export default function PermissionScreen() {
   const { t } = useTranslation();
   const [denied, setDenied] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Design: h-56 (224px). Shrinks on shorter phones so both buttons stay on screen.
+  // ~600px = texts, reasons card, buttons, paddings and gaps.
+  const imageHeight = useFitSize(600, 224, 96);
 
   // Coming back from the phone's Settings: continue if access was turned on there.
   useEffect(() => {
@@ -55,7 +59,7 @@ export default function PermissionScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <ScrollView contentContainerClassName="min-h-full justify-between gap-6 px-page-margin py-8">
+      <ScrollView contentContainerClassName="min-h-full justify-between gap-6 px-page-margin py-6">
         <View className="flex-1 justify-center gap-6">
           {denied ? (
             <View className="w-full items-center rounded-xl border border-outline-variant/50 bg-surface p-6 shadow-md">
@@ -69,7 +73,8 @@ export default function PermissionScreen() {
                 source={require('../assets/images/permission.webp')}
                 contentFit="cover"
                 accessibilityLabel={t('permission.imageAlt')}
-                className="h-56 w-full rounded-lg"
+                style={{ height: imageHeight }}
+                className="w-full rounded-lg"
               />
             </View>
           )}
