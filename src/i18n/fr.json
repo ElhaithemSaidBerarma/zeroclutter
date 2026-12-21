@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "ZeroClutter"
+  },
+  "language": {
+    "title": "Langue",
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية",
+    "reloadNote": "L'app redémarre pour changer le sens du texte."
+  },
+  "dev": {
+    "openThemeScreen": "Écran de test du thème",
+    "tokensTitle": "Jetons du thème",
+    "theme": "Thème",
+    "fonts": "Polices",
+    "actions": "Actions",
+    "radii": "Arrondis",
+    "colors": "Couleurs",
+    "sample": "Balayez pour libérer 3,4 Go",
+    "delete": "Supprimer",
+    "unsure": "Plus tard",
+    "keep": "Garder"
+  }
+}

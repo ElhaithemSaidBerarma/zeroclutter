@@ -1,7 +1,9 @@
-// Temporary developer screen (task 0.2): shows every theme token. Not translated; removed before launch.
+// Temporary developer screen (tasks 0.2–0.3): shows every theme token. Removed before launch.
+import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LanguagePicker } from '@/components/LanguagePicker';
 import { useThemeStore } from '@/store/theme';
 import type { ColorMode, ThemeId } from '@/theme/tokens';
 
@@ -76,14 +78,19 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function ThemeDevScreen() {
+  const { t } = useTranslation();
   const { themeId, colorMode, setTheme, setColorMode } = useThemeStore();
 
   return (
     <SafeAreaView className="flex-1 bg-background">
       <ScrollView contentContainerClassName="gap-section px-page-margin py-gutter-xl">
-        <Text className="font-headline text-headline-lg text-on-background">Theme tokens</Text>
+        <Text className="font-headline text-headline-lg text-on-background">{t('dev.tokensTitle')}</Text>
 
-        <Section title="Theme">
+        <Section title={t('language.title')}>
+          <LanguagePicker />
+        </Section>
+
+        <Section title={t('dev.theme')}>
           <View className="flex-row gap-gutter-sm">
             {(['original', 'electricMyth'] as ThemeId[]).map((id) => (
               <Choice key={id} value={id} current={themeId} onPress={setTheme} />
@@ -96,30 +103,30 @@ export default function ThemeDevScreen() {
           </View>
         </Section>
 
-        <Section title="Fonts">
+        <Section title={t('dev.fonts')}>
           {FONTS.map(([name, cls]) => (
             <Text key={name} className={`${cls} text-on-background`}>
-              {name} · Swipe to clean 3.4 GB
+              {name} · {t('dev.sample')}
             </Text>
           ))}
           <Text className="font-arabic text-arabic-md text-on-background">arabic · اسحب للتنظيف ٣٫٤ جيجابايت</Text>
         </Section>
 
-        <Section title="Actions">
+        <Section title={t('dev.actions')}>
           <View className="flex-row gap-gutter-sm">
             <View className="min-h-[48px] flex-1 items-center justify-center rounded-full bg-delete">
-              <Text className="font-label text-label-lg text-on-delete">Delete</Text>
+              <Text className="font-label text-label-lg text-on-delete">{t('dev.delete')}</Text>
             </View>
             <View className="min-h-[48px] flex-1 items-center justify-center rounded-full bg-unsure">
-              <Text className="font-label text-label-lg text-on-unsure">Unsure</Text>
+              <Text className="font-label text-label-lg text-on-unsure">{t('dev.unsure')}</Text>
             </View>
             <View className="min-h-[48px] flex-1 items-center justify-center rounded-full bg-keep">
-              <Text className="font-label text-label-lg text-on-keep">Keep</Text>
+              <Text className="font-label text-label-lg text-on-keep">{t('dev.keep')}</Text>
             </View>
           </View>
         </Section>
 
-        <Section title="Radii">
+        <Section title={t('dev.radii')}>
           <View className="flex-row flex-wrap gap-gutter-md">
             {RADII.map(([name, cls]) => (
               <View key={name} className={`h-16 w-20 items-center justify-center px-gutter-xs border border-outline-variant bg-surface-container ${cls}`}>
@@ -131,7 +138,7 @@ export default function ThemeDevScreen() {
           </View>
         </Section>
 
-        <Section title="Colors">
+        <Section title={t('dev.colors')}>
           <View className="flex-row flex-wrap gap-gutter-sm">
             {SWATCHES.map(([name, cls]) => (
               <View key={name} className="w-[31%] gap-gutter-xs">

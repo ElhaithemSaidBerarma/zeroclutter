@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "ZeroClutter"
+  },
+  "language": {
+    "title": "اللغة",
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية",
+    "reloadNote": "سيُعاد تشغيل التطبيق لتغيير اتجاه النص."
+  },
+  "dev": {
+    "openThemeScreen": "شاشة اختبار المظهر",
+    "tokensTitle": "عناصر المظهر",
+    "theme": "المظهر",
+    "fonts": "الخطوط",
+    "actions": "الإجراءات",
+    "radii": "الزوايا",
+    "colors": "الألوان",
+    "sample": "اسحب لتحرير ٣٫٤ جيجابايت",
+    "delete": "حذف",
+    "unsure": "لاحقًا",
+    "keep": "احتفاظ"
+  }
+}

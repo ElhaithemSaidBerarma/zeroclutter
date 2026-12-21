@@ -48,5 +48,7 @@ export type ThemeDefinition = {
   light: Palette;
   dark: Palette;
   fonts: Record<FontToken, string>;
+  /** Used for every role when the app language is Arabic. */
+  arabicFonts: Record<FontToken, string>;
   radii: Record<RadiusToken, number>;
 };

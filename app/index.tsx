@@ -1,17 +1,16 @@
-import Constants from 'expo-constants';
 import { Link } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-// Placeholder until the navigation shell (task 0.5). Text moves to i18n in task 0.3.
+// Placeholder until the navigation shell (task 0.5).
 export default function Index() {
+  const { t } = useTranslation();
   return (
     <View className="flex-1 items-center justify-center gap-gutter-xl bg-background">
-      <Text className="font-display text-display-lg-mobile text-on-background">
-        {Constants.expoConfig?.name}
-      </Text>
+      <Text className="font-display text-display-lg-mobile text-on-background">{t('app.name')}</Text>
       <Link href="/dev/theme" asChild>
         <Pressable className="min-h-[48px] items-center justify-center rounded-full bg-primary px-gutter-xl">
-          <Text className="font-label text-label-lg text-on-primary">Theme test screen</Text>
+          <Text className="font-label text-label-lg text-on-primary">{t('dev.openThemeScreen')}</Text>
         </Pressable>
       </Link>
     </View>

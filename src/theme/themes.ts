@@ -141,12 +141,34 @@ const electricMythFonts: Record<FontToken, FontFamily> = {
   arabic: 'IBMPlexSansArabic_400Regular',
 };
 
+// Arabic: same roles, IBM Plex Sans Arabic at the closest weight.
+const originalArabicFonts: Record<FontToken, FontFamily> = {
+  display: 'IBMPlexSansArabic_700Bold',
+  headline: 'IBMPlexSansArabic_700Bold',
+  title: 'IBMPlexSansArabic_500Medium',
+  body: 'IBMPlexSansArabic_400Regular',
+  label: 'IBMPlexSansArabic_500Medium',
+  mono: 'IBMPlexSansArabic_500Medium',
+  arabic: 'IBMPlexSansArabic_500Medium',
+};
+
+const electricMythArabicFonts: Record<FontToken, FontFamily> = {
+  display: 'IBMPlexSansArabic_300Light',
+  headline: 'IBMPlexSansArabic_300Light',
+  title: 'IBMPlexSansArabic_400Regular',
+  body: 'IBMPlexSansArabic_400Regular',
+  label: 'IBMPlexSansArabic_400Regular',
+  mono: 'IBMPlexSansArabic_400Regular',
+  arabic: 'IBMPlexSansArabic_400Regular',
+};
+
 export const THEMES: Record<ThemeId, ThemeDefinition> = {
   original: {
     id: 'original',
     light: originalLight,
     dark: originalDark,
     fonts: originalFonts,
+    arabicFonts: originalArabicFonts,
     radii: { sm: 8, DEFAULT: 12, md: 16, lg: 20, xl: 24 },
   },
   electricMyth: {
@@ -154,6 +176,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     light: electricMyth,
     dark: electricMythDark,
     fonts: electricMythFonts,
+    arabicFonts: electricMythArabicFonts,
     radii: { sm: 4, DEFAULT: 4, md: 6, lg: 6, xl: 6 },
   },
 };

@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "ZeroClutter"
+  },
+  "language": {
+    "title": "Language",
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية",
+    "reloadNote": "The app restarts to switch text direction."
+  },
+  "dev": {
+    "openThemeScreen": "Theme test screen",
+    "tokensTitle": "Theme tokens",
+    "theme": "Theme",
+    "fonts": "Fonts",
+    "actions": "Actions",
+    "radii": "Radii",
+    "colors": "Colors",
+    "sample": "Swipe to clean 3.4 GB",
+    "delete": "Delete",
+    "unsure": "Unsure",
+    "keep": "Keep"
+  }
+}
