@@ -7,6 +7,7 @@ const APP_SLUG = 'swipeclean';
 const APP_SCHEME = 'swipeclean';
 // TODO(owner): confirm the Android package / iOS bundle id before the first build. Hard to change after launch.
 const APP_ID = 'com.changeme.swipeclean';
+const EAS_PROJECT_ID = '6daef560-6ad5-4995-af38-dc54ded77915';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -60,6 +61,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-localization',
     'expo-font',
   ],
+  owner: 'alfredsama23',
+  extra: {
+    eas: { projectId: EAS_PROJECT_ID },
+  },
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
