@@ -15,7 +15,8 @@ import { upsertItem } from '@/db/queries/items';
 import { isLeftHanded } from '@/db/queries/settings';
 import { VideoCard } from '@/components/swipe/VideoCard';
 import { createDeckLoader } from '@/services/decks';
-import { fileSize, getMediaAccess, type MediaItem } from '@/services/media';
+import { getMediaAccess, type MediaItem } from '@/services/media';
+import { saveSizes, sizeOf } from '@/services/sizeCache';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatBytes, formatDate } from '@/utils/format';
 
@@ -84,6 +85,7 @@ export default function SwipeScreen() {
     })();
     return () => {
       cancelled = true;
+      saveSizes(); // keep sizes read while swiping
     };
   }, [loader, loadMore]);
 
@@ -98,7 +100,7 @@ export default function SwipeScreen() {
       durationS: photo.durationS,
       platformId: photo.platformId,
       path: photo.uri,
-      sizeBytes: fileSize(photo.uri) ?? 0,
+      sizeBytes: sizeOf(photo),
       createdAt: new Date(photo.createdAt),
       width: photo.width,
       height: photo.height,
@@ -201,7 +203,7 @@ export default function SwipeScreen() {
 
 const PhotoCard = memo(function PhotoCard({ photo }: { photo: MediaItem }) {
   const { t } = useTranslation();
-  const size = useMemo(() => fileSize(photo.uri), [photo.uri]);
+  const size = useMemo(() => sizeOf(photo), [photo]);
   const date = formatDate(photo.createdAt);
   return (
     <View className="flex-1">
@@ -214,7 +216,7 @@ const PhotoCard = memo(function PhotoCard({ photo }: { photo: MediaItem }) {
       />
       <View className="absolute inset-x-4 top-4 flex-row items-center justify-between gap-2">
         <Chip label={date} />
-        {size !== null && <Chip label={formatBytes(size)} />}
+        {size > 0 && <Chip label={formatBytes(size)} />}
       </View>
     </View>
   );

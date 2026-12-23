@@ -6,7 +6,8 @@ import { StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
-import { fileSize, type MediaItem } from '@/services/media';
+import type { MediaItem } from '@/services/media';
+import { sizeOf } from '@/services/sizeCache';
 import { formatBytes, formatDate, formatDuration } from '@/utils/format';
 
 /** Size chip turns red above this (task 2.1). */
@@ -21,9 +22,9 @@ type Props = { item: MediaItem; isTop: boolean; muted: boolean };
  */
 export const VideoCard = memo(function VideoCard({ item, isTop, muted }: Props) {
   const { t } = useTranslation();
-  const size = useMemo(() => fileSize(item.uri), [item.uri]);
+  const size = useMemo(() => sizeOf(item), [item]);
   const date = formatDate(item.createdAt);
-  const big = size !== null && size >= BIG_VIDEO_BYTES;
+  const big = size >= BIG_VIDEO_BYTES;
 
   return (
     <View className="flex-1">
@@ -48,7 +49,7 @@ export const VideoCard = memo(function VideoCard({ item, isTop, muted }: Props) 
             </View>
           )}
         </View>
-        {size !== null && (
+        {size > 0 && (
           <View className={`rounded-full px-3.5 py-1.5 shadow-sm ${big ? 'bg-delete' : 'bg-surface/90'}`}>
             <Text className={`font-label text-label-sm ${big ? 'text-on-delete' : 'text-on-surface'}`}>{formatBytes(size)}</Text>
           </View>

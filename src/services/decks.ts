@@ -7,9 +7,9 @@ import { countDecidedInRange, decidedPlatformIds, unsureItems } from '@/db/queri
 import { getSetting, setSetting } from '@/db/queries/settings';
 import type { ColorToken } from '@/theme/tokens';
 
+import { isSizeKnown, saveSizes, sizeOf } from './sizeCache';
 import {
   deckRange,
-  fileSize,
   findAlbumIds,
   loadAllMedia,
   loadMediaPage,
@@ -59,8 +59,8 @@ async function loadWholeDeck(deckId: string): Promise<MediaItem[] | null> {
   }
   if (deckId === 'big-videos') {
     const videos = await loadAllMedia(['video']);
-    const sized = videos.map((v) => ({ v, size: fileSize(v.uri) ?? 0 }));
-    return sized.sort((a, b) => b.size - a.size).map((x) => x.v);
+    await warmSizes(videos);
+    return videos.sort((a, b) => sizeOf(b) - sizeOf(a));
   }
   return null;
 }
@@ -166,25 +166,33 @@ function readJson<T>(key: string, fallback: T): T {
 export const cachedDeckStats = () => readJson<Record<string, DeckStats>>(STATS_KEY, {});
 export const cachedMonths = () => readJson<MonthDeck[]>(MONTHS_KEY, []);
 
-/** Lets the UI breathe between chunks of file-size reads. */
+/** Lets the UI breathe between chunks of work. */
 const yieldToUi = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-async function sumSizes(items: MediaItem[]): Promise<number> {
-  let bytes = 0;
-  for (let i = 0; i < items.length; i++) {
-    bytes += fileSize(items[i].uri) ?? 0;
-    if (i % 200 === 199) await yieldToUi();
+/** Reads sizes not seen before in small chunks (so the phone never freezes), then saves them. */
+async function warmSizes(items: MediaItem[]): Promise<void> {
+  let read = 0;
+  for (const item of items) {
+    if (isSizeKnown(item.platformId)) continue;
+    sizeOf(item);
+    read += 1;
+    if (read % 20 === 0) await yieldToUi();
   }
-  return bytes;
+  saveSizes();
 }
 
-async function statsFor(deck: DeckDef): Promise<DeckStats | null> {
+async function sumSizes(items: MediaItem[]): Promise<number> {
+  await warmSizes(items);
+  return items.reduce((sum, item) => sum + sizeOf(item), 0);
+}
+
+async function statsFor(deck: DeckDef, allPhotos: MediaItem[]): Promise<DeckStats | null> {
   if (deck.kind === 'unsure') {
     const list = unsureItems();
     return { count: list.length, bytes: await sumSizes(list), reviewed: 0 };
   }
   if (deck.kind !== 'media') return null;
-  const all = deck.id === 'all' ? await loadAllMedia(['photo'], { range: deckRange('all') ?? {} }) : ((await loadWholeDeck(deck.id)) ?? []);
+  const all = deck.id === 'all' ? allPhotos : ((await loadWholeDeck(deck.id)) ?? []);
   const decided = decidedSet();
   return { count: all.length, bytes: await sumSizes(all), reviewed: all.filter((i) => decided.has(i.platformId)).length };
 }
@@ -198,9 +206,13 @@ export async function refreshDeckStats(
   isCancelled: () => boolean,
 ): Promise<void> {
   const stats = { ...cachedDeckStats() };
+  // Let the screen finish opening before any heavy work.
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  if (isCancelled()) return;
+  const photos = await loadAllMedia(['photo'], { range: deckRange('all') ?? {} });
   for (const deck of BUILT_IN_DECKS) {
     if (isCancelled()) return;
-    const result = await statsFor(deck);
+    const result = await statsFor(deck, photos);
     if (!result) continue;
     stats[deck.id] = result;
     onUpdate({ ...stats }, null);
@@ -208,7 +220,6 @@ export async function refreshDeckStats(
   setSetting(STATS_KEY, JSON.stringify(stats));
 
   if (isCancelled()) return;
-  const photos = await loadAllMedia(['photo']);
   const counts = new Map<string, number>();
   for (const p of photos) counts.set(monthKey(p.createdAt), (counts.get(monthKey(p.createdAt)) ?? 0) + 1);
   const months = [...counts.entries()]
