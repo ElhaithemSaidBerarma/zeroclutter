@@ -18,7 +18,8 @@ export default function OnboardingScreen() {
   const isLast = index === SLIDES.length - 1;
   const Slide = SLIDES[index];
 
-  const goToPermission = () => router.replace('/permission');
+  // Slides → first setup (task 3.5) → photo permission.
+  const goToPermission = () => router.replace('/onboarding/setup');
 
   return (
     <SafeAreaView className="flex-1 bg-background">

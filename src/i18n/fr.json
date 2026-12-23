@@ -143,7 +143,10 @@
     "confirmFilesTitle": "Supprimer {{count}} fichiers ?",
     "confirmFilesBody": "Ils vont dans la corbeille du téléphone quand Android le permet. Sinon, ils sont supprimés définitivement.",
     "confirmCancel": "Annuler",
-    "confirmDelete": "Supprimer"
+    "confirmDelete": "Supprimer",
+    "deleteForGoodCount": "Supprimer {{count}} définitivement",
+    "skipTrashNote": "« Ignorer la corbeille » est activé : ils sont supprimés définitivement et l’espace revient tout de suite.",
+    "confirmFilesForGood": "Ils seront supprimés définitivement. Impossible d’annuler."
   },
   "success": {
     "freed": "{{size}} libérés",
@@ -258,5 +261,29 @@
       "videos": "Vidéos",
       "screenshots": "Captures d’écran"
     }
+  },
+  "setup": {
+    "title": "À votre façon",
+    "body": "Choisissez l’apparence et le fonctionnement de ZeroClutter. Tout se change plus tard dans les Paramètres.",
+    "language": "Langue",
+    "theme": "Thème",
+    "themeOriginal": "Original",
+    "themeElectric": "Electric Myth",
+    "appearance": "Clair ou sombre",
+    "system": "Téléphone",
+    "light": "Clair",
+    "dark": "Sombre",
+    "leftHanded": "Balayage gaucher",
+    "leftHandedBody": "Inverser les côtés garder et supprimer",
+    "vibration": "Vibration",
+    "skipTrash": "Ignorer la corbeille",
+    "skipTrashBody": "Supprimer définitivement et récupérer l’espace tout de suite. Rien ne peut être restauré.",
+    "continue": "Continuer",
+    "later": "Modifiable à tout moment dans les Paramètres."
+  },
+  "settings": {
+    "back": "Retour",
+    "look": "Apparence",
+    "cleaning": "Nettoyage"
   }
 }

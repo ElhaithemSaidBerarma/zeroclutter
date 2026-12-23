@@ -9,6 +9,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
 import { getBinItems, markDeleted, restoreFromBin, type BinItem } from '@/db/queries/bin';
+import { isSkipTrash } from '@/db/queries/settings';
 import { extOf, fileTypeOf } from '@/services/decks';
 import { trashItems, type DeleteResult } from '@/services/deleter';
 import { cachedPreview, loadPreview, type FilePreview } from '@/services/files';
@@ -24,6 +25,7 @@ export default function BinScreen() {
   const { t } = useTranslation();
   const [binItems, setBinItems] = useState<BinItem[]>([]);
   const [busy, setBusy] = useState(false);
+  const [skipTrash, setSkipTrashState] = useState(isSkipTrash);
   const [notice, setNotice] = useState<Notice>(null);
 
   const reload = useCallback(() => setBinItems(getBinItems()), []);
@@ -31,6 +33,7 @@ export default function BinScreen() {
     useCallback(() => {
       reload();
       setNotice(null);
+      setSkipTrashState(isSkipTrash());
     }, [reload]),
   );
 
@@ -44,7 +47,7 @@ export default function BinScreen() {
   const deleteAll = async () => {
     // Files may not have a system dialog (APK, PDF...), so the app asks itself.
     const fileCount = binItems.filter((i) => i.source === 'file').length;
-    if (fileCount > 0 && !(await confirmFiles(fileCount))) return;
+    if (fileCount > 0 && !(await confirmFiles(fileCount, skipTrash))) return;
     setBusy(true);
     setNotice(null);
     const batch = binItems;
@@ -104,8 +107,15 @@ export default function BinScreen() {
       {binItems.length > 0 && (
         <View className="items-center gap-2 border-t border-outline-variant/60 bg-background/95 px-page-margin py-3">
           {notice && <Text className="text-center font-body text-body-md text-delete">{t(`bin.${notice}`)}</Text>}
-          <DeleteButton label={t('bin.deleteCount', { count: binItems.length })} disabled={busy} onPress={deleteAll} />
-          <Text className="text-center font-body text-body-md text-on-surface-variant">{t('bin.trashNote')}</Text>
+          {/* "Skip the trash" (task 3.5) changes the wording: nothing can be restored then. */}
+          <DeleteButton
+            label={t(skipTrash ? 'bin.deleteForGoodCount' : 'bin.deleteCount', { count: binItems.length })}
+            disabled={busy}
+            onPress={deleteAll}
+          />
+          <Text className="text-center font-body text-body-md text-on-surface-variant">
+            {t(skipTrash ? 'bin.skipTrashNote' : 'bin.trashNote')}
+          </Text>
         </View>
       )}
     </SafeAreaView>
@@ -220,11 +230,11 @@ function FileTile({ path }: { path: string }) {
   );
 }
 
-function confirmFiles(count: number): Promise<boolean> {
+function confirmFiles(count: number, skipTrash: boolean): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(
       i18n.t('bin.confirmFilesTitle', { count }),
-      i18n.t('bin.confirmFilesBody'),
+      i18n.t(skipTrash ? 'bin.confirmFilesForGood' : 'bin.confirmFilesBody'),
       [
         { text: i18n.t('bin.confirmCancel'), style: 'cancel', onPress: () => resolve(false) },
         { text: i18n.t('bin.confirmDelete'), style: 'destructive', onPress: () => resolve(true) },

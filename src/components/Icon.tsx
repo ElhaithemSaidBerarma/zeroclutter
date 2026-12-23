@@ -55,6 +55,12 @@ const ICONS = {
   chevron_right: { android: 'chevron_right', ios: 'chevron.right' },
   refresh: { android: 'refresh', ios: 'arrow.clockwise' },
   arrow_back: { android: 'arrow_back', ios: 'arrow.left' },
+  translate: { android: 'translate', ios: 'character.bubble' },
+  palette: { android: 'palette', ios: 'paintpalette' },
+  contrast: { android: 'contrast', ios: 'circle.lefthalf.filled' },
+  pan_tool: { android: 'pan_tool', ios: 'hand.raised' },
+  vibration: { android: 'vibration', ios: 'iphone.radiowaves.left.and.right' },
+  tune: { android: 'tune', ios: 'slider.horizontal.3' },
   local_fire_department: { android: 'local_fire_department', ios: 'flame' },
 } as const;
 

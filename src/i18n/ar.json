@@ -143,7 +143,10 @@
     "confirmFilesTitle": "حذف {{count}} ملف؟",
     "confirmFilesBody": "تُنقل إلى سلة مهملات الهاتف عندما يسمح أندرويد بذلك، وإلا فتُحذف نهائيًا.",
     "confirmCancel": "إلغاء",
-    "confirmDelete": "حذف"
+    "confirmDelete": "حذف",
+    "deleteForGoodCount": "حذف {{count}} نهائيًا",
+    "skipTrashNote": "«تخطي سلة المهملات» مفعّل: تُحذف هذه العناصر نهائيًا وتعود المساحة فورًا.",
+    "confirmFilesForGood": "ستُحذف نهائيًا. لا يمكن التراجع عن ذلك."
   },
   "success": {
     "freed": "تم تحرير {{size}}",
@@ -258,5 +261,29 @@
       "videos": "الفيديوهات",
       "screenshots": "لقطات الشاشة"
     }
+  },
+  "setup": {
+    "title": "اجعله على ذوقك",
+    "body": "اختر شكل ZeroClutter وطريقة عمله. يمكنك تغيير كل ذلك لاحقًا من الإعدادات.",
+    "language": "اللغة",
+    "theme": "السمة",
+    "themeOriginal": "الأصلية",
+    "themeElectric": "Electric Myth",
+    "appearance": "فاتح أو داكن",
+    "system": "حسب الهاتف",
+    "light": "فاتح",
+    "dark": "داكن",
+    "leftHanded": "سحب لليد اليسرى",
+    "leftHandedBody": "تبديل جهتي الإبقاء والحذف",
+    "vibration": "الاهتزاز",
+    "skipTrash": "تخطي سلة المهملات",
+    "skipTrashBody": "احذف نهائيًا واسترجع المساحة فورًا. لا يمكن استعادة أي شيء.",
+    "continue": "متابعة",
+    "later": "يمكنك تغييرها في أي وقت من الإعدادات."
+  },
+  "settings": {
+    "back": "رجوع",
+    "look": "المظهر",
+    "cleaning": "التنظيف"
   }
 }

@@ -1,0 +1,173 @@
+// Setting rows shared by the first-setup onboarding page and Settings (task 3.5). Every change is saved
+// and applied at once. The full Settings port (task 4.5) adds its other rows around these.
+import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, Switch, View } from 'react-native';
+
+import { Icon, type IconName } from '@/components/Icon';
+import { LanguagePicker } from '@/components/LanguagePicker';
+import { Text } from '@/components/Text';
+import {
+  isHapticsOn,
+  isLeftHanded,
+  isSkipTrash,
+  setHapticsOn,
+  setLeftHanded,
+  setSkipTrash,
+} from '@/db/queries/settings';
+import { useThemeStore } from '@/store/theme';
+import { useTheme } from '@/theme/ThemeProvider';
+import type { ColorMode, ThemeId } from '@/theme/tokens';
+
+function Row({
+  icon,
+  title,
+  subtitle,
+  children,
+  stacked,
+}: {
+  icon: IconName;
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+  stacked?: boolean;
+}) {
+  return (
+    <View className={`gap-3 px-4 py-3.5 ${stacked ? '' : 'flex-row items-center'}`}>
+      <View className="flex-1 flex-row items-center gap-3">
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-container">
+          <Icon name={icon} color="on-primary-container" size={20} />
+        </View>
+        <View className="flex-1 gap-0.5">
+          <Text className="font-title text-title-md text-on-surface">{title}</Text>
+          {!!subtitle && <Text className="font-body text-body-md text-on-surface-variant">{subtitle}</Text>}
+        </View>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <View accessibilityRole="radiogroup" className="flex-row rounded-full border border-outline-variant bg-surface p-1">
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: active }}
+            onPress={() => onChange(o.value)}
+            className={`min-h-10 flex-1 items-center justify-center rounded-full px-3 ${active ? 'bg-keep' : ''}`}>
+            <Text
+              numberOfLines={1}
+              className={`font-label text-label-lg ${active ? 'text-on-keep' : 'text-on-surface-variant'}`}>
+              {o.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
+  const { colors } = useTheme();
+  return (
+    <Switch
+      accessibilityLabel={label}
+      value={value}
+      onValueChange={onChange}
+      trackColor={{ true: colors.keep, false: colors['outline-variant'] }}
+      thumbColor={colors.surface}
+    />
+  );
+}
+
+/** Saved-setting switch: reads once, writes on every change. */
+function useSetting(read: () => boolean, write: (on: boolean) => void) {
+  const [value, setValue] = useState(read);
+  return [
+    value,
+    (on: boolean) => {
+      write(on);
+      setValue(on);
+    },
+  ] as const;
+}
+
+export function SettingsCard({ children }: { children: ReactNode }) {
+  return (
+    <View className="overflow-hidden rounded-xl border border-outline-variant/50 bg-surface shadow-sm">{children}</View>
+  );
+}
+
+const Divider = () => <View className="mx-4 h-px bg-outline-variant/50" />;
+
+/** Language, theme, light/dark. */
+export function LookRows() {
+  const { t } = useTranslation();
+  const { themeId, colorMode, setTheme, setColorMode } = useThemeStore();
+  return (
+    <SettingsCard>
+      <Row icon="translate" title={t('setup.language')} stacked>
+        <LanguagePicker />
+      </Row>
+      <Divider />
+      <Row icon="palette" title={t('setup.theme')} stacked>
+        <Segmented<ThemeId>
+          value={themeId}
+          onChange={setTheme}
+          options={[
+            { value: 'original', label: t('setup.themeOriginal') },
+            { value: 'electricMyth', label: t('setup.themeElectric') },
+          ]}
+        />
+      </Row>
+      <Divider />
+      <Row icon="contrast" title={t('setup.appearance')} stacked>
+        <Segmented<ColorMode>
+          value={colorMode}
+          onChange={setColorMode}
+          options={[
+            { value: 'system', label: t('setup.system') },
+            { value: 'light', label: t('setup.light') },
+            { value: 'dark', label: t('setup.dark') },
+          ]}
+        />
+      </Row>
+    </SettingsCard>
+  );
+}
+
+/** Left-handed swipe, vibration, skip the trash. */
+export function BehaviorRows() {
+  const { t } = useTranslation();
+  const [left, setLeft] = useSetting(isLeftHanded, setLeftHanded);
+  const [haptics, setHaptics] = useSetting(isHapticsOn, setHapticsOn);
+  const [skip, setSkip] = useSetting(isSkipTrash, setSkipTrash);
+  return (
+    <SettingsCard>
+      <Row icon="pan_tool" title={t('setup.leftHanded')} subtitle={t('setup.leftHandedBody')}>
+        <Toggle value={left} onChange={setLeft} label={t('setup.leftHanded')} />
+      </Row>
+      <Divider />
+      <Row icon="vibration" title={t('setup.vibration')}>
+        <Toggle value={haptics} onChange={setHaptics} label={t('setup.vibration')} />
+      </Row>
+      <Divider />
+      <Row icon="delete_forever" title={t('setup.skipTrash')} subtitle={t('setup.skipTrashBody')}>
+        <Toggle value={skip} onChange={setSkip} label={t('setup.skipTrash')} />
+      </Row>
+    </SettingsCard>
+  );
+}

@@ -1,8 +1,10 @@
 // The ONLY place that removes anything from the phone. Called from the Bin's confirm button, once,
 // with every queued item (CLAUDE.md safety rules). Everything goes to the system trash.
 import { File } from 'expo-file-system';
+import { deleteAssetsAsync } from 'expo-media-library/legacy';
 import { Platform } from 'react-native';
 
+import { isSkipTrash } from '@/db/queries/settings';
 import type { Item } from '@/db/schema';
 
 import { FileScanner } from '../../modules/file-scanner';
@@ -23,11 +25,15 @@ export async function trashItems<T extends Deletable>(items: T[]): Promise<{ res
   const files = items.filter((i) => i.source === 'file' && i.platformId);
   if (!FileScanner || (files.length > 0 && typeof FileScanner.trashFiles !== 'function')) return none('needsUpdate');
 
+  const skipTrash = isSkipTrash();
   const removed: T[] = [];
   try {
     if (media.length > 0) {
       const ids = (source: Item['source']) => media.flatMap((i) => (i.source === source ? [i.platformId!] : []));
-      const allowed = await FileScanner.trashMedia(ids('photo'), ids('video'));
+      // "Skip the trash" (task 3.5): Android's delete dialog removes them for good, space comes back now.
+      const allowed = skipTrash
+        ? await deleteAssetsAsync([...ids('photo'), ...ids('video')])
+        : await FileScanner.trashMedia(ids('photo'), ids('video'));
       if (!allowed) return none('cancelled');
       removed.push(...media);
     }
@@ -35,7 +41,9 @@ export async function trashItems<T extends Deletable>(items: T[]): Promise<{ res
       const paths = files.map((f) => f.platformId!);
       // Builds before the fix threw for non-media files (APK, PDF...): the Bin already confirmed, so
       // delete them directly (All files access allows it).
-      const outcome = await FileScanner.trashFiles(paths).catch(() => deleteDirectly(paths));
+      const outcome = skipTrash
+        ? deleteDirectly(paths)
+        : await FileScanner.trashFiles(paths).catch(() => deleteDirectly(paths));
       if (outcome.cancelled) return removed.length > 0 ? { result: 'deleted', removed } : none('cancelled');
       const gone = new Set([...outcome.trashed, ...outcome.deleted]);
       removed.push(...files.filter((f) => gone.has(f.platformId!)));

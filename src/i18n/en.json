@@ -143,7 +143,10 @@
     "confirmFilesTitle": "Delete {{count}} files?",
     "confirmFilesBody": "They go to the phone’s trash when Android allows it. Otherwise they are deleted for good.",
     "confirmCancel": "Cancel",
-    "confirmDelete": "Delete"
+    "confirmDelete": "Delete",
+    "deleteForGoodCount": "Delete {{count}} for good",
+    "skipTrashNote": "“Skip the trash” is on: these are deleted for good and the space comes back right away.",
+    "confirmFilesForGood": "They will be deleted for good. This can’t be undone."
   },
   "success": {
     "freed": "{{size}} freed",
@@ -258,5 +261,29 @@
       "videos": "Videos",
       "screenshots": "Screenshots"
     }
+  },
+  "setup": {
+    "title": "Make it yours",
+    "body": "Pick how ZeroClutter looks and works. You can change all of this later in Settings.",
+    "language": "Language",
+    "theme": "Theme",
+    "themeOriginal": "Original",
+    "themeElectric": "Electric Myth",
+    "appearance": "Light or dark",
+    "system": "Phone",
+    "light": "Light",
+    "dark": "Dark",
+    "leftHanded": "Left-handed swipe",
+    "leftHandedBody": "Swap the keep and delete sides",
+    "vibration": "Vibration",
+    "skipTrash": "Skip the trash",
+    "skipTrashBody": "Delete for good and get the space back right away. Nothing can be restored.",
+    "continue": "Continue",
+    "later": "You can change these anytime in Settings."
+  },
+  "settings": {
+    "back": "Back",
+    "look": "Look",
+    "cleaning": "Cleaning"
   }
 }
