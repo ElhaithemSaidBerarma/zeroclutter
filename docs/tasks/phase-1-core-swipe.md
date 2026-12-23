@@ -30,7 +30,7 @@ Done when:
 - Deck `month:YYYY-MM` and `all` work for now.
 
 Done when:
-- [ ] Opening the "All" deck on a phone with 5,000+ photos shows the first card in under 2 seconds.
+- [x] Opening the "All" deck on a phone with 5,000+ photos shows the first card in under 2 seconds.
 
 ## 1.4 Decisions and undo
 

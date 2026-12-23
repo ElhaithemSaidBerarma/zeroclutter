@@ -13,7 +13,7 @@ Current task = the first unticked one.
 ## Phase 1: Core photo swipe (docs/tasks/phase-1-core-swipe.md)
 - [x] 1.1 Onboarding and permission screens
 - [x] 1.2 SwipeDeck component
-- [ ] 1.3 Photo swipe screen
+- [x] 1.3 Photo swipe screen
 - [ ] 1.4 Decisions and undo
 - [ ] 1.5 Bin, batch delete, success screen
 - [ ] 1.6 Basic Home + first tester build (starts the 14-day closed test)
@@ -50,3 +50,4 @@ Current task = the first unticked one.
 - 2026-12-22 · 0.5 · 5 tabs (Home, Decks, Map, Garden, Bin) per Original's 5-tab nav; Stats opens from Home; all routes open on phone (placeholders)
 - 2026-12-23 · 1.1 · Onboarding (3 slides, Original) + permission + our 'access off' state; first-launch flag; slide 3 got a Flow illustration (owner request); cards fit screen height
 - 2026-12-23 · 1.2 · SwipeDeck (gesture-handler 3 + Reanimated 4, UI-thread only): tilt, stamps + coloured border, fly-off/spring-back, buttons, left-handed; 100-card test screen passed on phone. expo-haptics added but vibrates only after the next batched rebuild
+- 2026-12-23 · 1.3 · Photo swipe screen (legacy getAssetsAsync, 200/page newest first, skip decided, date/size chips, #NNN counter, tap preview; decks all + month:YYYY-MM). Phone: ~2,700 photos, first card 427 ms (only the first 200-photo page loads before the first card, so the time stays about the same with more photos)
