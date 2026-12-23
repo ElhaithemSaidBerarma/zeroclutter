@@ -56,5 +56,5 @@ phone is full. Some people need the space now.
 - Settings screen gets the same rows now (the full Settings port stays in 4.5).
 
 Done when:
-- [ ] A fresh install shows the first-setup page once; the choices made there are used by the app.
-- [ ] With "Skip the trash" on, deleting from the Bin frees the space right away (phone storage goes up).
+- [x] A fresh install shows the first-setup page once; the choices made there are used by the app.
+- [x] With "Skip the trash" on, deleting from the Bin frees the space right away (phone storage goes up).

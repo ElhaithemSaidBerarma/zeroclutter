@@ -28,7 +28,7 @@ Current task = the first unticked one.
 - [x] 3.2 File cards and Files deck
 - [x] 3.3 Storage map (Android)
 - [x] 3.4 Storage map (iPhone, media only) (code only; iPhone test in Phase 5)
-- [ ] 3.5 Delete options + first-setup onboarding page
+- [x] 3.5 Delete options + first-setup onboarding page
 
 ## Phase 4: Pro, garden, notifications, polish (docs/tasks/phase-4-pro-garden-polish.md)
 - [ ] 4.1 Payments and paywall
@@ -63,3 +63,4 @@ Current task = the first unticked one.
 - 2026-12-23 · plan · Owner added task 3.5: "skip the trash" setting and a first-setup onboarding page (language and main settings)
 - 2026-12-23 · 3.3 · Storage map: squarified treemap (unit-tested, 2,000 blocks < 200 ms) drawn with Skia, folder scan with live progress cached in folder_sizes, top 11 folders + Others (softer sqrt sizes so every block has a name), Apps & system block so totals match the phone, zoom/breadcrumb + phone back goes up, biggest-files sheet, Swipe this folder. Owner confirmed on phone. Incremental rescan (only changed folders) waits for the next native build
 - 2026-12-23 · 3.4 · iPhone map: photo library as Photos / Videos / Screenshots → months, sizes via asset info (cached), same Treemap and sheet, note that iPhone only allows the photo library. Owner: not tested now; the Done-when box stays open until an iOS dev build in Phase 5
+- 2026-12-23 · 3.5 · Skip the trash setting (permanent delete, Bin wording), vibration switch, first-setup onboarding page + Settings rows (language, theme, light/dark, left-handed, vibration, skip trash). Owner confirmed on phone. Phase 3 complete
