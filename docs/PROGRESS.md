@@ -26,7 +26,7 @@ Current task = the first unticked one.
 ## Phase 3: Files and storage map (docs/tasks/phase-3-files-map.md)
 - [x] 3.1 Kotlin file-scanner module
 - [x] 3.2 File cards and Files deck
-- [ ] 3.3 Storage map (Android)
+- [x] 3.3 Storage map (Android)
 - [ ] 3.4 Storage map (iPhone, media only)
 - [ ] 3.5 Delete options + first-setup onboarding page
 
@@ -61,3 +61,4 @@ Current task = the first unticked one.
 - 2026-12-23 · 3.1 · file-scanner module (all files access, listFiles, folderSizes, trashFiles, media by size) + explanation screen + folder-picker fallback; built in EAS (arm64 dev APK), owner confirmed on phone (exact timing not reported)
 - 2026-12-23 · 3.2 · Files deck (size order, PDF/APK/ZIP/DOC/Other chips) + Music & voice notes deck (owner), file cards with previews made ahead (PDF page, APK icon/name/version, archive contents, text lines, audio play + seek), Open with system viewer, files in Unsure/Bin with previews, files trashed via IS_TRASHED (restorable) after an in-app confirm. Owner confirmed on phone. RAR/7z/TAR contents wait for the next native build
 - 2026-12-23 · plan · Owner added task 3.5: "skip the trash" setting and a first-setup onboarding page (language and main settings)
+- 2026-12-23 · 3.3 · Storage map: squarified treemap (unit-tested, 2,000 blocks < 200 ms) drawn with Skia, folder scan with live progress cached in folder_sizes, top 11 folders + Others (softer sqrt sizes so every block has a name), Apps & system block so totals match the phone, zoom/breadcrumb + phone back goes up, biggest-files sheet, Swipe this folder. Owner confirmed on phone. Incremental rescan (only changed folders) waits for the next native build

@@ -31,7 +31,7 @@ Done when:
 - First scan shows live progress and can run while the user does other things.
 
 Done when:
-- [ ] The map draws 2,000 blocks without stutter and its sizes match the phone's own storage settings within ~5%.
+- [x] The map draws 2,000 blocks without stutter and its sizes match the phone's own storage settings within ~5%.
 
 ## 3.4 Storage map (iPhone, media only)
 
