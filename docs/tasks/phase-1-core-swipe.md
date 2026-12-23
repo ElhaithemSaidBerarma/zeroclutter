@@ -21,7 +21,7 @@ Done when:
 - Must run at 60 fps on a cheap phone: animations on the UI thread only.
 
 Done when:
-- [ ] Swiping 100 test cards quickly stays smooth and never shows a blank card.
+- [x] Swiping 100 test cards quickly stays smooth and never shows a blank card.
 
 ## 1.3 Photo swipe screen
 

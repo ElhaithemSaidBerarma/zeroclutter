@@ -25,10 +25,6 @@ const FLY_MS = 240;
 const SPRING = { damping: 18, stiffness: 220 };
 const VISIBLE = 3; // never render more than 3 cards (plus ones still flying off)
 
-// Gesture directions are physical (screen) directions, so in RTL `left`/`right` styles (which RN swaps)
-// are swapped back for things that must follow the finger.
-const physical = (side: 'left' | 'right') => (I18nManager.isRTL ? (side === 'left' ? 'right' : 'left') : side);
-
 type Fly = (decision: SwipeDecision) => void;
 
 type SwipeDeckProps<T> = {
@@ -235,9 +231,6 @@ function SwipeCard({ depth, leftHanded, onDecide, onGone, onTap, register, child
       interpolate(Math.abs(tx.value), [0, SWIPE_DISTANCE], [1, 0], Extrapolation.CLAMP),
   }));
 
-  const keepSide = physical(leftHanded ? 'right' : 'left');
-  const deleteSide = physical(leftHanded ? 'left' : 'right');
-
   return (
     <GestureDetector gesture={gesture}>
       <Animated.View
@@ -248,9 +241,9 @@ function SwipeCard({ depth, leftHanded, onDecide, onGone, onTap, register, child
         <Animated.View pointerEvents="none" style={keepStyle} className="absolute inset-0 rounded-xl border-4 border-keep" />
         <Animated.View pointerEvents="none" style={deleteStyle} className="absolute inset-0 rounded-xl border-4 border-delete" />
         <Animated.View pointerEvents="none" style={unsureStyle} className="absolute inset-0 rounded-xl border-4 border-unsure" />
-        <Stamp label={t('swipe.keep')} tone="keep" style={[keepStyle, { [keepSide]: 20, transform: [{ rotate: keepSide === 'left' ? '-12deg' : '12deg' }] }]} />
-        <Stamp label={t('swipe.delete')} tone="delete" style={[deleteStyle, { [deleteSide]: 20, transform: [{ rotate: deleteSide === 'left' ? '-12deg' : '12deg' }] }]} />
-        <Stamp label={t('swipe.unsure')} tone="unsure" style={[unsureStyle, { alignSelf: 'center' }]} bottom />
+        <Stamp label={t('swipe.keep')} tone="keep" style={keepStyle} />
+        <Stamp label={t('swipe.delete')} tone="delete" style={deleteStyle} />
+        <Stamp label={t('swipe.unsure')} tone="unsure" style={unsureStyle} />
       </Animated.View>
     </GestureDetector>
   );
@@ -262,23 +255,22 @@ const STAMP_CLASS = {
   unsure: 'bg-unsure text-on-unsure',
 } as const;
 
+// All three stamps look alike (owner, 2026-12-23): coloured border + word, centred near the bottom.
 function Stamp({
   label,
   tone,
   style,
-  bottom,
 }: {
   label: string;
   tone: SwipeDecision;
   style: React.ComponentProps<typeof Animated.View>['style'];
-  bottom?: boolean;
 }) {
   const [bg, fg] = STAMP_CLASS[tone].split(' ');
   return (
     <Animated.View
       pointerEvents="none"
       style={style}
-      className={`absolute ${bottom ? 'bottom-16' : 'top-16'} rounded-lg border-2 border-on-keep/20 px-5 py-2 shadow-lg ${bg}`}>
+      className={`absolute bottom-16 self-center rounded-lg border-2 border-on-keep/20 px-5 py-2 shadow-lg ${bg}`}>
       <Text className={`font-display text-headline-lg tracking-wider ${fg}`}>{label}</Text>
     </Animated.View>
   );
