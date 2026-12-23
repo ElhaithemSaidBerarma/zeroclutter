@@ -39,7 +39,7 @@ Done when:
 - Kept items never appear again in any deck. Unsure items appear in an "Unsure" deck.
 
 Done when:
-- [ ] Kill the app mid-session, reopen: progress and bin are intact.
+- [x] Kill the app mid-session, reopen: progress and bin are intact.
 
 ## 1.5 Bin, batch delete, success screen
 
