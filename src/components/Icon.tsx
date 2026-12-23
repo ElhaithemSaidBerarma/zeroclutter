@@ -43,6 +43,7 @@ const ICONS = {
   document_scanner: { android: 'document_scanner', ios: 'doc.viewfinder' },
   workspace_premium: { android: 'workspace_premium', ios: 'crown' },
   calendar_month: { android: 'calendar_month', ios: 'calendar' },
+  local_fire_department: { android: 'local_fire_department', ios: 'flame' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

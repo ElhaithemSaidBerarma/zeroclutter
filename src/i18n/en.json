@@ -155,15 +155,11 @@
     "allPhotos": "All photos",
     "smartDecks": "Smart decks",
     "seeAll": "See all",
-    "soon": "Coming soon",
-    "screenshots": "Screenshots",
-    "bigVideos": "Big videos",
-    "whatsapp": "WhatsApp",
-    "files": "Files",
-    "duplicates": "Duplicates",
     "pro": "PRO",
     "settings": "Settings",
-    "devTools": "Developer tools"
+    "devTools": "Developer tools",
+    "streak": "Streak (coming soon)",
+    "streakPlaceholder": "–"
   },
   "decks": {
     "title": "Decks",

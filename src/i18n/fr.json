@@ -155,15 +155,11 @@
     "allPhotos": "Toutes les photos",
     "smartDecks": "Paquets intelligents",
     "seeAll": "Tout voir",
-    "soon": "Bientôt",
-    "screenshots": "Captures d'écran",
-    "bigVideos": "Grosses vidéos",
-    "whatsapp": "WhatsApp",
-    "files": "Fichiers",
-    "duplicates": "Doublons",
     "pro": "PRO",
     "settings": "Réglages",
-    "devTools": "Outils de développement"
+    "devTools": "Outils de développement",
+    "streak": "Série (bientôt)",
+    "streakPlaceholder": "–"
   },
   "decks": {
     "title": "Paquets",
