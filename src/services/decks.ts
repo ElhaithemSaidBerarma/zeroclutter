@@ -1,5 +1,6 @@
 // Deck engine (task 2.2). A deck = a filter + a sort over the phone's media. Built-in decks live here in
 // code; the `decks` table stays for custom decks later. Screens use createDeckLoader / refreshDeckStats.
+import { Image } from 'expo-image';
 import i18n from 'i18next';
 
 import type { IconName } from '@/components/Icon';
@@ -49,8 +50,21 @@ export const BUILT_IN_DECKS: DeckDef[] = [
 const SCREENSHOTS = /screen.?shot/i;
 const WHATSAPP = /whatsapp/i;
 
-/** Everything in a deck that needs the whole list up front (album or size sorted decks). */
+// Whole-deck lists stay in memory for a while, so a deck prepared in the background opens instantly.
+// Decided items are filtered out when a deck opens, so a slightly old list is still correct.
+const WHOLE_DECK_TTL_MS = 10 * 60_000;
+const wholeDeckCache = new Map<string, { items: MediaItem[]; at: number }>();
+
 async function loadWholeDeck(deckId: string): Promise<MediaItem[] | null> {
+  const hit = wholeDeckCache.get(deckId);
+  if (hit && Date.now() - hit.at < WHOLE_DECK_TTL_MS) return hit.items;
+  const items = await loadWholeDeckFresh(deckId);
+  if (items) wholeDeckCache.set(deckId, { items, at: Date.now() });
+  return items;
+}
+
+/** Everything in a deck that needs the whole list up front (album or size sorted decks). */
+async function loadWholeDeckFresh(deckId: string): Promise<MediaItem[] | null> {
   if (deckId === 'screenshots' || deckId === 'whatsapp') {
     const albums = await findAlbumIds(deckId === 'screenshots' ? SCREENSHOTS : WHATSAPP);
     const kinds: MediaKind[] = deckId === 'whatsapp' ? ['photo', 'video'] : ['photo'];
@@ -197,36 +211,59 @@ async function statsFor(deck: DeckDef, allPhotos: MediaItem[]): Promise<DeckStat
   return { count: all.length, bytes: await sumSizes(all), reviewed: all.filter((i) => decided.has(i.platformId)).length };
 }
 
+type StatsListener = (stats: Record<string, DeckStats>, months: MonthDeck[] | null) => void;
+const listeners = new Set<StatsListener>();
+let running: Promise<void> | null = null;
+let lastRun = 0;
+
 /**
- * Recomputes every deck's count / size / progress and the month list, one deck at a time, calling
- * onUpdate after each so the screen fills in progressively. Results are cached for the next visit.
+ * Recomputes every deck's count / size / progress and the month list in the background, and keeps the
+ * whole-deck lists and file sizes warm so decks open instantly. Only one run at a time: later callers
+ * just listen. Skipped if the last run is younger than minAgeMs. Returns an unsubscribe function.
  */
-export async function refreshDeckStats(
-  onUpdate: (stats: Record<string, DeckStats>, months: MonthDeck[] | null) => void,
-  isCancelled: () => boolean,
-): Promise<void> {
+export function refreshDeckStats(onUpdate?: StatsListener, minAgeMs = 30_000): () => void {
+  if (onUpdate) listeners.add(onUpdate);
+  if (!running && Date.now() - lastRun > minAgeMs) {
+    running = runRefresh()
+      .catch(() => {})
+      .finally(() => {
+        running = null;
+        lastRun = Date.now();
+      });
+  }
+  return () => {
+    if (onUpdate) listeners.delete(onUpdate);
+  };
+}
+
+async function runRefresh(): Promise<void> {
+  const notify = (stats: Record<string, DeckStats>, months: MonthDeck[] | null) =>
+    listeners.forEach((listener) => listener({ ...stats }, months));
   const stats = { ...cachedDeckStats() };
-  // Let the screen finish opening before any heavy work.
+  // Let the current screen finish opening before any heavy work.
   await new Promise((resolve) => setTimeout(resolve, 400));
-  if (isCancelled()) return;
   const photos = await loadAllMedia(['photo'], { range: deckRange('all') ?? {} });
   for (const deck of BUILT_IN_DECKS) {
-    if (isCancelled()) return;
     const result = await statsFor(deck, photos);
     if (!result) continue;
     stats[deck.id] = result;
-    onUpdate({ ...stats }, null);
+    notify(stats, null);
   }
   setSetting(STATS_KEY, JSON.stringify(stats));
 
-  if (isCancelled()) return;
   const counts = new Map<string, number>();
   for (const p of photos) counts.set(monthKey(p.createdAt), (counts.get(monthKey(p.createdAt)) ?? 0) + 1);
   const months = [...counts.entries()]
     .sort(([a], [b]) => (a < b ? 1 : -1))
     .map(([key, count]) => ({ id: `month:${key}`, key, count }));
   setSetting(MONTHS_KEY, JSON.stringify(months));
-  onUpdate({ ...stats }, months);
+  notify(stats, months);
+
+  // Decode the first cards of each deck ahead of time.
+  const decided = decidedSet();
+  const firstOf = (list: MediaItem[]) => list.filter((i) => !decided.has(i.platformId)).slice(0, 3).map((i) => i.uri);
+  const lists = [photos, ...[...wholeDeckCache.values()].map((entry) => entry.items)];
+  Image.prefetch(lists.flatMap(firstOf)).catch(() => {});
 }
 
 /** "December 2026" for a 'YYYY-MM' key, in the current language. */

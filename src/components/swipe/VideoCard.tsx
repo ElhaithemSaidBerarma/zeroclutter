@@ -1,5 +1,5 @@
-import { useVideoPlayer, VideoView } from 'expo-video';
-import { memo, useEffect, useMemo } from 'react';
+import { createVideoPlayer, VideoView } from 'expo-video';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -77,12 +77,23 @@ export const VideoCard = memo(function VideoCard({ item, isTop, muted }: Props) 
 });
 
 function ActivePlayer({ uri, muted }: { uri: string; muted: boolean }) {
-  // useVideoPlayer releases the native player when this component unmounts.
-  const player = useVideoPlayer(uri, (p) => {
+  // Created and released by hand: useVideoPlayer released the player while the native view could still
+  // receive it ("Cannot use shared object that was already released"). Releasing after the view has
+  // unmounted avoids that, and the player still never outlives its card by more than a moment.
+  const [player] = useState(() => {
+    const p = createVideoPlayer(uri);
     p.loop = true;
     p.muted = true;
     p.play();
+    return p;
   });
+  useEffect(
+    () => () => {
+      player.pause();
+      setTimeout(() => player.release(), 300);
+    },
+    [player],
+  );
   useEffect(() => {
     player.muted = muted;
   }, [player, muted]);

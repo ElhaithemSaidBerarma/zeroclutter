@@ -10,7 +10,8 @@ import { ProgressRing } from '@/components/ProgressRing';
 import { Text } from '@/components/Text';
 import { ONBOARDING_ROUTE } from '@/constants/routes';
 import { countDecidedInRange, totalBytesFreed } from '@/db/queries/decks';
-import { countMedia, deckRange, monthKey, storageInfo } from '@/services/media';
+import { refreshDeckStats } from '@/services/decks';
+import { countMedia, deckRange, getMediaAccess, monthKey, storageInfo } from '@/services/media';
 import { formatBytes } from '@/utils/format';
 
 // Links to unfinished or test screens. Only in development builds (__DEV__), never for testers.
@@ -60,6 +61,10 @@ export default function HomeScreen() {
       setStorage(storageInfo());
       setFreed(totalBytesFreed());
       findContinueDeck().then(setDeck, () => setDeck(null));
+      // Prepare every deck in the background (lists, sizes, counts), so opening one is instant.
+      getMediaAccess().then((access) => {
+        if (access === 'all' || access === 'limited') refreshDeckStats(undefined, 60_000);
+      });
     }, []),
   );
 

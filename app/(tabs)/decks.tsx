@@ -28,21 +28,16 @@ export default function DecksScreen() {
   const [stats, setStats] = useState<Record<string, DeckStats>>(cachedDeckStats);
   const [months, setMonths] = useState<MonthDeck[]>(cachedMonths);
 
-  // Cached numbers show at once; fresh ones replace them deck by deck.
+  // Cached numbers show at once; fresh ones replace them deck by deck (or come from the warm-up
+  // that started when the app opened).
   useFocusEffect(
     useCallback(() => {
-      let cancelled = false;
-      refreshDeckStats(
-        (nextStats, nextMonths) => {
-          if (cancelled) return;
-          setStats(nextStats);
-          if (nextMonths) setMonths(nextMonths);
-        },
-        () => cancelled,
-      ).catch(() => {});
-      return () => {
-        cancelled = true;
-      };
+      setStats(cachedDeckStats());
+      setMonths(cachedMonths());
+      return refreshDeckStats((nextStats, nextMonths) => {
+        setStats(nextStats);
+        if (nextMonths) setMonths(nextMonths);
+      });
     }, []),
   );
 
