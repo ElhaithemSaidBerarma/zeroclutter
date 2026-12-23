@@ -118,5 +118,27 @@
     "kb": "KB",
     "mb": "MB",
     "gb": "GB"
+  },
+  "bin": {
+    "title": "Review bin",
+    "willFree": "{{size}} will be freed",
+    "tapToRestore": "Tap to restore",
+    "deleteCount": "Delete {{count}} items",
+    "trashNote": "Goes to system trash for 30 days",
+    "emptyTitle": "The bin is empty",
+    "emptyBody": "Photos you swipe left wait here until you delete them.",
+    "restoreA11y": "Restore this photo",
+    "cancelled": "Nothing was deleted. Everything is still in the bin.",
+    "needsUpdate": "Deleting needs the next app build. Everything stays in the bin until then.",
+    "failed": "Couldn't move the photos to the trash. Everything is still in the bin."
+  },
+  "success": {
+    "freed": "{{size}} freed",
+    "movedToTrash": "{{count}} items moved to system trash.",
+    "photos": "Photos",
+    "videos": "Videos",
+    "files": "Files",
+    "keepCleaning": "Keep cleaning",
+    "breakdown": "Cleaned breakdown"
   }
 }

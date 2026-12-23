@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { binCount } from '@/db/queries/decks';
+
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
@@ -19,6 +21,8 @@ const TABS: Record<string, { icon: IconName; label: 'tabs.home' | 'tabs.decks' |
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  // Read on each tab change: cheap COUNT(*), and the bin only changes on other screens.
+  const bin = binCount();
 
   return (
     <View
@@ -42,8 +46,13 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
             onPress={onPress}
-            className="min-h-12 flex-1 items-center justify-center gap-0.5 rounded-lg">
+            className="relative min-h-12 flex-1 items-center justify-center gap-0.5 rounded-lg">
             <Icon name={tab.icon} color={color} />
+            {route.name === 'bin' && bin > 0 && (
+              <View className="absolute right-3 top-0 h-5 min-w-5 items-center justify-center rounded-full bg-delete px-1">
+                <Text className="font-label text-label-sm text-on-delete">{bin > 999 ? '999+' : bin}</Text>
+              </View>
+            )}
             <Text
               numberOfLines={1}
               className={`font-label text-label-sm ${focused ? 'text-primary' : 'text-on-surface-variant'}`}>

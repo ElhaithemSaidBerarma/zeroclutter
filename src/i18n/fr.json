@@ -118,5 +118,27 @@
     "kb": "Ko",
     "mb": "Mo",
     "gb": "Go"
+  },
+  "bin": {
+    "title": "Corbeille",
+    "willFree": "{{size}} seront libérés",
+    "tapToRestore": "Touchez pour restaurer",
+    "deleteCount": "Supprimer {{count}} éléments",
+    "trashNote": "Va dans la corbeille du système pendant 30 jours",
+    "emptyTitle": "La corbeille est vide",
+    "emptyBody": "Les photos glissées à gauche attendent ici jusqu'à leur suppression.",
+    "restoreA11y": "Restaurer cette photo",
+    "cancelled": "Rien n'a été supprimé. Tout est encore dans la corbeille.",
+    "needsUpdate": "La suppression nécessite la prochaine version de l'app. Tout reste dans la corbeille d'ici là.",
+    "failed": "Impossible de déplacer les photos vers la corbeille. Tout est encore là."
+  },
+  "success": {
+    "freed": "{{size}} libérés",
+    "movedToTrash": "{{count}} éléments déplacés dans la corbeille du système.",
+    "photos": "Photos",
+    "videos": "Vidéos",
+    "files": "Fichiers",
+    "keepCleaning": "Continuer le nettoyage",
+    "breakdown": "Détail du nettoyage"
   }
 }

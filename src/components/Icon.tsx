@@ -27,6 +27,9 @@ const ICONS = {
   question_mark: { android: 'question_mark', ios: 'questionmark' },
   favorite: { android: 'favorite', ios: 'heart.fill' },
   undo: { android: 'undo', ios: 'arrow.uturn.backward' },
+  delete_forever: { android: 'delete_forever', ios: 'trash.fill' },
+  celebration: { android: 'celebration', ios: 'party.popper' },
+  photo: { android: 'photo', ios: 'photo' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
