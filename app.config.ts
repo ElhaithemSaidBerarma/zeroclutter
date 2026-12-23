@@ -1,18 +1,18 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withGradleProperties, type ConfigPlugin } from 'expo/config-plugins';
 
-// The EAS Gradle daemon was killed while compiling (react-native-skia is heavy): cap memory and
-// parallel workers so Gradle + the Kotlin daemon fit the 15 GB build machine (2026-12-23).
+// The EAS Gradle daemon was killed while compiling native code: cap memory and
+// parallel workers so Gradle + the Kotlin daemon fit the 15 GB build machine (2026-12-23). Skia was
+// removed on 2026-12-24 (its C++ compile ran the free builder out of memory twice).
 const withBuildMemory: ConfigPlugin = (config) =>
   withGradleProperties(config, (c) => {
     const set = (key: string, value: string) => {
       c.modResults = c.modResults.filter((item) => !(item.type === 'property' && item.key === key));
       c.modResults.push({ type: 'property', key, value });
     };
-    // 2026-12-24: killed again after ads + archive libraries were added; leave more room for the OS.
-    set('org.gradle.jvmargs', '-Xmx3g -XX:MaxMetaspaceSize=768m -XX:+HeapDumpOnOutOfMemoryError');
-    set('kotlin.daemon.jvmargs', '-Xmx1536m');
-    set('org.gradle.workers.max', '1');
+    set('org.gradle.jvmargs', '-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError');
+    set('kotlin.daemon.jvmargs', '-Xmx2g');
+    set('org.gradle.workers.max', '2');
     set('org.gradle.parallel', 'false');
     return c;
   });
