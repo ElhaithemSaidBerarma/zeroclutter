@@ -8,8 +8,9 @@ import { audioDirs, defaultFileDirs, hasAllFilesAccess, listFiles } from './file
 
 import type { IconName } from '@/components/Icon';
 import { countDecidedInRange, decidedPlatformIds, unsureItems } from '@/db/queries/decks';
-import { getSetting, setSetting } from '@/db/queries/settings';
+import { getCardOrder, getSetting, setSetting } from '@/db/queries/settings';
 import type { ColorToken } from '@/theme/tokens';
+import { orderItems, type CardOrder } from '@/utils/cardOrder';
 
 import { isSizeKnown, rememberSize, saveSizes, sizeOf } from './sizeCache';
 import {
@@ -36,6 +37,7 @@ export type DeckDef = {
     | 'decks.unsure'
     | 'decks.files'
     | 'decks.audio'
+    | 'decks.random'
     | 'decks.duplicates'
     | 'decks.blurry'
     | 'decks.docPhotos';
@@ -132,6 +134,17 @@ export const BUILT_IN_DECKS: DeckDef[] = [
     wide: true,
   },
   {
+    // Task 4.9: random photos and videos from the whole phone, a new order every time it opens.
+    id: 'random',
+    label: 'decks.random',
+    icon: 'shuffle',
+    tint: 'bg-primary-container',
+    iconColor: 'on-primary-container',
+    bar: 'bg-keep',
+    kind: 'media',
+    wide: true,
+  },
+  {
     id: 'doc-photos',
     label: 'decks.docPhotos',
     icon: 'document_scanner',
@@ -161,6 +174,7 @@ async function loadWholeDeck(deckId: string): Promise<MediaItem[] | null> {
 
 /** Everything in a deck that needs the whole list up front (album or size sorted decks). */
 async function loadWholeDeckFresh(deckId: string): Promise<MediaItem[] | null> {
+  if (deckId === 'random') return loadAllMedia(['photo', 'video']);
   if (deckId.startsWith('folder:')) return loadFolder(deckId.slice('folder:'.length));
   if (isFilesDeck(deckId)) return loadFiles(fileTypeOfDeck(deckId));
   if (deckId === 'screenshots' || deckId === 'whatsapp') {
@@ -321,7 +335,9 @@ export function createDeckLoader(deckId: string): DeckLoader | null {
       next: async () => {
         if (served) return [];
         served = true;
-        const list = unsureItems();
+        const order = getCardOrder();
+        if (order === 'biggest') await warmSizes(unsureItems());
+        const list = orderItems(unsureItems(), order, sizeOf);
         loader.total = list.length;
         return list;
       },
@@ -329,7 +345,8 @@ export function createDeckLoader(deckId: string): DeckLoader | null {
     return loader;
   }
 
-  if (deckId === 'screenshots' || deckId === 'whatsapp' || deckId === 'big-videos' || isFilesDeck(deckId)) {
+  const order: CardOrder = deckId === 'random' ? 'random' : getCardOrder();
+  const wholeLoader = (getAll: () => Promise<MediaItem[]>): DeckLoader => {
     let queue: MediaItem[] | null = null;
     const loader: DeckLoader = {
       total: 0,
@@ -337,21 +354,35 @@ export function createDeckLoader(deckId: string): DeckLoader | null {
       hasMore: () => queue === null || queue.length > 0,
       next: async () => {
         if (queue === null) {
-          const all = (await loadWholeDeck(deckId)) ?? [];
+          const all = await getAll();
           const decided = decidedSet();
-          queue = all.filter((i) => !decided.has(i.platformId));
+          const fresh = all.filter((i) => !decided.has(i.platformId));
+          if (order === 'biggest') await warmSizes(fresh);
+          queue = orderItems(fresh, order, sizeOf);
           loader.total = all.length;
-          loader.decidedBefore = all.length - queue.length;
+          loader.decidedBefore = all.length - fresh.length;
         }
         return queue.splice(0, PAGE_SIZE);
       },
     };
     return loader;
+  };
+
+  if (
+    deckId === 'screenshots' ||
+    deckId === 'whatsapp' ||
+    deckId === 'big-videos' ||
+    deckId === 'random' ||
+    isFilesDeck(deckId)
+  ) {
+    return wholeLoader(async () => (await loadWholeDeck(deckId)) ?? []);
   }
 
   const spec = parseDeck(deckId);
   if (!spec || spec.kind === 'unsure') return null;
   const { kind, range } = spec;
+  // Month / all decks page newest first; any other order needs the whole range up front (task 4.9).
+  if (order !== 'default' && order !== 'newest') return wholeLoader(() => loadAllMedia([kind], { range }));
   const decided = decidedSet();
   let after: string | undefined;
   let more = true;

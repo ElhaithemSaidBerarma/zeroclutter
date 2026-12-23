@@ -196,7 +196,8 @@
     "blurry": "Floues",
     "docPhotos": "Photos de documents",
     "allowFiles": "Touchez pour autoriser",
-    "audio": "Musique et vocaux"
+    "audio": "Musique et vocaux",
+    "random": "Mélange aléatoire"
   },
   "filesAccess": {
     "title": "Retrouvez les gros fichiers oubliés",
@@ -347,5 +348,14 @@
       "m6": "6 mois",
       "m12": "1 an"
     }
+  },
+  "order": {
+    "title": "Ordre des cartes",
+    "body": "Comment les cartes sont triées dans chaque paquet.",
+    "default": "Intelligent",
+    "newest": "Récentes",
+    "oldest": "Anciennes",
+    "biggest": "Plus lourdes",
+    "random": "Aléatoire"
   }
 }

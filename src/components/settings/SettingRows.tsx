@@ -9,17 +9,20 @@ import { LanguagePicker } from '@/components/LanguagePicker';
 import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import {
+  getCardOrder,
   getKeepResurfaceMonths,
   isHapticsOn,
   KEEP_RESURFACE_OPTIONS,
   isLeftHanded,
   isSkipTrash,
+  setCardOrder,
   setHapticsOn,
   setKeepResurfaceMonths,
   setLeftHanded,
   setSkipTrash,
 } from '@/db/queries/settings';
 import { useThemeStore } from '@/store/theme';
+import { CARD_ORDERS } from '@/utils/cardOrder';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ColorMode, ThemeId } from '@/theme/tokens';
 
@@ -180,8 +183,35 @@ export function BehaviorRows() {
 export function KeptRows() {
   const { t } = useTranslation();
   const [months, setMonths] = useState(getKeepResurfaceMonths);
+  const [order, setOrder] = useState(getCardOrder);
   return (
     <SettingsCard>
+      {/* Task 4.9: wraps to two lines, five choices don't fit one segmented bar. */}
+      <Row icon="shuffle" title={t('order.title')} subtitle={t('order.body')} stacked>
+        <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
+          {CARD_ORDERS.map((o) => {
+            const active = o === order;
+            return (
+              <Pressable
+                key={o}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: active }}
+                onPress={() => {
+                  setCardOrder(o);
+                  setOrder(o);
+                }}
+                className={`min-h-10 justify-center rounded-full border px-4 ${
+                  active ? 'border-keep bg-keep' : 'border-outline-variant bg-surface'
+                }`}>
+                <Text className={`font-label text-label-lg ${active ? 'text-on-keep' : 'text-on-surface-variant'}`}>
+                  {t(`order.${o}`)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Row>
+      <Divider />
       <Pressable accessibilityRole="button" onPress={() => router.push('/kept')} className="active:opacity-70">
         <Row icon="favorite" title={t('kept.title')} subtitle={t('kept.settingsBody')}>
           <Icon name="chevron_right" color="on-surface-variant" mirrorInRTL />

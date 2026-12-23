@@ -1,3 +1,4 @@
+import { CARD_ORDERS, type CardOrder } from '@/utils/cardOrder';
 import { eq } from 'drizzle-orm';
 
 import { db } from '../client';
@@ -61,3 +62,11 @@ export function keepCutoff(now: Date = new Date()): Date | null {
   cutoff.setMonth(cutoff.getMonth() - months);
   return cutoff;
 }
+
+// Task 4.9: order of cards in every deck.
+const CARD_ORDER = 'deck.order';
+export const getCardOrder = (): CardOrder => {
+  const v = getSetting(CARD_ORDER) as CardOrder | null;
+  return v && CARD_ORDERS.includes(v) ? v : 'default';
+};
+export const setCardOrder = (order: CardOrder) => setSetting(CARD_ORDER, order);

@@ -196,7 +196,8 @@
     "blurry": "Blurry",
     "docPhotos": "Doc photos",
     "allowFiles": "Tap to allow access",
-    "audio": "Music & voice notes"
+    "audio": "Music & voice notes",
+    "random": "Random mix"
   },
   "filesAccess": {
     "title": "Find big forgotten files",
@@ -347,5 +348,14 @@
       "m6": "6 mo",
       "m12": "1 yr"
     }
+  },
+  "order": {
+    "title": "Card order",
+    "body": "How cards are sorted in every deck.",
+    "default": "Smart",
+    "newest": "Newest",
+    "oldest": "Oldest",
+    "biggest": "Biggest",
+    "random": "Random"
   }
 }
