@@ -78,7 +78,13 @@ export function planNotifications(i: PlanInput): Planned[] {
     if (!(streakAlive && late && !wilt)) out.push({ type: wilt ? 'wilt' : 'nudge', at: dayAt(i.now, k, time) });
     if (streakAlive) out.push({ type: 'risk', at: dayAt(i.now, k, risk) });
   }
-  return out.filter((p) => p.at > i.now && !isQuiet(p.at)).sort((a, b) => +a.at - +b.at);
+  const sorted = out.filter((p) => p.at > i.now && !isQuiet(p.at)).sort((a, b) => +a.at - +b.at);
+  // If the app isn't opened again, each of these will count as ignored: stop after the ones that would
+  // reach 3 ignored in a row, then one more a week later (the weekly mode). Opening the app rebuilds it.
+  const kept = sorted.slice(0, Math.max(1, BACKOFF_AFTER - i.ignoredRun));
+  const last = kept[kept.length - 1];
+  if (last) kept.push({ type: 'nudge', at: dayAt(last.at, 7, time) });
+  return kept;
 }
 
 /** Notifications not opened in a row, newest first. */

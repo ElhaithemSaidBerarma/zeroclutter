@@ -65,6 +65,7 @@ export function setTone(tone: Tone) {
 export async function setNotifyOn(on: boolean): Promise<boolean> {
   if (!Notif) return false;
   if (on) {
+    await ensureChannel(); // Android 13+ only shows the permission prompt once a channel exists
     const current = await Notif.getPermissionsAsync();
     const granted = current.granted || (await Notif.requestPermissionsAsync()).granted;
     if (!granted) {
@@ -86,6 +87,14 @@ const readJson = <T>(key: string, fallback: T): T => {
     return fallback;
   }
 };
+
+async function ensureChannel() {
+  if (!Notif || Platform.OS !== 'android') return;
+  await Notif.setNotificationChannelAsync(CHANNEL, {
+    name: i18n.t('notify.channel'),
+    importance: Notif.AndroidImportance.DEFAULT,
+  });
+}
 
 const urlFor = (type: NotifyType): Href => (type === 'nudge' ? '/swipe/all' : '/garden');
 
@@ -119,16 +128,12 @@ async function reschedule() {
   if (!Notif) return;
   const now = Date.now();
   logShown(now);
-  await Notif.cancelAllScheduledNotificationsAsync();
+  // Cancel only our own plan (not e.g. the dev test notification).
+  for (const s of readJson<Scheduled[]>(K.scheduled, [])) await Notif.cancelScheduledNotificationAsync(s.id);
   setSetting(K.scheduled, '[]');
   if (!isNotifyOn() || !(await Notif.getPermissionsAsync()).granted) return;
 
-  if (Platform.OS === 'android') {
-    await Notif.setNotificationChannelAsync(CHANNEL, {
-      name: i18n.t('notify.channel'),
-      importance: Notif.AndroidImportance.DEFAULT,
-    });
-  }
+  await ensureChannel();
 
   const garden = loadGarden();
   const log = recentLog(10);
@@ -207,6 +212,7 @@ export function listenToNotifications(): () => void {
     }
     // Give the navigator a moment when the tap cold-started the app.
     if (data?.url) setTimeout(() => router.push(data.url as Href), 400);
+    Notif.clearLastNotificationResponse(); // or the next cold start would open it again
   };
   open(Notif.getLastNotificationResponse());
   const sub = Notif.addNotificationResponseReceivedListener(open);

@@ -37,9 +37,18 @@ test('quiet hours clamp the chosen time', () => {
 
 test('one nudge a day, none during quiet hours', () => {
   const p = planNotifications({ ...base, time: '06:00' });
-  assert.equal(p.length, 7);
   assert.ok(p.every((x) => x.at.getHours() >= 9 && x.at.getHours() < 22));
-  assert.equal(new Set(p.map((x) => x.at.getDate())).size, 7);
+  assert.equal(new Set(p.map((x) => x.at.getDate())).size, p.length);
+});
+
+test('never more than 3 unopened in a row: 3 daily, then one a week later', () => {
+  assert.deepEqual(show(planNotifications(base)), [
+    '10 19:00 nudge',
+    '11 19:00 nudge',
+    '12 19:00 wilt',
+    '19 19:00 nudge',
+  ]);
+  assert.deepEqual(show(planNotifications({ ...base, ignoredRun: 2 })), ['10 19:00 nudge', '17 19:00 nudge']);
 });
 
 test('goal met today: nothing today', () => {
