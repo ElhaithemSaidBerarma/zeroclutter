@@ -10,11 +10,12 @@ import { Image } from '@/components/Image';
 import { SwipeDeck, type SwipeDeckHandle, type SwipeDecision } from '@/components/SwipeDeck';
 import { Text } from '@/components/Text';
 import { getDecision, recordDecision, undoDecision } from '@/db/queries/decisions';
-import { binCount, countDecidedInRange, decidedPlatformIds, unsureItems } from '@/db/queries/decks';
+import { binCount } from '@/db/queries/decks';
 import { upsertItem } from '@/db/queries/items';
 import { isLeftHanded } from '@/db/queries/settings';
 import { VideoCard } from '@/components/swipe/VideoCard';
-import { fileSize, getMediaAccess, loadMediaPage, parseDeck, type MediaItem } from '@/services/media';
+import { createDeckLoader } from '@/services/decks';
+import { fileSize, getMediaAccess, type MediaItem } from '@/services/media';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatBytes, formatDate } from '@/utils/format';
 
@@ -26,15 +27,12 @@ type Status = 'loading' | 'ready' | 'error';
 /** One swipe of this session, for undo. `previous` is the decision it replaced (Unsure deck), if any. */
 type UndoEntry = { itemId: number; decision: SwipeDecision; previous: SwipeDecision | null };
 
-// Port of swipe_photo and swipe_video (theme-1-original). Deck ids: see parseDeck in services/media.
+// Port of swipe_photo and swipe_video (theme-1-original). Deck ids: see createDeckLoader in services/decks.
 export default function SwipeScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { deckId = 'all' } = useLocalSearchParams<{ deckId: string }>();
-  const spec = useMemo(() => parseDeck(deckId), [deckId]);
-  const isUnsureDeck = spec?.kind === 'unsure';
-  const range = spec && spec.kind !== 'unsure' ? spec.range : null;
-  const kind = spec && spec.kind !== 'unsure' ? spec.kind : 'photo';
+  const loader = useMemo(() => createDeckLoader(deckId), [deckId]);
 
   const [photos, setPhotos] = useState<MediaItem[]>([]);
   const [status, setStatus] = useState<Status>('loading');
@@ -48,32 +46,24 @@ export default function SwipeScreen() {
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
   const deck = useRef<SwipeDeckHandle>(null);
 
-  const paging = useRef({ after: undefined as string | undefined, hasNext: true, busy: false });
-  const decided = useRef<Set<string>>(new Set());
+  const busy = useRef(false);
   const decidedBefore = useRef(0);
 
   const loadMore = useCallback(async () => {
-    const p = paging.current;
-    if (!range || p.busy || !p.hasNext) return;
-    p.busy = true;
+    if (!loader || busy.current || !loader.hasMore()) return;
+    busy.current = true;
     try {
-      // Keep paging while a whole page was already decided, so the deck never looks empty by mistake.
-      let added: MediaItem[] = [];
-      while (added.length === 0 && p.hasNext) {
-        const page = await loadMediaPage(kind, range, p.after);
-        p.after = page.endCursor;
-        p.hasNext = page.hasNextPage;
-        setTotal(page.totalCount);
-        added = page.items.filter((photo) => !decided.current.has(photo.platformId));
-      }
+      const added = await loader.next();
+      decidedBefore.current = loader.decidedBefore;
+      setTotal(loader.total);
       setPhotos((list) => [...list, ...added]);
       setStatus('ready');
     } catch {
       setStatus('error');
     } finally {
-      p.busy = false;
+      busy.current = false;
     }
-  }, [range, kind]);
+  }, [loader]);
 
   useEffect(() => {
     const started = Date.now();
@@ -85,25 +75,17 @@ export default function SwipeScreen() {
         router.replace('/permission');
         return;
       }
-      if (isUnsureDeck) {
-        const list = unsureItems();
-        paging.current.hasNext = false;
-        setPhotos(list);
-        setTotal(list.length);
-        setStatus('ready');
-      } else {
-        if (range) {
-          decided.current = decidedPlatformIds(kind);
-          decidedBefore.current = countDecidedInRange(kind, range);
-        }
-        await loadMore();
+      if (!loader) {
+        setStatus('error');
+        return;
       }
+      await loadMore();
       if (!cancelled) setFirstCardMs(Date.now() - started);
     })();
     return () => {
       cancelled = true;
     };
-  }, [range, kind, loadMore, isUnsureDeck]);
+  }, [loader, loadMore]);
 
   useEffect(() => {
     if (status === 'ready' && photos.length - reviewed < PREFETCH_LEFT) loadMore();

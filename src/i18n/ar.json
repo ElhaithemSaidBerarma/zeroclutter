@@ -164,5 +164,24 @@
     "pro": "برو",
     "settings": "الإعدادات",
     "devTools": "أدوات المطور"
+  },
+  "decks": {
+    "title": "المجموعات",
+    "subtitle": "اختر مجموعة ذكية لتنظيفها",
+    "pro": "برو",
+    "itemsSize": "{{count}} عنصر · {{size}}",
+    "counting": "جارٍ العد…",
+    "soon": "قريبًا",
+    "byMonth": "حسب الشهر",
+    "monthCount": "{{count}} صورة",
+    "allPhotos": "كل الصور",
+    "screenshots": "لقطات الشاشة",
+    "bigVideos": "فيديوهات كبيرة",
+    "whatsapp": "واتساب",
+    "unsure": "غير متأكد",
+    "files": "الملفات",
+    "duplicates": "المكررات",
+    "blurry": "الصور الضبابية",
+    "docPhotos": "صور المستندات"
   }
 }

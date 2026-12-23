@@ -1,7 +1,7 @@
 // Photo/video library access. Screens call this, never expo-media-library directly.
 import { File, Paths } from 'expo-file-system';
 import { getPermissionsAsync, requestPermissionsAsync, type PermissionResponse } from 'expo-media-library';
-import { getAssetsAsync, MediaType, SortBy } from 'expo-media-library/legacy';
+import { getAlbumsAsync, getAssetsAsync, MediaType, SortBy } from 'expo-media-library/legacy';
 import { Linking } from 'react-native';
 
 export type MediaAccess = 'all' | 'limited' | 'denied' | 'undetermined';
@@ -84,29 +84,57 @@ export function monthKey(ms: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-/** One page of photos or videos, newest first. */
-export async function loadMediaPage(kind: MediaKind, range: DeckRange, after?: string) {
+type PageQuery = { kinds: MediaKind[]; range?: DeckRange; albumId?: string; after?: string };
+
+async function fetchPage({ kinds, range, albumId, after }: PageQuery) {
   const page = await getAssetsAsync({
     first: PAGE_SIZE,
     after,
-    mediaType: kind === 'video' ? MediaType.video : MediaType.photo,
+    album: albumId,
+    mediaType: kinds.map((k) => (k === 'video' ? MediaType.video : MediaType.photo)),
     sortBy: [[SortBy.creationTime, false]],
     ...range,
   });
   return {
-    items: page.assets.map<MediaItem>((a) => ({
-      kind,
-      platformId: a.id,
-      uri: a.uri,
-      createdAt: a.creationTime,
-      width: a.width,
-      height: a.height,
-      durationS: kind === 'video' ? a.duration : null,
-    })),
+    items: page.assets.map<MediaItem>((a) => {
+      const kind: MediaKind = a.mediaType === MediaType.video ? 'video' : 'photo';
+      return {
+        kind,
+        platformId: a.id,
+        uri: a.uri,
+        createdAt: a.creationTime,
+        width: a.width,
+        height: a.height,
+        durationS: kind === 'video' ? a.duration : null,
+      };
+    }),
     endCursor: page.endCursor,
     hasNextPage: page.hasNextPage,
     totalCount: page.totalCount,
   };
+}
+
+/** One page of photos or videos, newest first. */
+export function loadMediaPage(kind: MediaKind, range: DeckRange, after?: string) {
+  return fetchPage({ kinds: [kind], range, after });
+}
+
+/** Every item of these kinds (optionally one album / time window), newest first. Pages internally. */
+export async function loadAllMedia(kinds: MediaKind[], options: { range?: DeckRange; albumId?: string } = {}) {
+  const all: MediaItem[] = [];
+  let after: string | undefined;
+  for (;;) {
+    const page = await fetchPage({ kinds, ...options, after });
+    all.push(...page.items);
+    if (!page.hasNextPage) return all;
+    after = page.endCursor;
+  }
+}
+
+/** Ids of albums whose title matches, e.g. /screenshot/i (a phone can have several). */
+export async function findAlbumIds(pattern: RegExp): Promise<string[]> {
+  const albums = await getAlbumsAsync();
+  return albums.filter((a) => pattern.test(a.title)).map((a) => a.id);
 }
 
 /** File size in bytes, or null if it can't be read. Cheap (one stat), call only for visible cards. */

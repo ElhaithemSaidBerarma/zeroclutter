@@ -164,5 +164,24 @@
     "pro": "PRO",
     "settings": "Réglages",
     "devTools": "Outils de développement"
+  },
+  "decks": {
+    "title": "Paquets",
+    "subtitle": "Choisissez une pile à nettoyer",
+    "pro": "PRO",
+    "itemsSize": "{{count}} éléments · {{size}}",
+    "counting": "Calcul…",
+    "soon": "Bientôt",
+    "byMonth": "Par mois",
+    "monthCount": "{{count}} photos",
+    "allPhotos": "Toutes les photos",
+    "screenshots": "Captures d'écran",
+    "bigVideos": "Grosses vidéos",
+    "whatsapp": "WhatsApp",
+    "unsure": "Pas sûr",
+    "files": "Fichiers",
+    "duplicates": "Doublons",
+    "blurry": "Floues",
+    "docPhotos": "Photos de documents"
   }
 }

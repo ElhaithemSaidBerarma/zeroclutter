@@ -39,6 +39,10 @@ const ICONS = {
   chat: { android: 'chat', ios: 'bubble.left' },
   folder: { android: 'folder', ios: 'folder' },
   content_copy: { android: 'content_copy', ios: 'doc.on.doc' },
+  blur_on: { android: 'blur_on', ios: 'aqi.medium' },
+  document_scanner: { android: 'document_scanner', ios: 'doc.viewfinder' },
+  workspace_premium: { android: 'workspace_premium', ios: 'crown' },
+  calendar_month: { android: 'calendar_month', ios: 'calendar' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -164,5 +164,24 @@
     "pro": "PRO",
     "settings": "Settings",
     "devTools": "Developer tools"
+  },
+  "decks": {
+    "title": "Decks",
+    "subtitle": "Pick a smart stack to clean",
+    "pro": "PRO",
+    "itemsSize": "{{count}} items · {{size}}",
+    "counting": "Counting…",
+    "soon": "Coming soon",
+    "byMonth": "By month",
+    "monthCount": "{{count}} photos",
+    "allPhotos": "All photos",
+    "screenshots": "Screenshots",
+    "bigVideos": "Big videos",
+    "whatsapp": "WhatsApp",
+    "unsure": "Unsure",
+    "files": "Files",
+    "duplicates": "Duplicates",
+    "blurry": "Blurry",
+    "docPhotos": "Doc photos"
   }
 }
