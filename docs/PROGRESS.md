@@ -33,7 +33,7 @@ Current task = the first unticked one.
 ## Phase 4: Pro, garden, notifications, polish (docs/tasks/phase-4-pro-garden-polish.md)
 - [ ] 4.1 Payments and paywall
 - [ ] 4.2 Rewarded ads
-- [ ] 4.3 Zitouna garden
+- [x] 4.3 Zitouna garden
 - [ ] 4.4 Local notifications
 - [ ] 4.5 Stats, settings, share card
 - [ ] 4.6 Crash reports and store prep
@@ -76,3 +76,4 @@ Current task = the first unticked one.
 - 2026-12-24 · 4.8, 4.9 · Owner confirmed on phone (card order, Random mix, Kept). Skia removed (treemap now plain views) after 2 EAS builds died compiling it. Paywall buttons pinned at the bottom
 - 2026-12-24 · build · Dev build af0e911a FINISHED without Skia (ads + archive previews included): https://expo.dev/artifacts/eas/cRMvOjlPgndqwxzmhZ8OAg4L-FjxNtMUzR2MyfVp2rs.apk
 - 2026-12-24 · 4.3 · Garden built: src/utils/garden.ts engine (11 unit tests, injectable day), state in settings 'garden.state', grove in trees table, swipes counted in recordDecision (first decision only, undo subtracts), MB in markDeleted, Home streak chip. Tree art = stage icons until images exist. 4.2 ad failed on phone ('no ad right now'): dev builds now show the ads library error. Awaiting phone test
+- 2026-12-24 · 4.3 · Phone-tested: 50 swipes waters the tree. 4.2 phone error was "Unable to obtain a JavascriptEngine" (Google ads SDK WebView glitch): showRewardedAd now retries that error up to 3 times, 2 s apart

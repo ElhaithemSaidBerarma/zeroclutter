@@ -34,7 +34,7 @@ Done when:
 - Streak badge on Home. Progress line "Today 34 / 50".
 
 Done when:
-- [ ] Unit tests cover: goal met, 1/2/4 missed days, freeze used, stage 7 → grove. (Use an injectable clock.)
+- [x] Unit tests cover: goal met, 1/2/4 missed days, freeze used, stage 7 → grove. (Use an injectable clock.)
 
 ## 4.4 Local notifications
 
