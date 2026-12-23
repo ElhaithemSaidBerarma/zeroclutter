@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, I18nManager, Pressable, useWindowDimensions, View } from 'react-native';
+import { I18nManager, Pressable, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -13,9 +13,9 @@ import Animated, {
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { InfinityLoader } from '@/components/InfinityLoader';
 import { Text } from '@/components/Text';
 import { decisionHaptic } from '@/services/haptics';
-import { useTheme } from '@/theme/ThemeProvider';
 
 export type SwipeDecision = 'keep' | 'delete' | 'unsure';
 
@@ -147,7 +147,6 @@ const noop = () => {};
  * and the first items load, so nothing jumps when the real cards fade in.
  */
 export function DeckSkeleton({ leftHanded = false }: { leftHanded?: boolean }) {
-  const { colors } = useTheme();
   const buttons: { decision: SwipeDecision; icon: IconName; size: 'lg' | 'md' }[] = [
     { decision: 'delete', icon: 'close', size: 'lg' },
     { decision: 'unsure', icon: 'question_mark', size: 'md' },
@@ -156,9 +155,9 @@ export function DeckSkeleton({ leftHanded = false }: { leftHanded?: boolean }) {
   if (leftHanded) buttons.reverse();
   return (
     <View className="flex-1 gap-4">
-      {/* Still frame + spinner (a pulsing frame looked like a glitch, owner 2026-12-23). */}
+      {/* Still frame + infinity loader (a pulsing frame looked like a glitch, owner 2026-12-23). */}
       <View className="flex-1 items-center justify-center rounded-xl border border-outline-variant/50 bg-surface-container">
-        <ActivityIndicator size="large" color={colors.primary} />
+        <InfinityLoader />
       </View>
       <View style={{ flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' }} className="items-center justify-center gap-6 py-2">
         {buttons.map((b) => (

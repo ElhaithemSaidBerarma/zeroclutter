@@ -2,7 +2,7 @@ import { Link, router, useLocalSearchParams, useNavigation, type Href } from 'ex
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated, { FadeOut } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -184,8 +184,6 @@ export default function SwipeScreen() {
         </Text>
       )}
 
-      {(status === 'loading' || (status === 'ready' && !entered)) && <DeckSkeleton leftHanded={leftHanded} />}
-
       {status === 'error' && (
         <View className="flex-1 items-center justify-center gap-4">
           <Text className="text-center font-title text-title-md text-on-background">{t('swipe.loadError')}</Text>
@@ -193,21 +191,34 @@ export default function SwipeScreen() {
         </View>
       )}
 
-      {status === 'ready' && entered && (
-        <Animated.View entering={FadeIn.duration(180)} className="flex-1">
-          <SwipeDeck
-            ref={deck}
-            items={photos}
-            getKey={(p) => p.platformId}
-            leftHanded={leftHanded}
-            onDecision={onDecision}
-            onTap={(item) => (item.kind === 'video' ? setMuted((m) => !m) : setPreview(item))}
-            renderCard={(item, isTop) =>
-              item.kind === 'video' ? <VideoCard item={item} isTop={isTop} muted={muted} /> : <PhotoCard photo={item} />
-            }
-            empty={<DoneState />}
-          />
-        </Animated.View>
+      {status !== 'error' && (
+        <View className="relative flex-1">
+          {status === 'ready' && entered && (
+            <SwipeDeck
+              ref={deck}
+              items={photos}
+              getKey={(p) => p.platformId}
+              leftHanded={leftHanded}
+              onDecision={onDecision}
+              onTap={(item) => (item.kind === 'video' ? setMuted((m) => !m) : setPreview(item))}
+              renderCard={(item, isTop) =>
+                item.kind === 'video' ? (
+                  <VideoCard item={item} isTop={isTop} muted={muted} />
+                ) : (
+                  <PhotoCard photo={item} />
+                )
+              }
+              empty={<DoneState />}
+            />
+          )}
+          {/* The loading frame covers the deck and fades away. Fading the deck itself made every card
+              see-through on Android, so the tags of the cards behind flashed through (owner, 2026-12-23). */}
+          {!(status === 'ready' && entered) && (
+            <Animated.View exiting={FadeOut.duration(200)} className="absolute inset-0 bg-background">
+              <DeckSkeleton leftHanded={leftHanded} />
+            </Animated.View>
+          )}
+        </View>
       )}
 
       <Preview photo={preview} onClose={() => setPreview(null)} />
