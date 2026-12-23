@@ -10,10 +10,11 @@ import { Image } from '@/components/Image';
 import { SwipeDeck, type SwipeDeckHandle, type SwipeDecision } from '@/components/SwipeDeck';
 import { Text } from '@/components/Text';
 import { getDecision, recordDecision, undoDecision } from '@/db/queries/decisions';
-import { binCount, countDecidedInRange, decidedPlatformIds, unsurePhotos } from '@/db/queries/decks';
+import { binCount, countDecidedInRange, decidedPlatformIds, unsureItems } from '@/db/queries/decks';
 import { upsertItem } from '@/db/queries/items';
 import { isLeftHanded } from '@/db/queries/settings';
-import { deckRange, fileSize, getMediaAccess, loadPhotoPage, type Photo } from '@/services/media';
+import { VideoCard } from '@/components/swipe/VideoCard';
+import { fileSize, getMediaAccess, loadMediaPage, parseDeck, type MediaItem } from '@/services/media';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatBytes, formatDate } from '@/utils/format';
 
@@ -25,19 +26,22 @@ type Status = 'loading' | 'ready' | 'error';
 /** One swipe of this session, for undo. `previous` is the decision it replaced (Unsure deck), if any. */
 type UndoEntry = { itemId: number; decision: SwipeDecision; previous: SwipeDecision | null };
 
-// Port of swipe_photo (theme-1-original). Deck ids: 'all', 'month:YYYY-MM' (task 1.3) and 'unsure' (1.4).
+// Port of swipe_photo and swipe_video (theme-1-original). Deck ids: see parseDeck in services/media.
 export default function SwipeScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { deckId = 'all' } = useLocalSearchParams<{ deckId: string }>();
-  const isUnsureDeck = deckId === 'unsure';
-  const range = useMemo(() => (isUnsureDeck ? null : deckRange(deckId)), [deckId, isUnsureDeck]);
+  const spec = useMemo(() => parseDeck(deckId), [deckId]);
+  const isUnsureDeck = spec?.kind === 'unsure';
+  const range = spec && spec.kind !== 'unsure' ? spec.range : null;
+  const kind = spec && spec.kind !== 'unsure' ? spec.kind : 'photo';
 
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [photos, setPhotos] = useState<MediaItem[]>([]);
   const [status, setStatus] = useState<Status>('loading');
   const [total, setTotal] = useState(0);
   const [reviewed, setReviewed] = useState(0);
-  const [preview, setPreview] = useState<Photo | null>(null);
+  const [preview, setPreview] = useState<MediaItem | null>(null);
+  const [muted, setMuted] = useState(true); // videos start muted; tapping a video card toggles sound
   const [firstCardMs, setFirstCardMs] = useState<number | null>(null);
   const [leftHanded] = useState(isLeftHanded);
   const [bin, setBin] = useState(binCount);
@@ -54,13 +58,13 @@ export default function SwipeScreen() {
     p.busy = true;
     try {
       // Keep paging while a whole page was already decided, so the deck never looks empty by mistake.
-      let added: Photo[] = [];
+      let added: MediaItem[] = [];
       while (added.length === 0 && p.hasNext) {
-        const page = await loadPhotoPage(range, p.after);
+        const page = await loadMediaPage(kind, range, p.after);
         p.after = page.endCursor;
         p.hasNext = page.hasNextPage;
         setTotal(page.totalCount);
-        added = page.photos.filter((photo) => !decided.current.has(photo.platformId));
+        added = page.items.filter((photo) => !decided.current.has(photo.platformId));
       }
       setPhotos((list) => [...list, ...added]);
       setStatus('ready');
@@ -69,7 +73,7 @@ export default function SwipeScreen() {
     } finally {
       p.busy = false;
     }
-  }, [range]);
+  }, [range, kind]);
 
   useEffect(() => {
     const started = Date.now();
@@ -82,15 +86,15 @@ export default function SwipeScreen() {
         return;
       }
       if (isUnsureDeck) {
-        const list = unsurePhotos();
+        const list = unsureItems();
         paging.current.hasNext = false;
         setPhotos(list);
         setTotal(list.length);
         setStatus('ready');
       } else {
         if (range) {
-          decided.current = decidedPlatformIds('photo');
-          decidedBefore.current = countDecidedInRange('photo', range);
+          decided.current = decidedPlatformIds(kind);
+          decidedBefore.current = countDecidedInRange(kind, range);
         }
         await loadMore();
       }
@@ -99,16 +103,17 @@ export default function SwipeScreen() {
     return () => {
       cancelled = true;
     };
-  }, [range, loadMore, isUnsureDeck]);
+  }, [range, kind, loadMore, isUnsureDeck]);
 
   useEffect(() => {
     if (status === 'ready' && photos.length - reviewed < PREFETCH_LEFT) loadMore();
   }, [status, photos.length, reviewed, loadMore]);
 
   // Saved right away, so closing the app loses nothing. A delete only queues the photo in the bin.
-  const onDecision = useCallback((photo: Photo, decision: SwipeDecision) => {
+  const onDecision = useCallback((photo: MediaItem, decision: SwipeDecision) => {
     const itemId = upsertItem({
-      source: 'photo',
+      source: photo.kind,
+      durationS: photo.durationS,
       platformId: photo.platformId,
       path: photo.uri,
       sizeBytes: fileSize(photo.uri) ?? 0,
@@ -199,8 +204,10 @@ export default function SwipeScreen() {
           getKey={(p) => p.platformId}
           leftHanded={leftHanded}
           onDecision={onDecision}
-          onTap={setPreview}
-          renderCard={(p) => <PhotoCard photo={p} />}
+          onTap={(item) => (item.kind === 'video' ? setMuted((m) => !m) : setPreview(item))}
+          renderCard={(item, isTop) =>
+            item.kind === 'video' ? <VideoCard item={item} isTop={isTop} muted={muted} /> : <PhotoCard photo={item} />
+          }
           empty={<DoneState />}
         />
       )}
@@ -210,7 +217,7 @@ export default function SwipeScreen() {
   );
 }
 
-const PhotoCard = memo(function PhotoCard({ photo }: { photo: Photo }) {
+const PhotoCard = memo(function PhotoCard({ photo }: { photo: MediaItem }) {
   const { t } = useTranslation();
   const size = useMemo(() => fileSize(photo.uri), [photo.uri]);
   const date = formatDate(photo.createdAt);
@@ -254,7 +261,7 @@ function DoneState() {
 }
 
 /** Tap on a card: the whole photo, uncropped. Tap anywhere to close. */
-function Preview({ photo, onClose }: { photo: Photo | null; onClose: () => void }) {
+function Preview({ photo, onClose }: { photo: MediaItem | null; onClose: () => void }) {
   const { t } = useTranslation();
   return (
     <Modal visible={photo !== null} animationType="fade" statusBarTranslucent onRequestClose={onClose}>

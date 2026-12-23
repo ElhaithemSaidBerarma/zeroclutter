@@ -1,6 +1,6 @@
-import { and, count, desc, eq, gte, isNull, lt, ne, or, sum } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, isNull, lt, ne, or, sum } from 'drizzle-orm';
 
-import type { DeckRange, Photo } from '@/services/media';
+import type { DeckRange, MediaItem } from '@/services/media';
 
 import { db } from '../client';
 import { decisions, items, pendingDeletes, sessions, type Item } from '../schema';
@@ -44,18 +44,36 @@ export function binCount(): number {
   return db.select({ n: count() }).from(pendingDeletes).where(eq(pendingDeletes.status, 'queued')).get()?.n ?? 0;
 }
 
-/** Photos marked "unsure", newest first: the Unsure deck (task 1.4). */
-export function unsurePhotos(): Photo[] {
+/** Photos and videos marked "unsure", newest first: the Unsure deck (task 1.4). */
+export function unsureItems(): MediaItem[] {
   const rows = db
-    .select({ platformId: items.platformId, path: items.path, createdAt: items.createdAt, width: items.width, height: items.height })
+    .select({
+      source: items.source,
+      platformId: items.platformId,
+      path: items.path,
+      createdAt: items.createdAt,
+      width: items.width,
+      height: items.height,
+      durationS: items.durationS,
+    })
     .from(items)
     .innerJoin(decisions, eq(decisions.itemId, items.id))
-    .where(and(eq(items.source, 'photo'), eq(decisions.decision, 'unsure')))
+    .where(and(inArray(items.source, ['photo', 'video']), eq(decisions.decision, 'unsure')))
     .orderBy(desc(items.createdAt))
     .all();
   return rows.flatMap((r) =>
-    r.platformId && r.path
-      ? [{ platformId: r.platformId, uri: r.path, createdAt: r.createdAt?.getTime() ?? 0, width: r.width ?? 0, height: r.height ?? 0 }]
+    r.platformId && r.path && r.source !== 'file'
+      ? [
+          {
+            kind: r.source,
+            platformId: r.platformId,
+            uri: r.path,
+            createdAt: r.createdAt?.getTime() ?? 0,
+            width: r.width ?? 0,
+            height: r.height ?? 0,
+            durationS: r.durationS,
+          },
+        ]
       : [],
   );
 }

@@ -38,7 +38,8 @@
     "allDone": "All 100 cards done",
     "swipeMonth": "Swipe: this month",
     "firstCard": "First card in {{ms}} ms",
-    "swipeUnsure": "Swipe: unsure deck"
+    "swipeUnsure": "Swipe: unsure deck",
+    "swipeVideos": "Swipe: videos"
   },
   "errors": {
     "databaseTitle": "Couldn't open your data"
@@ -106,12 +107,15 @@
     "undo": "Undo last swipe",
     "openBin": "Review bin, {{count}} items",
     "doneTitle": "All done here",
-    "doneBody": "You've seen every photo in this deck.",
+    "doneBody": "You've seen everything in this deck.",
     "back": "Back",
     "closePreview": "Close preview",
     "loadError": "Couldn't read your photos.",
     "retry": "Try again",
-    "photoAlt": "Photo from {{date}}"
+    "photoAlt": "Photo from {{date}}",
+    "videoAlt": "Video from {{date}}",
+    "unmute": "Turn sound on",
+    "mute": "Turn sound off"
   },
   "units": {
     "b": "B",

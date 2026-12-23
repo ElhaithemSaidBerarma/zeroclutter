@@ -38,7 +38,8 @@
     "allDone": "Les 100 cartes sont faites",
     "swipeMonth": "Glisser : ce mois-ci",
     "firstCard": "Première carte en {{ms}} ms",
-    "swipeUnsure": "Glisser : paquet « pas sûr »"
+    "swipeUnsure": "Glisser : paquet « pas sûr »",
+    "swipeVideos": "Glisser : vidéos"
   },
   "errors": {
     "databaseTitle": "Impossible d'ouvrir vos données"
@@ -106,12 +107,15 @@
     "undo": "Annuler le dernier glissement",
     "openBin": "Voir la corbeille, {{count}} éléments",
     "doneTitle": "Tout est fait ici",
-    "doneBody": "Vous avez vu toutes les photos de ce paquet.",
+    "doneBody": "Vous avez tout vu dans ce paquet.",
     "back": "Retour",
     "closePreview": "Fermer l'aperçu",
     "loadError": "Impossible de lire vos photos.",
     "retry": "Réessayer",
-    "photoAlt": "Photo du {{date}}"
+    "photoAlt": "Photo du {{date}}",
+    "videoAlt": "Vidéo du {{date}}",
+    "unmute": "Activer le son",
+    "mute": "Couper le son"
   },
   "units": {
     "b": "o",

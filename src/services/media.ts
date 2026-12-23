@@ -29,23 +29,31 @@ export function openAppSettings(): Promise<void> {
   return Linking.openSettings();
 }
 
-// ---- Photo paging (task 1.3) ----
+// ---- Photo / video paging (tasks 1.3, 2.1) ----
 // The new expo-media-library API has no total count or file size, so paging uses the supported legacy API.
 
 export const PAGE_SIZE = 200;
 
-export type Photo = {
+export type MediaKind = 'photo' | 'video';
+
+export type MediaItem = {
+  kind: MediaKind;
   platformId: string;
   uri: string;
   createdAt: number;
   width: number;
   height: number;
+  /** Seconds, videos only. */
+  durationS: number | null;
 };
 
-/** Creation-time window of a deck. `{}` = every photo. */
+/** Creation-time window of a deck. `{}` = everything. */
 export type DeckRange = { createdAfter?: number; createdBefore?: number };
 
-/** 'all' or 'month:YYYY-MM'. Other deck types come in later tasks. */
+/** What a deck id means. */
+export type DeckSpec = { kind: MediaKind; range: DeckRange } | { kind: 'unsure' };
+
+/** 'all' or 'month:YYYY-MM' (photos). Used by parseDeck and Home. */
 export function deckRange(deckId: string): DeckRange | null {
   if (deckId === 'all') return {};
   const match = /^month:(\d{4})-(\d{2})$/.exec(deckId);
@@ -55,28 +63,45 @@ export function deckRange(deckId: string): DeckRange | null {
   return { createdAfter: new Date(year, month, 1).getTime(), createdBefore: new Date(year, month + 1, 1).getTime() };
 }
 
-/** 'YYYY-MM' of a timestamp, used to group photos into month decks. */
+/**
+ * Deck ids so far: 'all', 'month:YYYY-MM' (photos), 'videos', 'videos:month:YYYY-MM', 'unsure'.
+ * The full deck engine comes in task 2.2.
+ */
+export function parseDeck(deckId: string): DeckSpec | null {
+  if (deckId === 'unsure') return { kind: 'unsure' };
+  if (deckId === 'videos') return { kind: 'video', range: {} };
+  if (deckId.startsWith('videos:')) {
+    const range = deckRange(deckId.slice('videos:'.length));
+    return range ? { kind: 'video', range } : null;
+  }
+  const range = deckRange(deckId);
+  return range ? { kind: 'photo', range } : null;
+}
+
+/** 'YYYY-MM' of a timestamp, used to group items into month decks. */
 export function monthKey(ms: number): string {
   const d = new Date(ms);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-/** One page of photos, newest first. */
-export async function loadPhotoPage(range: DeckRange, after?: string) {
+/** One page of photos or videos, newest first. */
+export async function loadMediaPage(kind: MediaKind, range: DeckRange, after?: string) {
   const page = await getAssetsAsync({
     first: PAGE_SIZE,
     after,
-    mediaType: MediaType.photo,
+    mediaType: kind === 'video' ? MediaType.video : MediaType.photo,
     sortBy: [[SortBy.creationTime, false]],
     ...range,
   });
   return {
-    photos: page.assets.map<Photo>((a) => ({
+    items: page.assets.map<MediaItem>((a) => ({
+      kind,
       platformId: a.id,
       uri: a.uri,
       createdAt: a.creationTime,
       width: a.width,
       height: a.height,
+      durationS: kind === 'video' ? a.duration : null,
     })),
     endCursor: page.endCursor,
     hasNextPage: page.hasNextPage,
@@ -93,9 +118,9 @@ export function fileSize(uri: string): number | null {
   }
 }
 
-/** Number of photos in a deck window (one cheap query, no pages). */
-export async function countPhotos(range: DeckRange): Promise<number> {
-  const page = await getAssetsAsync({ first: 1, mediaType: MediaType.photo, ...range });
+/** Number of photos or videos in a deck window (one cheap query, no pages). */
+export async function countMedia(kind: MediaKind, range: DeckRange): Promise<number> {
+  const page = await getAssetsAsync({ first: 1, mediaType: kind === 'video' ? MediaType.video : MediaType.photo, ...range });
   return page.totalCount;
 }
 

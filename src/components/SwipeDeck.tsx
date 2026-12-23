@@ -35,7 +35,8 @@ export type SwipeDeckHandle = {
 type SwipeDeckProps<T> = {
   items: readonly T[];
   getKey: (item: T) => string | number;
-  renderCard: (item: T) => ReactNode;
+  /** isTop: the front card (e.g. only it plays video). */
+  renderCard: (item: T, isTop: boolean) => ReactNode;
   onDecision: (item: T, decision: SwipeDecision) => void;
   onTap?: (item: T) => void;
   /** Left-handed swaps keep/delete directions (D5). */
@@ -101,14 +102,14 @@ export function SwipeDeck<T>({ items, getKey, renderCard, onDecision, onTap, lef
           onTap={onTap ? () => onTap(item) : undefined}
           register={depth === 0 ? (fly) => (topFly.current = fly) : undefined}
           enter={depth === 0 && returning?.key === getKey(item) ? returning : undefined}>
-          {renderCard(item)}
+          {renderCard(item, depth === 0)}
         </SwipeCard>
       ))
       .reverse(),
     // Cards already decided keep their component (same key) so their fly-off animation finishes.
     ...leaving.map((item) => (
       <SwipeCard key={getKey(item)} depth={-1} leftHanded={leftHanded} onDecide={noop} onGone={() => gone(item)}>
-        {renderCard(item)}
+        {renderCard(item, false)}
       </SwipeCard>
     )),
   ];

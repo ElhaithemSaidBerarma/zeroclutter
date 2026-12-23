@@ -10,7 +10,7 @@ import { ProgressRing } from '@/components/ProgressRing';
 import { Text } from '@/components/Text';
 import { ONBOARDING_ROUTE } from '@/constants/routes';
 import { countDecidedInRange, totalBytesFreed } from '@/db/queries/decks';
-import { countPhotos, deckRange, monthKey, storageInfo } from '@/services/media';
+import { countMedia, deckRange, monthKey, storageInfo } from '@/services/media';
 import { formatBytes } from '@/utils/format';
 
 // Links to unfinished or test screens. Only in development builds (__DEV__), never for testers.
@@ -18,6 +18,7 @@ const DEV_LINKS = [
   [ONBOARDING_ROUTE, 'screens.onboarding'],
   ['/permission', 'screens.permission'],
   [{ pathname: '/swipe/[deckId]', params: { deckId: 'unsure' } }, 'dev.swipeUnsure'],
+  [{ pathname: '/swipe/[deckId]', params: { deckId: 'videos' } }, 'dev.swipeVideos'],
   ['/dev/theme', 'dev.openThemeScreen'],
   ['/dev/swipe-test', 'dev.swipeTest'],
 ] as const satisfies readonly (readonly [Href, string])[];
@@ -29,12 +30,12 @@ async function findContinueDeck(): Promise<ContinueDeck> {
   const now = Date.now();
   const monthId = `month:${monthKey(now)}`;
   const monthRange = deckRange(monthId) ?? {};
-  const monthLeft = (await countPhotos(monthRange)) - countDecidedInRange('photo', monthRange);
+  const monthLeft = (await countMedia('photo', monthRange)) - countDecidedInRange('photo', monthRange);
   if (monthLeft > 0) {
     const title = new Date(now).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' });
     return { deckId: monthId, title, left: monthLeft };
   }
-  const allLeft = (await countPhotos({})) - countDecidedInRange('photo', {});
+  const allLeft = (await countMedia('photo', {})) - countDecidedInRange('photo', {});
   return { deckId: 'all', title: i18n.t('home.allPhotos'), left: Math.max(allLeft, 0) };
 }
 
