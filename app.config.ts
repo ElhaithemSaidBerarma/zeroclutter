@@ -68,6 +68,13 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
       // Rewarded ads only (task 4.2), test ids for now.
       ['react-native-google-mobile-ads', { androidAppId: ADMOB_ANDROID_APP_ID, iosAppId: ADMOB_IOS_APP_ID }],
+      // Local notifications only (task 4.4, D11). Icon = white silhouette; colour = Original primary.
+      ['expo-notifications', { icon: './assets/images/notification-icon.png', color: '#007A50' }],
+      'expo-background-task',
+      'expo-sharing',
+      // Crash reports (task 4.6). Source-map upload is off until the owner has a Sentry project (needs an
+      // auth token); the DSN is set in JS later, no rebuild needed.
+      ['@sentry/react-native', { disableAutoUpload: true }],
       [
         'expo-splash-screen',
         {
