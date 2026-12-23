@@ -29,7 +29,13 @@
     "migrations": "الترحيلات المطبّقة",
     "tables": "الجداول",
     "routes": "كل الشاشات (اختبار)",
-    "resetOnboarding": "عرض الترحيب مرة أخرى (اختبار)"
+    "resetOnboarding": "عرض الترحيب مرة أخرى (اختبار)",
+    "swipeTest": "اختبار البطاقات (100 بطاقة)",
+    "leftHanded": "أعسر",
+    "decisions": "إبقاء {{keep}} · حذف {{delete}} · غير متأكد {{unsure}}",
+    "restart": "ابدأ من جديد",
+    "testCard": "بطاقة {{n}}",
+    "allDone": "انتهت البطاقات المئة"
   },
   "errors": {
     "databaseTitle": "تعذّر فتح بياناتك"
@@ -86,5 +92,13 @@
     "deniedBody": "لا يمكن لـ ZeroClutter عرض إلا الصور التي تسمح بها. افتح الإعدادات › الأذونات › الصور والفيديوهات، ثم عد إلى التطبيق.",
     "openSettings": "فتح الإعدادات",
     "notNow": "ليس الآن"
+  },
+  "swipe": {
+    "keep": "إبقاء",
+    "delete": "حذف",
+    "unsure": "غير متأكد",
+    "keepAction": "إبقاء",
+    "deleteAction": "حذف",
+    "unsureAction": "غير متأكد"
   }
 }

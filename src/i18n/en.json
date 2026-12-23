@@ -29,7 +29,13 @@
     "migrations": "Migrations applied",
     "tables": "Tables",
     "routes": "All screens (test)",
-    "resetOnboarding": "Show onboarding again (test)"
+    "resetOnboarding": "Show onboarding again (test)",
+    "swipeTest": "Swipe deck test (100 cards)",
+    "leftHanded": "Left-handed",
+    "decisions": "Keep {{keep}} · Delete {{delete}} · Unsure {{unsure}}",
+    "restart": "Start again",
+    "testCard": "Card {{n}}",
+    "allDone": "All 100 cards done"
   },
   "errors": {
     "databaseTitle": "Couldn't open your data"
@@ -86,5 +92,13 @@
     "deniedBody": "ZeroClutter can only show photos you allow. Open Settings › Permissions › Photos and videos, then come back.",
     "openSettings": "Open settings",
     "notNow": "Not now"
+  },
+  "swipe": {
+    "keep": "KEEP",
+    "delete": "DELETE",
+    "unsure": "UNSURE",
+    "keepAction": "Keep",
+    "deleteAction": "Delete",
+    "unsureAction": "Unsure"
   }
 }

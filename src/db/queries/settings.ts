@@ -30,3 +30,9 @@ const ONBOARDING_DONE = 'onboarding.done';
 /** Onboarding is shown only on first launch (task 1.1). */
 export const isOnboardingDone = () => getSetting(ONBOARDING_DONE) === '1';
 export const setOnboardingDone = (done: boolean) => setSetting(ONBOARDING_DONE, done ? '1' : '0');
+
+const LEFT_HANDED = 'swipe.leftHanded';
+
+/** Left-handed swaps keep/delete directions (D5). Settings screen comes in phase 4. */
+export const isLeftHanded = () => getSetting(LEFT_HANDED) === '1';
+export const setLeftHanded = (on: boolean) => setSetting(LEFT_HANDED, on ? '1' : '0');

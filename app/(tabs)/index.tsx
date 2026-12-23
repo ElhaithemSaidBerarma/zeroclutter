@@ -16,6 +16,7 @@ const DEV_LINKS = [
   ['/paywall', 'screens.paywall'],
   ['/settings', 'screens.settings'],
   ['/dev/theme', 'dev.openThemeScreen'],
+  ['/dev/swipe-test', 'dev.swipeTest'],
 ] as const satisfies readonly (readonly [Href, string])[];
 
 export default function HomeScreen() {
