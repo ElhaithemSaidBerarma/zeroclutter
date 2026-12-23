@@ -9,9 +9,10 @@ const withBuildMemory: ConfigPlugin = (config) =>
       c.modResults = c.modResults.filter((item) => !(item.type === 'property' && item.key === key));
       c.modResults.push({ type: 'property', key, value });
     };
-    set('org.gradle.jvmargs', '-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError');
-    set('kotlin.daemon.jvmargs', '-Xmx2g');
-    set('org.gradle.workers.max', '2');
+    // 2026-12-24: killed again after ads + archive libraries were added; leave more room for the OS.
+    set('org.gradle.jvmargs', '-Xmx3g -XX:MaxMetaspaceSize=768m -XX:+HeapDumpOnOutOfMemoryError');
+    set('kotlin.daemon.jvmargs', '-Xmx1536m');
+    set('org.gradle.workers.max', '1');
     set('org.gradle.parallel', 'false');
     return c;
   });
