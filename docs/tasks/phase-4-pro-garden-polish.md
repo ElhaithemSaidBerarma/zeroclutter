@@ -81,8 +81,8 @@ Done when:
 - Not in Stitch: same layout as the Bin.
 
 Done when:
-- [ ] Kept screen lists every kept item; "Review again" puts it back in its deck.
-- [ ] With the timer at 1 month (dev switch to fake old dates), old keeps reappear in decks.
+- [x] Kept screen lists every kept item; "Review again" puts it back in its deck.
+- [x] With the timer at 1 month (dev switch to fake old dates), old keeps reappear in decks.
 
 ## 4.9 Card order: size, date, random (owner, 2026-12-23)
 
@@ -92,5 +92,5 @@ Done when:
 - Random must stay smooth: shuffle IDs only (Fisher-Yates over the cached list), load cards in pages as today.
 
 Done when:
-- [ ] Changing Card order changes the order in an open-again deck; Random mix shows a different order each time.
+- [x] Changing Card order changes the order in an open-again deck; Random mix shows a different order each time.
 

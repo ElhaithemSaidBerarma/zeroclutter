@@ -38,8 +38,8 @@ Current task = the first unticked one.
 - [ ] 4.5 Stats, settings, share card
 - [ ] 4.6 Crash reports and store prep
 - [ ] 4.7 Daily limit survives reinstall
-- [ ] 4.8 Kept items screen + show-kept-again timer
-- [ ] 4.9 Card order (size / date / random) + Random mix deck
+- [x] 4.8 Kept items screen + show-kept-again timer
+- [x] 4.9 Card order (size / date / random) + Random mix deck
 
 ## Phase 5: Launch (docs/tasks/phase-5-launch.md)
 - [ ] 5.1 Android public launch
@@ -73,3 +73,4 @@ Current task = the first unticked one.
 - 2026-12-23 · 4.7 · Limit survives reinstall: hidden /storage/emulated/0/.zeroclutter/limit.json (All files access), mergeLimit keeps the higher count (unit-tested). Awaiting phone test
 - 2026-12-23 · 4.8 · Kept screen (app/kept.tsx, from Settings), Review again / Move to Bin, "Show kept items again" timer (keep.resurfaceMonths filters old keeps in decidedPlatformIds), dev switch to age keeps 62 days. Awaiting phone test
 - 2026-12-23 · 4.9 · Card order setting (deck.order) applied in createDeckLoader (non-newest orders load the whole range), Random mix deck (id 'random'). Awaiting phone test
+- 2026-12-24 · 4.8, 4.9 · Owner confirmed on phone (card order, Random mix, Kept). Skia removed (treemap now plain views) after 2 EAS builds died compiling it. Paywall buttons pinned at the bottom
