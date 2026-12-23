@@ -7,6 +7,7 @@ import Animated, {
   interpolate,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -140,6 +141,34 @@ export function SwipeDeck<T>({ items, getKey, renderCard, onDecision, onTap, lef
 }
 
 const noop = () => {};
+
+/**
+ * Same layout as the deck (card frame + the three buttons, disabled), shown while the screen slides in
+ * and the first items load, so nothing jumps when the real cards fade in.
+ */
+export function DeckSkeleton({ leftHanded = false }: { leftHanded?: boolean }) {
+  const pulse = useSharedValue(0.55);
+  useEffect(() => {
+    pulse.value = withRepeat(withTiming(1, { duration: 700 }), -1, true);
+  }, [pulse]);
+  const pulseStyle = useAnimatedStyle(() => ({ opacity: pulse.value }));
+  const buttons: { decision: SwipeDecision; icon: IconName; size: 'lg' | 'md' }[] = [
+    { decision: 'delete', icon: 'close', size: 'lg' },
+    { decision: 'unsure', icon: 'question_mark', size: 'md' },
+    { decision: 'keep', icon: 'favorite', size: 'lg' },
+  ];
+  if (leftHanded) buttons.reverse();
+  return (
+    <View className="flex-1 gap-4">
+      <Animated.View style={pulseStyle} className="flex-1 rounded-xl border border-outline-variant/50 bg-surface-container" />
+      <View style={{ flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' }} className="items-center justify-center gap-6 py-2">
+        {buttons.map((b) => (
+          <DecisionButton key={b.decision} {...b} disabled onPress={noop} />
+        ))}
+      </View>
+    </View>
+  );
+}
 
 type SwipeCardProps = {
   /** 0 = top card, 1-2 = waiting behind, -1 = decided and flying off. */

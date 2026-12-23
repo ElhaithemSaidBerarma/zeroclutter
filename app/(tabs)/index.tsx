@@ -63,7 +63,7 @@ export default function HomeScreen() {
       findContinueDeck().then(setDeck, () => setDeck(null));
       // Prepare every deck in the background (lists, sizes, counts), so opening one is instant.
       getMediaAccess().then((access) => {
-        if (access === 'all' || access === 'limited') refreshDeckStats(undefined, 60_000);
+        if (access === 'all' || access === 'limited') refreshDeckStats(undefined, 120_000);
       });
     }, []),
   );

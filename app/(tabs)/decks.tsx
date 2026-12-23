@@ -37,7 +37,7 @@ export default function DecksScreen() {
       return refreshDeckStats((nextStats, nextMonths) => {
         setStats(nextStats);
         if (nextMonths) setMonths(nextMonths);
-      });
+      }, 120_000);
     }, []),
   );
 

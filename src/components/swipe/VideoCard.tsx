@@ -35,7 +35,7 @@ export const VideoCard = memo(function VideoCard({ item, isTop, muted }: Props) 
         accessibilityLabel={t('swipe.videoAlt', { date })}
         style={{ width: '100%', height: '100%' }}
       />
-      {isTop && <ActivePlayer uri={item.uri} muted={muted} />}
+      {isTop && <DelayedPlayer uri={item.uri} muted={muted} />}
 
       <View className="absolute inset-x-4 top-4 flex-row items-center justify-between gap-2">
         <View className="flex-row items-center gap-2">
@@ -75,6 +75,16 @@ export const VideoCard = memo(function VideoCard({ item, isTop, muted }: Props) 
     </View>
   );
 });
+
+/** Starts the player just after the previous card has flown off, so the two never compete. */
+function DelayedPlayer({ uri, muted }: { uri: string; muted: boolean }) {
+  const [start, setStart] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setStart(true), 260);
+    return () => clearTimeout(timer);
+  }, []);
+  return start ? <ActivePlayer uri={uri} muted={muted} /> : null;
+}
 
 function ActivePlayer({ uri, muted }: { uri: string; muted: boolean }) {
   // Created and released by hand: useVideoPlayer released the player while the native view could still
