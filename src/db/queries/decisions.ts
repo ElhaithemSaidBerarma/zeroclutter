@@ -2,12 +2,14 @@ import { eq } from 'drizzle-orm';
 
 import { db } from '../client';
 import { decisions, pendingDeletes, type DecisionValue } from '../schema';
+import { countSwipe } from './streak';
 
 /**
  * Record a swipe. A delete only QUEUES the item in the bin (pending_deletes);
  * nothing is removed from the phone here (CLAUDE.md safety rules).
  */
 export function recordDecision(itemId: number, decision: DecisionValue, deckId?: number): void {
+  const firstTime = getDecision(itemId) === null;
   db.transaction((tx) => {
     tx.insert(decisions)
       .values({ itemId, decision, deckId, decidedAt: new Date() })
@@ -22,10 +24,12 @@ export function recordDecision(itemId: number, decision: DecisionValue, deckId?:
       tx.delete(pendingDeletes).where(eq(pendingDeletes.itemId, itemId)).run();
     }
   });
+  if (firstTime) countSwipe(1); // garden daily goal (task 4.3)
 }
 
 /** Undo a swipe: forget the decision and take the item out of the bin. */
 export function undoDecision(itemId: number): void {
+  if (getDecision(itemId) !== null) countSwipe(-1);
   db.transaction((tx) => {
     tx.delete(decisions).where(eq(decisions.itemId, itemId)).run();
     tx.delete(pendingDeletes).where(eq(pendingDeletes.itemId, itemId)).run();

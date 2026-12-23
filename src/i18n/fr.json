@@ -357,5 +357,34 @@
     "oldest": "Anciennes",
     "biggest": "Plus lourdes",
     "random": "Aléatoire"
+  },
+  "garden": {
+    "name": "Zitouna",
+    "stage": "Étape {{n}} sur 7 · {{name}}",
+    "stages": {
+      "s1": "Graine",
+      "s2": "Pousse",
+      "s3": "Plantule",
+      "s4": "Jeune arbre",
+      "s5": "En fleurs",
+      "s6": "Olives",
+      "s7": "Arbre adulte"
+    },
+    "streak": "Série : {{count}} j",
+    "streakAtRisk": "Série de {{count}} j en danger",
+    "active": "Active",
+    "today": "Aujourd’hui {{n}} / {{goal}} balayages pour l’arroser",
+    "watered": "Arrosée aujourd’hui. À demain !",
+    "water": "L’arroser maintenant",
+    "revive": "Trier {{goal}} éléments pour la sauver",
+    "wiltingChip": "{{count}} jours manqués · Zitouna fane",
+    "save": "Sauvez Zitouna",
+    "useFreeze": "Utiliser un gel de série",
+    "adFreeze": "Regarder une pub pour un gel de série",
+    "adPlusOne": "Une pub pour +1",
+    "freezes": "Gel de série · {{count}} restant(s)",
+    "freezeAdded": "+1 gel de série",
+    "grove": "Votre oliveraie",
+    "groveEmpty": "Faites grandir Zitouna jusqu’à l’étape 7 pour planter votre premier arbre ici."
   }
 }

@@ -14,6 +14,7 @@ import { countDecidedInRange, totalBytesFreed } from '@/db/queries/decks';
 import { BUILT_IN_DECKS, cachedDeckStats, refreshDeckStats, type DeckDef, type DeckStats } from '@/services/decks';
 import { countMedia, deckRange, getMediaAccess, monthKey, storageInfo } from '@/services/media';
 import { devSetLeft, setPro } from '@/services/pro';
+import { loadGarden } from '@/services/garden';
 import { devAgeKeeps } from '@/db/queries/kept';
 import { formatBytes } from '@/utils/format';
 
@@ -56,9 +57,11 @@ const HOME_DECKS = ['screenshots', 'big-videos', 'whatsapp', 'files', 'audio', '
   .map((id) => BUILT_IN_DECKS.find((d) => d.id === id))
   .filter((d): d is DeckDef => d !== undefined);
 
-// Port of home (theme-1-original). The streak chip is a placeholder until the garden (phase 4).
+// Port of home (theme-1-original). The streak chip shows the garden streak (task 4.3).
 export default function HomeScreen() {
   const { t } = useTranslation();
+  const [streak, setStreak] = useState(0); // garden streak (task 4.3)
+  useFocusEffect(useCallback(() => setStreak(loadGarden().streak), []));
   const [storage, setStorage] = useState(storageInfo);
   const [freed, setFreed] = useState(totalBytesFreed);
   const [deck, setDeck] = useState<ContinueDeck | null>(null);
@@ -97,12 +100,14 @@ export default function HomeScreen() {
             <Text className="font-headline text-headline-md text-on-background">{t('app.name')}</Text>
           </View>
           <View className="flex-row items-center gap-2">
-            <View
+            <Pressable
+              accessibilityRole="button"
               accessibilityLabel={t('home.streak')}
-              className="min-h-12 flex-row items-center gap-1.5 rounded-full bg-unsure-container px-3.5 py-2 shadow-sm">
+              onPress={() => router.navigate('/garden')}
+              className="min-h-12 flex-row items-center gap-1.5 rounded-full bg-unsure-container px-3.5 py-2 shadow-sm active:scale-95">
               <Icon name="local_fire_department" color="on-unsure-container" size={20} />
-              <Text className="font-label text-label-lg text-on-unsure-container">{t('home.streakPlaceholder')}</Text>
-            </View>
+              <Text className="font-label text-label-lg text-on-unsure-container">{streak}</Text>
+            </Pressable>
             <Link href="/settings" asChild>
               <Pressable
                 accessibilityRole="button"

@@ -2,13 +2,20 @@ import { and, desc, eq, inArray } from 'drizzle-orm';
 
 import { db } from '../client';
 import { decisions, items, pendingDeletes, sessions, type Item } from '../schema';
+import { countFreed } from './streak';
 
 export type BinItem = Pick<Item, 'id' | 'source' | 'platformId' | 'path' | 'sizeBytes'>;
 
 /** Everything waiting in the bin, newest swipe first. */
 export function getBinItems(): BinItem[] {
   return db
-    .select({ id: items.id, source: items.source, platformId: items.platformId, path: items.path, sizeBytes: items.sizeBytes })
+    .select({
+      id: items.id,
+      source: items.source,
+      platformId: items.platformId,
+      path: items.path,
+      sizeBytes: items.sizeBytes,
+    })
     .from(pendingDeletes)
     .innerJoin(items, eq(pendingDeletes.itemId, items.id))
     .where(eq(pendingDeletes.status, 'queued'))
@@ -20,7 +27,9 @@ export function getBinItems(): BinItem[] {
 export function restoreFromBin(itemId: number): void {
   db.transaction((tx) => {
     tx.delete(pendingDeletes).where(eq(pendingDeletes.itemId, itemId)).run();
-    tx.delete(decisions).where(and(eq(decisions.itemId, itemId), eq(decisions.decision, 'delete'))).run();
+    tx.delete(decisions)
+      .where(and(eq(decisions.itemId, itemId), eq(decisions.decision, 'delete')))
+      .run();
   });
 }
 
@@ -31,10 +40,16 @@ export function markDeleted(deleted: BinItem[]): void {
   db.transaction((tx) => {
     tx.update(pendingDeletes)
       .set({ status: 'deleted' })
-      .where(inArray(pendingDeletes.itemId, deleted.map((i) => i.id)))
+      .where(
+        inArray(
+          pendingDeletes.itemId,
+          deleted.map((i) => i.id),
+        ),
+      )
       .run();
     tx.insert(sessions)
       .values({ startedAt: new Date(), endedAt: new Date(), deletedCount: deleted.length, bytesFreed: bytes })
       .run();
   });
+  countFreed(bytes); // garden daily goal: 100 MB freed (task 4.3)
 }

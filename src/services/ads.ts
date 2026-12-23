@@ -18,6 +18,14 @@ const REWARDED_UNIT: string | null = null; // real id later; null = Google test 
 
 export type AdResult = 'rewarded' | 'closed' | 'failed' | 'unavailable';
 
+/** Why the last ad failed (code + message from the ads library), shown in development builds. */
+export let lastAdError: string | null = null;
+const fail = (where: string, e: unknown) => {
+  const err = e as { code?: string; message?: string } | undefined;
+  lastAdError = `${where}: ${err?.code ?? ''} ${err?.message ?? String(e)}`.trim();
+  console.warn('[ads]', lastAdError);
+};
+
 export const adsAvailable = () => Ads !== null && !isPro();
 
 let started: Promise<unknown> | null = null;
@@ -29,10 +37,12 @@ export async function showRewardedAd(): Promise<AdResult> {
   try {
     started ??= mobileAds().initialize();
     await started;
-  } catch {
+  } catch (e) {
     started = null;
+    fail('initialize', e);
     return 'failed';
   }
+  lastAdError = null;
   const ad = RewardedAd.createForAdRequest(REWARDED_UNIT ?? TestIds.REWARDED, {
     requestNonPersonalizedAdsOnly: true,
   });
@@ -48,17 +58,26 @@ export async function showRewardedAd(): Promise<AdResult> {
       resolve(result);
     };
     // No ad within 20 s (offline, no fill): give up instead of leaving the user waiting.
-    const timer = setTimeout(() => finish('failed'), 20_000);
+    const timer = setTimeout(() => {
+      fail('timeout', 'no ad after 20 s');
+      finish('failed');
+    }, 20_000);
     unsubs.push(
       ad.addAdEventListener(RewardedAdEventType.LOADED, () => {
         clearTimeout(timer);
-        ad.show().catch(() => finish('failed'));
+        ad.show().catch((e) => {
+          fail('show', e);
+          finish('failed');
+        });
       }),
       ad.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => {
         earned = true;
       }),
       ad.addAdEventListener(AdEventType.CLOSED, () => finish(earned ? 'rewarded' : 'closed')),
-      ad.addAdEventListener(AdEventType.ERROR, () => finish('failed')),
+      ad.addAdEventListener(AdEventType.ERROR, (e) => {
+        fail('load', e);
+        finish('failed');
+      }),
     );
     ad.load();
   });

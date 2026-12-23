@@ -357,5 +357,34 @@
     "oldest": "Oldest",
     "biggest": "Biggest",
     "random": "Random"
+  },
+  "garden": {
+    "name": "Zitouna",
+    "stage": "Stage {{n}} of 7 · {{name}}",
+    "stages": {
+      "s1": "Seed",
+      "s2": "Sprout",
+      "s3": "Sapling",
+      "s4": "Young tree",
+      "s5": "Flowering",
+      "s6": "Olives",
+      "s7": "Full tree"
+    },
+    "streak": "{{count}}-day streak",
+    "streakAtRisk": "{{count}}-day streak at risk",
+    "active": "Active",
+    "today": "Today {{n}} / {{goal}} swipes to water her",
+    "watered": "Watered today. See you tomorrow!",
+    "water": "Water her now",
+    "revive": "Clean {{goal}} items to revive her",
+    "wiltingChip": "{{count}} days missed · Zitouna is wilting",
+    "save": "Save Zitouna",
+    "useFreeze": "Use a streak freeze",
+    "adFreeze": "Watch an ad for a streak freeze",
+    "adPlusOne": "Watch an ad for +1",
+    "freezes": "Streak freeze · {{count}} left",
+    "freezeAdded": "+1 streak freeze",
+    "grove": "Your grove",
+    "groveEmpty": "Grow Zitouna to stage 7 to plant your first tree here."
   }
 }

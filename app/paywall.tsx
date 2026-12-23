@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
-import { adsAvailable, showRewardedAd } from '@/services/ads';
+import { adsAvailable, lastAdError, showRewardedAd } from '@/services/ads';
 import {
   grantAdBonus,
   isPro,
@@ -53,7 +53,11 @@ export default function PaywallScreen() {
       grantAdBonus();
       ToastAndroid.show(t('paywall.adThanks'), ToastAndroid.LONG);
       close();
-    } else if (result === 'failed') Alert.alert(t('paywall.adFailedTitle'), t('paywall.adFailedBody'));
+    } else if (result === 'failed')
+      Alert.alert(
+        t('paywall.adFailedTitle'),
+        __DEV__ && lastAdError ? `${t('paywall.adFailedBody')}\n\n${lastAdError}` : t('paywall.adFailedBody'),
+      );
   };
 
   return (
