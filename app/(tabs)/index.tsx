@@ -114,9 +114,16 @@ export default function HomeScreen() {
 
         <View className="items-center gap-4 rounded-xl border border-outline-variant/50 bg-surface p-5 shadow-md">
           <ProgressRing progress={usedShare} size={176} stroke={14}>
-            <Text className="font-label text-label-sm text-on-surface-variant">{t('home.youFreed')}</Text>
-            <Text className="font-display text-display-lg-mobile text-on-surface">{formatBytes(freed)}</Text>
-            <Text className="font-label text-label-sm text-primary">
+            <Text className="w-full text-center font-label text-label-sm text-on-surface-variant">{t('home.youFreed')}</Text>
+            {/* Full width + text-center: Android sometimes measured the big number too narrow and it sat left. */}
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              className="w-full text-center font-display text-display-lg-mobile text-on-surface">
+              {formatBytes(freed)}
+            </Text>
+            <Text className="w-full text-center font-label text-label-sm text-primary">
               {t('home.free', { size: formatBytes(storage.available) })}
             </Text>
           </ProgressRing>
