@@ -35,7 +35,9 @@
     "decisions": "Keep {{keep}} · Delete {{delete}} · Unsure {{unsure}}",
     "restart": "Start again",
     "testCard": "Card {{n}}",
-    "allDone": "All 100 cards done"
+    "allDone": "All 100 cards done",
+    "swipeMonth": "Swipe: this month",
+    "firstCard": "First card in {{ms}} ms"
   },
   "errors": {
     "databaseTitle": "Couldn't open your data"
@@ -99,6 +101,21 @@
     "unsure": "UNSURE",
     "keepAction": "Keep",
     "deleteAction": "Delete",
-    "unsureAction": "Unsure"
+    "unsureAction": "Unsure",
+    "undo": "Undo last swipe",
+    "openBin": "Review bin, {{count}} items",
+    "doneTitle": "All done here",
+    "doneBody": "You've seen every photo in this deck.",
+    "back": "Back",
+    "closePreview": "Close preview",
+    "loadError": "Couldn't read your photos.",
+    "retry": "Try again",
+    "photoAlt": "Photo from {{date}}"
+  },
+  "units": {
+    "b": "B",
+    "kb": "KB",
+    "mb": "MB",
+    "gb": "GB"
   }
 }

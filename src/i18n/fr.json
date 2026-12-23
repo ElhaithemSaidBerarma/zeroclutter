@@ -35,7 +35,9 @@
     "decisions": "Garder {{keep}} · Supprimer {{delete}} · Pas sûr {{unsure}}",
     "restart": "Recommencer",
     "testCard": "Carte {{n}}",
-    "allDone": "Les 100 cartes sont faites"
+    "allDone": "Les 100 cartes sont faites",
+    "swipeMonth": "Glisser : ce mois-ci",
+    "firstCard": "Première carte en {{ms}} ms"
   },
   "errors": {
     "databaseTitle": "Impossible d'ouvrir vos données"
@@ -99,6 +101,21 @@
     "unsure": "PAS SÛR",
     "keepAction": "Garder",
     "deleteAction": "Supprimer",
-    "unsureAction": "Pas sûr"
+    "unsureAction": "Pas sûr",
+    "undo": "Annuler le dernier glissement",
+    "openBin": "Voir la corbeille, {{count}} éléments",
+    "doneTitle": "Tout est fait ici",
+    "doneBody": "Vous avez vu toutes les photos de ce paquet.",
+    "back": "Retour",
+    "closePreview": "Fermer l'aperçu",
+    "loadError": "Impossible de lire vos photos.",
+    "retry": "Réessayer",
+    "photoAlt": "Photo du {{date}}"
+  },
+  "units": {
+    "b": "o",
+    "kb": "Ko",
+    "mb": "Mo",
+    "gb": "Go"
   }
 }

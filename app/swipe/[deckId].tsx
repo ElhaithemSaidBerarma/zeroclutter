@@ -1,15 +1,228 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Link, router, useLocalSearchParams, type Href } from 'expo-router';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ScreenPlaceholder } from '@/components/ScreenPlaceholder';
+import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
+import { Image } from '@/components/Image';
+import { SwipeDeck, type SwipeDecision } from '@/components/SwipeDeck';
 import { Text } from '@/components/Text';
+import { binCount, countDecidedInRange, decidedPlatformIds } from '@/db/queries/decks';
+import { isLeftHanded } from '@/db/queries/settings';
+import { deckRange, fileSize, getMediaAccess, loadPhotoPage, type Photo } from '@/services/media';
+import { useTheme } from '@/theme/ThemeProvider';
+import { formatBytes, formatDate } from '@/utils/format';
 
+/** Load the next page when fewer than this many cards are left. */
+const PREFETCH_LEFT = 30;
+
+type Status = 'loading' | 'ready' | 'error';
+
+// Port of swipe_photo (theme-1-original). Deck ids: 'all' and 'month:YYYY-MM' (task 1.3).
 export default function SwipeScreen() {
   const { t } = useTranslation();
-  const { deckId } = useLocalSearchParams<{ deckId: string }>();
+  const { colors } = useTheme();
+  const { deckId = 'all' } = useLocalSearchParams<{ deckId: string }>();
+  const range = useMemo(() => deckRange(deckId), [deckId]);
+
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [status, setStatus] = useState<Status>('loading');
+  const [total, setTotal] = useState(0);
+  const [reviewed, setReviewed] = useState(0);
+  const [preview, setPreview] = useState<Photo | null>(null);
+  const [firstCardMs, setFirstCardMs] = useState<number | null>(null);
+  const [leftHanded] = useState(isLeftHanded);
+  const [bin] = useState(binCount); // live count comes with decisions (task 1.4)
+
+  const paging = useRef({ after: undefined as string | undefined, hasNext: true, busy: false });
+  const decided = useRef<Set<string>>(new Set());
+  const decidedBefore = useRef(0);
+
+  const loadMore = useCallback(async () => {
+    const p = paging.current;
+    if (!range || p.busy || !p.hasNext) return;
+    p.busy = true;
+    try {
+      // Keep paging while a whole page was already decided, so the deck never looks empty by mistake.
+      let added: Photo[] = [];
+      while (added.length === 0 && p.hasNext) {
+        const page = await loadPhotoPage(range, p.after);
+        p.after = page.endCursor;
+        p.hasNext = page.hasNextPage;
+        setTotal(page.totalCount);
+        added = page.photos.filter((photo) => !decided.current.has(photo.platformId));
+      }
+      setPhotos((list) => [...list, ...added]);
+      setStatus('ready');
+    } catch {
+      setStatus('error');
+    } finally {
+      p.busy = false;
+    }
+  }, [range]);
+
+  useEffect(() => {
+    const started = Date.now();
+    let cancelled = false;
+    (async () => {
+      const access = await getMediaAccess();
+      if (cancelled) return;
+      if (access === 'denied' || access === 'undetermined') {
+        router.replace('/permission');
+        return;
+      }
+      if (range) {
+        decided.current = decidedPlatformIds('photo');
+        decidedBefore.current = countDecidedInRange('photo', range);
+      }
+      await loadMore();
+      if (!cancelled) setFirstCardMs(Date.now() - started);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [range, loadMore]);
+
+  useEffect(() => {
+    if (status === 'ready' && photos.length - reviewed < PREFETCH_LEFT) loadMore();
+  }, [status, photos.length, reviewed, loadMore]);
+
+  const onDecision = useCallback((_photo: Photo, _decision: SwipeDecision) => {
+    // Saving the decision (and the bin) is task 1.4.
+    setReviewed((n) => n + 1);
+  }, []);
+
+  const retry = () => {
+    setStatus('loading');
+    loadMore();
+  };
+
+  const position = Math.min(decidedBefore.current + reviewed + 1, Math.max(total, 1));
+  const counter = `#${String(position).padStart(3, '0')} / ${total}`;
+
   return (
-    <ScreenPlaceholder title={t('screens.swipe')}>
-      <Text className="font-mono text-label-lg text-on-surface-variant">deckId = {deckId}</Text>
-    </ScreenPlaceholder>
+    <SafeAreaView className="flex-1 bg-background px-page-margin py-5">
+      <View className="mb-4 flex-row items-center justify-between gap-2">
+        {/* Undo works from task 1.4. */}
+        <Pressable
+          disabled
+          accessibilityRole="button"
+          accessibilityLabel={t('swipe.undo')}
+          className="h-12 w-12 items-center justify-center rounded-full border border-outline-variant/60 bg-surface opacity-40 shadow-sm">
+          <Icon name="undo" color="on-surface" size={24} mirrorInRTL />
+        </Pressable>
+        <View className="rounded-full border border-outline-variant/60 bg-surface px-4 py-2 shadow-sm">
+          <Text className="font-label text-label-lg text-on-surface">{counter}</Text>
+        </View>
+        <Link href={'/bin' as Href} asChild>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('swipe.openBin', { count: bin })}
+            className="relative h-12 w-12 items-center justify-center rounded-full border border-outline-variant/60 bg-surface shadow-sm">
+            <Icon name="delete" color="on-surface" size={24} />
+            {bin > 0 && (
+              <View className="absolute -right-1 -top-1 h-5 min-w-5 items-center justify-center rounded-full bg-delete px-1">
+                <Text className="font-label text-label-sm text-on-delete">{bin}</Text>
+              </View>
+            )}
+          </Pressable>
+        </Link>
+      </View>
+
+      {__DEV__ && firstCardMs !== null && (
+        <Text className="mb-2 text-center font-body text-body-md text-on-surface-variant">
+          {t('dev.firstCard', { ms: firstCardMs })}
+        </Text>
+      )}
+
+      {status === 'loading' && (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      )}
+
+      {status === 'error' && (
+        <View className="flex-1 items-center justify-center gap-4">
+          <Text className="text-center font-title text-title-md text-on-background">{t('swipe.loadError')}</Text>
+          <Button label={t('swipe.retry')} onPress={retry} />
+        </View>
+      )}
+
+      {status === 'ready' && (
+        <SwipeDeck
+          items={photos}
+          getKey={(p) => p.platformId}
+          leftHanded={leftHanded}
+          onDecision={onDecision}
+          onTap={setPreview}
+          renderCard={(p) => <PhotoCard photo={p} />}
+          empty={<DoneState />}
+        />
+      )}
+
+      <Preview photo={preview} onClose={() => setPreview(null)} />
+    </SafeAreaView>
+  );
+}
+
+const PhotoCard = memo(function PhotoCard({ photo }: { photo: Photo }) {
+  const { t } = useTranslation();
+  const size = useMemo(() => fileSize(photo.uri), [photo.uri]);
+  const date = formatDate(photo.createdAt);
+  return (
+    <View className="flex-1">
+      <Image
+        source={{ uri: photo.uri }}
+        contentFit="cover"
+        transition={0}
+        accessibilityLabel={t('swipe.photoAlt', { date })}
+        style={{ width: '100%', height: '100%' }}
+      />
+      <View className="absolute inset-x-4 top-4 flex-row items-center justify-between gap-2">
+        <Chip label={date} />
+        {size !== null && <Chip label={formatBytes(size)} />}
+      </View>
+    </View>
+  );
+});
+
+function Chip({ label }: { label: string }) {
+  return (
+    <View className="rounded-full bg-surface/90 px-3.5 py-1.5 shadow-sm">
+      <Text className="font-label text-label-sm text-on-surface">{label}</Text>
+    </View>
+  );
+}
+
+function DoneState() {
+  const { t } = useTranslation();
+  return (
+    <View className="w-full items-center gap-4 px-4">
+      <View className="h-20 w-20 items-center justify-center rounded-full bg-primary-container">
+        <Icon name="check_circle" color="on-primary-container" size={40} />
+      </View>
+      <Text className="text-center font-headline text-headline-md text-on-background">{t('swipe.doneTitle')}</Text>
+      <Text className="text-center font-body text-body-lg text-on-surface-variant">{t('swipe.doneBody')}</Text>
+      <Button label={t('swipe.back')} variant="secondary" onPress={() => router.back()} />
+    </View>
+  );
+}
+
+/** Tap on a card: the whole photo, uncropped. Tap anywhere to close. */
+function Preview({ photo, onClose }: { photo: Photo | null; onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Modal visible={photo !== null} animationType="fade" statusBarTranslucent onRequestClose={onClose}>
+      <Pressable accessibilityLabel={t('swipe.closePreview')} onPress={onClose} className="flex-1 bg-background">
+        {photo && (
+          <Image source={{ uri: photo.uri }} contentFit="contain" transition={0} style={{ width: '100%', height: '100%' }} />
+        )}
+        <View className="absolute right-5 top-12 h-12 w-12 items-center justify-center rounded-full bg-surface/90 shadow-sm">
+          <Icon name="close" color="on-surface" size={24} />
+        </View>
+      </Pressable>
+    </Modal>
   );
 }

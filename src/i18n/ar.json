@@ -35,7 +35,9 @@
     "decisions": "إبقاء {{keep}} · حذف {{delete}} · غير متأكد {{unsure}}",
     "restart": "ابدأ من جديد",
     "testCard": "بطاقة {{n}}",
-    "allDone": "انتهت البطاقات المئة"
+    "allDone": "انتهت البطاقات المئة",
+    "swipeMonth": "السحب: هذا الشهر",
+    "firstCard": "أول بطاقة في {{ms}} مللي ثانية"
   },
   "errors": {
     "databaseTitle": "تعذّر فتح بياناتك"
@@ -99,6 +101,21 @@
     "unsure": "غير متأكد",
     "keepAction": "إبقاء",
     "deleteAction": "حذف",
-    "unsureAction": "غير متأكد"
+    "unsureAction": "غير متأكد",
+    "undo": "تراجع عن آخر سحب",
+    "openBin": "مراجعة السلة، {{count}} عنصر",
+    "doneTitle": "انتهيت هنا",
+    "doneBody": "لقد رأيت كل الصور في هذه المجموعة.",
+    "back": "رجوع",
+    "closePreview": "إغلاق المعاينة",
+    "loadError": "تعذرت قراءة صورك.",
+    "retry": "حاول مرة أخرى",
+    "photoAlt": "صورة من {{date}}"
+  },
+  "units": {
+    "b": "بايت",
+    "kb": "ك.ب",
+    "mb": "م.ب",
+    "gb": "غ.ب"
   }
 }

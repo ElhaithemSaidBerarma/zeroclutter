@@ -5,12 +5,14 @@ import { Pressable, View } from 'react-native';
 import { ScreenPlaceholder } from '@/components/ScreenPlaceholder';
 import { Text } from '@/components/Text';
 import { ONBOARDING_ROUTE } from '@/constants/routes';
+import { monthKey } from '@/services/media';
 
 // Temporary links to every route so they can be checked on the phone (task 0.5).
 const DEV_LINKS = [
   [ONBOARDING_ROUTE, 'screens.onboarding'],
   ['/permission', 'screens.permission'],
   [{ pathname: '/swipe/[deckId]', params: { deckId: 'all' } }, 'screens.swipe'],
+  [{ pathname: '/swipe/[deckId]', params: { deckId: `month:${monthKey(Date.now())}` } }, 'dev.swipeMonth'],
   ['/success', 'screens.success'],
   ['/stats', 'screens.stats'],
   ['/paywall', 'screens.paywall'],
