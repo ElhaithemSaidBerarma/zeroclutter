@@ -21,7 +21,7 @@ Done when:
 - Files deck sorted by size, filterable by type (PDF, APK, ZIP, DOC, other).
 
 Done when:
-- [ ] Swiping files left and confirming in the Bin removes them; they never reappear.
+- [x] Swiping files left and confirming in the Bin removes them; they never reappear.
 
 ## 3.3 Storage map (Android)
 
@@ -40,3 +40,21 @@ Done when:
 
 Done when:
 - [ ] Map works in an iOS development build (can be tested later in Phase 5).
+
+## 3.5 Delete options + first-setup onboarding page (added by the owner, 2026-12-23)
+
+Why: trashed items keep using storage for 30 days, and Android does not empty the trash when the
+phone is full. Some people need the space now.
+
+- Setting "Skip the trash" (off by default, key `delete.skipTrash`). When on, the Bin deletes for good:
+  photos/videos through Android's delete dialog, files directly. The Bin's confirm text and button say
+  "Delete for good" when it is on. "You freed" stays honest either way.
+- New onboarding page "First setup" after the slides, before the photo permission, same layout style
+  as the other onboarding screens: language, theme (Original / Electric Myth), light/dark, left-handed
+  swipe, vibration, skip the trash. Every choice applies at once and can be changed later in Settings
+  (task 4.5 reuses the same rows).
+- Settings screen gets the same rows now (the full Settings port stays in 4.5).
+
+Done when:
+- [ ] A fresh install shows the first-setup page once; the choices made there are used by the app.
+- [ ] With "Skip the trash" on, deleting from the Bin frees the space right away (phone storage goes up).
