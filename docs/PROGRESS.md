@@ -15,8 +15,8 @@ Current task = the first unticked one.
 - [x] 1.2 SwipeDeck component
 - [x] 1.3 Photo swipe screen
 - [x] 1.4 Decisions and undo
-- [ ] 1.5 Bin, batch delete, success screen
-- [ ] 1.6 Basic Home + first tester build (starts the 14-day closed test)
+- [x] 1.5 Bin, batch delete, success screen
+- [x] 1.6 Basic Home + first tester build (starts the 14-day closed test)
 
 ## Phase 2: Videos and decks (docs/tasks/phase-2-videos-decks.md)
 - [ ] 2.1 Video cards
@@ -52,3 +52,5 @@ Current task = the first unticked one.
 - 2026-12-23 · 1.2 · SwipeDeck (gesture-handler 3 + Reanimated 4, UI-thread only): tilt, stamps + coloured border, fly-off/spring-back, buttons, left-handed; 100-card test screen passed on phone. expo-haptics added but vibrates only after the next batched rebuild
 - 2026-12-23 · 1.3 · Photo swipe screen (legacy getAssetsAsync, 200/page newest first, skip decided, date/size chips, #NNN counter, tap preview; decks all + month:YYYY-MM). Phone: ~2,700 photos, first card 427 ms (only the first 200-photo page loads before the first card, so the time stays about the same with more photos)
 - 2026-12-23 · 1.4 · Decisions + bin queue saved on each swipe, unlimited session undo (card flies back), Unsure deck, live bin badge. Owner said go
+- 2026-12-23 · 1.5 · Bin (grid, restore, total), one-dialog move to system trash via local module modules/file-scanner (MediaStore.createTrashRequest), success screen, bin tab badge. Tested on phone: photos land in the trash, cancel keeps the Bin
+- 2026-12-23 · 1.6 · Home port (storage ring, GB freed, continue card, smart-deck placeholders). New dev build + production AAB built. Google Play closed test SKIPPED by owner for now (AAB kept on EAS)

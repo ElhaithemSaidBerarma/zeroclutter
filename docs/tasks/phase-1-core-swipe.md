@@ -48,8 +48,8 @@ Done when:
 - On success: record bytes freed in `sessions`, open `success.html` port (big GB freed, stats row). Share button can come later (Phase 4).
 
 Done when:
-- [ ] Deleted photos appear in the phone's trash / Recently Deleted and can be restored there.
-- [ ] Cancelling the system dialog keeps everything in the Bin.
+- [x] Deleted photos appear in the phone's trash / Recently Deleted and can be restored there.
+- [x] Cancelling the system dialog keeps everything in the Bin.
 
 ## 1.6 Basic Home + first tester build
 
@@ -58,4 +58,4 @@ Done when:
 - Owner: invite at least 12 testers (plan for 15-20). **The 14-day clock starts when 12 testers have opted in.**
 
 Done when:
-- [ ] Testers can install from Play and do a full swipe → bin → delete cycle.
+- [ ] Testers can install from Play (skipped by owner 2026-12-23; own phone did the full swipe → bin → delete cycle) and do a full swipe → bin → delete cycle.
