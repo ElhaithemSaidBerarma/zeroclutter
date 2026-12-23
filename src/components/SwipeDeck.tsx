@@ -215,15 +215,13 @@ function SwipeCard({ depth, leftHanded, onDecide, onGone, onTap, register, child
   }));
 
   // Stamp strength 0..1 with distance. "toward keep" is right, or left when left-handed.
-  const towardKeep = () => {
-    'worklet';
-    return leftHanded ? -tx.value : tx.value;
-  };
+  // Kept inline in each style: a shared helper worklet did not update on the phone.
+  const keepSign = leftHanded ? -1 : 1;
   const keepStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(towardKeep(), [20, SWIPE_DISTANCE], [0, 1], Extrapolation.CLAMP),
+    opacity: interpolate(tx.value * keepSign, [20, SWIPE_DISTANCE], [0, 1], Extrapolation.CLAMP),
   }));
   const deleteStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(-towardKeep(), [20, SWIPE_DISTANCE], [0, 1], Extrapolation.CLAMP),
+    opacity: interpolate(-tx.value * keepSign, [20, SWIPE_DISTANCE], [0, 1], Extrapolation.CLAMP),
   }));
   const unsureStyle = useAnimatedStyle(() => ({
     opacity:
