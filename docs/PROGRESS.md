@@ -37,6 +37,9 @@ Current task = the first unticked one.
 - [ ] 4.4 Local notifications
 - [ ] 4.5 Stats, settings, share card
 - [ ] 4.6 Crash reports and store prep
+- [ ] 4.7 Daily limit survives reinstall
+- [ ] 4.8 Kept items screen + show-kept-again timer
+- [ ] 4.9 Card order (size / date / random) + Random mix deck
 
 ## Phase 5: Launch (docs/tasks/phase-5-launch.md)
 - [ ] 5.1 Android public launch
@@ -65,3 +68,4 @@ Current task = the first unticked one.
 - 2026-12-23 · 3.4 · iPhone map: photo library as Photos / Videos / Screenshots → months, sizes via asset info (cached), same Treemap and sheet, note that iPhone only allows the photo library. Owner: not tested now; the Done-when box stays open until an iOS dev build in Phase 5
 - 2026-12-23 · 3.5 · Skip the trash setting (permanent delete, Bin wording), vibration switch, first-setup onboarding page + Settings rows (language, theme, light/dark, left-handed, vibration, skip trash). Owner confirmed on phone. Phase 3 complete
 - 2026-12-23 · 4.1 (part) · Paywall (D8 prices, mockup's $24.99 ignored), free limit 150/day on real deletes with local-midnight reset (unit-tested), Bin deletes biggest first up to the limit then opens paywall, Pro flag stored offline, dev switches. Store purchases blocked: no Play developer account yet
+- 2026-12-23 · plan · Owner: no Play/AdMob account and can't pay $25 now (maybe later). 4.2 becomes an ads proof with Google test IDs. Added 4.7 (limit vs reinstall), 4.8 (Kept screen + timer), 4.9 (card order + Random mix). Owner tested 4.1 part: works

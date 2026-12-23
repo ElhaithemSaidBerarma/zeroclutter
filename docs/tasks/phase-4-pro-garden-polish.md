@@ -17,6 +17,8 @@ Done when:
 
 - react-native-google-mobile-ads, rewarded format only, test IDs in development. Never show an ad during a swipe. Pro users see no ads.
 - Uses: +150 deletes, +1 streak freeze.
+- Owner, 2026-12-23: **no AdMob / Play account, no money for one.** Build it as a working proof with Google's public **test** IDs only (test app id `ca-app-pub-3940256099942544~3347511713`, rewarded unit `ca-app-pub-3940256099942544/5224354917`): they serve real-looking "Test Ad" videos without any account. Real IDs get swapped in later, in one config place. Native library → goes into the next batched EAS rebuild (owner approved the library for this proof).
+- Paywall gets "Watch an ad (+150 today)" under the plans when the limit is reached; reward via `grantAdBonus()` in src/services/pro.ts.
 
 Done when:
 - [ ] Watching a test rewarded ad grants the reward exactly once.
@@ -60,3 +62,35 @@ Done when:
 
 Done when:
 - [ ] A test crash shows in Sentry without any file names.
+
+## 4.7 Daily limit survives reinstall (owner question, 2026-12-23)
+
+Problem: the 150/day counter lives in the app database, so uninstall + reinstall resets it. With no server there is no perfect fix; make it costly, not impossible:
+- Reinstalling already wipes the Bin, decisions and progress, so a cheater re-swipes everything. Accept this for a free app.
+- Keep Android Auto Backup on (default) so Google restores the database on reinstall when the user has backup turned on.
+- If "All files access" is granted (files decks), also write `{day, used, bonus}` to a hidden file `/storage/emulated/0/.zeroclutter/limit.json` (survives uninstall) and on start take the larger `used` of the two for today.
+- Later, with Play: RevenueCat keeps Pro across reinstalls through the Google account (Restore).
+
+Done when:
+- [ ] Use 150, uninstall, reinstall with All files access: the limit is still reached today.
+
+## 4.8 Kept items screen + "show kept again" timer (owner, 2026-12-23)
+
+- New **Kept** screen (from Stats or Settings → "Kept items"): grid of everything swiped right (photos, videos, files), newest first, with type chips (All / Photos / Videos / Files) and the total size. Tap an item: options "Move to Bin" or "Review again" (removes the keep decision, so it comes back in its deck). Same tile style as the Bin, including file previews.
+- Settings → Cleaning → **"Show kept items again after"**: Never (default) / 1 month / 3 months / 6 months / 1 year. Keep decisions older than that stop counting as decided, so those items return to their decks (decided_at is already stored in `decisions`). Unsure items are not affected.
+- Not in Stitch: same layout as the Bin.
+
+Done when:
+- [ ] Kept screen lists every kept item; "Review again" puts it back in its deck.
+- [ ] With the timer at 1 month (dev switch to fake old dates), old keeps reappear in decks.
+
+## 4.9 Card order: size, date, random (owner, 2026-12-23)
+
+- Settings → Cleaning → **"Card order"**: Biggest first (default for videos/files) / Newest first / Oldest first / Random. Applies to every deck; month decks keep their month, just reorder inside it.
+- New Home/Decks deck **"Random mix"**: random photos and videos from the whole phone, no filter (re-shuffled each time it opens, already-decided items skipped).
+- Optional quick switch: tap the deck title chip in the swipe screen to change order for this session only.
+- Random must stay smooth: shuffle IDs only (Fisher-Yates over the cached list), load cards in pages as today.
+
+Done when:
+- [ ] Changing Card order changes the order in an open-again deck; Random mix shows a different order each time.
+
