@@ -61,6 +61,10 @@ type FileScannerModule = {
   openFile(path: string, mime: string | null): Promise<boolean>;
   /** First page as a cached PNG + page count. Next native build. */
   pdfThumbnail(path: string, width: number): Promise<{ uri: string; pages: number }>;
+  /** APK name, version, icon PNG and whether it is already installed. Next native build. */
+  apkInfo(path: string): Promise<{ label: string; version: string; packageName: string; installed: boolean; icon: string }>;
+  /** File count and first names inside a ZIP. Next native build. */
+  zipPreview(path: string): Promise<{ count: number; names: string[] }>;
   addListener(event: 'onScanProgress', listener: (progress: ScanProgress) => void): EventSubscription;
 };
 

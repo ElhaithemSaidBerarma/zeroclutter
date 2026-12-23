@@ -5,6 +5,7 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
@@ -264,6 +265,56 @@ class FileScannerModule : Module() {
           mapOf("uri" to "file://" + out.absolutePath, "pages" to pages)
         }
       }
+    }
+
+    /** APK: the app's name, version and icon (PNG in the cache), read from the file itself. */
+    AsyncFunction("apkInfo") { path: String ->
+      val pm = context.packageManager
+      val info = pm.getPackageArchiveInfo(path, 0) ?: throw IllegalStateException("ERR_NOT_APK")
+      val app = info.applicationInfo ?: throw IllegalStateException("ERR_NOT_APK")
+      app.sourceDir = path
+      app.publicSourceDir = path
+      val dir = File(context.cacheDir, "apk-icons").apply { mkdirs() }
+      val out = File(dir, "${(path + File(path).lastModified()).hashCode()}.png")
+      if (!out.exists()) {
+        val drawable = app.loadIcon(pm)
+        val size = 192
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        drawable.setBounds(0, 0, size, size)
+        drawable.draw(canvas)
+        out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+      }
+      val installed = try {
+        pm.getPackageInfo(info.packageName, 0)
+        true
+      } catch (e: Exception) {
+        false
+      }
+      mapOf(
+        "label" to app.loadLabel(pm).toString(),
+        "version" to (info.versionName ?: ""),
+        "packageName" to info.packageName,
+        "installed" to installed,
+        "icon" to "file://" + out.absolutePath,
+      )
+    }
+
+    /** ZIP (and APK-like zips): number of entries and the first names, without extracting. */
+    AsyncFunction("zipPreview") { path: String ->
+      val names = ArrayList<String>()
+      var count = 0
+      java.util.zip.ZipFile(path).use { zip ->
+        val entries = zip.entries()
+        while (entries.hasMoreElements()) {
+          val entry = entries.nextElement()
+          if (entry.isDirectory) continue
+          count += 1
+          if (names.size < 6) names.add(entry.name.substringAfterLast('/'))
+        }
+      }
+      mapOf("count" to count, "names" to names)
     }
 
     OnActivityResult { _, (requestCode, resultCode, _) ->

@@ -218,6 +218,12 @@
     "doc": "DOC",
     "other": "Autres",
     "needAccess": "Autorisez l’accès aux fichiers pour les voir",
-    "noFiles": "Aucun fichier ici"
+    "noFiles": "Aucun fichier ici",
+    "version": "Version {{version}}",
+    "installed": "Déjà installée",
+    "zipCount": "{{count}} fichiers dedans",
+    "zipMore": "+{{count}} autres",
+    "play": "Lire",
+    "pause": "Pause"
   }
 }

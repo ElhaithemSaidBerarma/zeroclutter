@@ -102,3 +102,43 @@ export async function pdfThumbnail(path: string): Promise<{ uri: string; pages: 
     return null;
   }
 }
+
+export type ApkInfo = { label: string; version: string; packageName: string; installed: boolean; icon: string };
+
+/** App name / version / icon of an APK file, or null (older build or unreadable). */
+export async function apkInfo(path: string): Promise<ApkInfo | null> {
+  if (typeof FileScanner?.apkInfo !== 'function') return null;
+  try {
+    return await FileScanner.apkInfo(path);
+  } catch {
+    return null;
+  }
+}
+
+/** File count and first names inside a ZIP, or null. */
+export async function zipPreview(path: string): Promise<{ count: number; names: string[] } | null> {
+  if (typeof FileScanner?.zipPreview !== 'function') return null;
+  try {
+    return await FileScanner.zipPreview(path);
+  } catch {
+    return null;
+  }
+}
+
+/** First lines of a text file (txt, csv, md...), read on the phone. Works on the current build. */
+export function textPreview(path: string, maxChars = 700): string | null {
+  try {
+    const file = new File(`file://${path}`);
+    if ((file.size ?? 0) === 0) return null;
+    const handle = file.open();
+    try {
+      const bytes = handle.readBytesSync(Math.min(maxChars * 2, file.size ?? maxChars));
+      const text = typeof TextDecoder === 'function' ? new TextDecoder().decode(bytes) : String.fromCharCode(...bytes); // plain ASCII fallback
+      return text.slice(0, maxChars);
+    } finally {
+      handle.close();
+    }
+  } catch {
+    return null;
+  }
+}

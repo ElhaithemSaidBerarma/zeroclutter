@@ -6,8 +6,9 @@ import { Pressable, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
+import { AudioPreview, audioSupported } from '@/components/swipe/AudioPreview';
 import { fileTypeOf, type FileType } from '@/services/decks';
-import { openFile, pdfThumbnail } from '@/services/files';
+import { apkInfo, openFile, pdfThumbnail, textPreview, zipPreview, type ApkInfo } from '@/services/files';
 import type { MediaItem } from '@/services/media';
 import { formatBytes } from '@/utils/format';
 
@@ -54,46 +55,15 @@ export const FileCard = memo(function FileCard({ item, isTop, onOpenFailed }: Pr
   const age = useAge(item.createdAt);
   const path = item.platformId;
 
-  // PDF first page (needs the next native build; until then the big icon shows).
-  const [thumb, setThumb] = useState<{ uri: string; pages: number } | null>(null);
-  useEffect(() => {
-    if (type !== 'pdf' || !isTop) return;
-    let alive = true;
-    pdfThumbnail(path).then((result) => alive && setThumb(result));
-    return () => {
-      alive = false;
-    };
-  }, [type, isTop, path]);
-
   return (
     <View className="flex-1 gap-5 rounded-xl border border-outline-variant/50 bg-surface p-5 shadow-xl">
-      <View className="flex-1 justify-between overflow-hidden rounded-lg border border-outline-variant/60 bg-surface-container p-5">
-        {thumb && (
-          <Image
-            source={{ uri: thumb.uri }}
-            contentFit="cover"
-            contentPosition="top"
-            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-          />
+      <View className="flex-1 overflow-hidden rounded-lg border border-outline-variant/60 bg-surface-container p-5">
+        {/* Heavy previews only for the top card; cards behind show the type icon. */}
+        {isTop ? (
+          <Preview type={type} path={path} uri={item.uri} ext={file.ext} style={style} />
+        ) : (
+          <IconPreview ext={file.ext} style={style} />
         )}
-        <View className="flex-row items-center justify-between">
-          <View className={`rounded-full px-3 py-1 ${style.pill}`}>
-            <Text className={`font-label text-label-sm uppercase text-${style.pillText}`}>{file.ext || '?'}</Text>
-          </View>
-          {thumb && thumb.pages > 0 && (
-            <View className="rounded-full bg-surface/90 px-2.5 py-0.5">
-              <Text className="font-label text-label-sm text-on-surface-variant">
-                {t('files.pages', { count: thumb.pages })}
-              </Text>
-            </View>
-          )}
-        </View>
-        {!thumb && (
-          <View className="items-center">
-            <Icon name={style.icon} color="on-surface-variant" size={96} />
-          </View>
-        )}
-        <View />
       </View>
 
       <View className="gap-2">
@@ -132,3 +102,158 @@ export const FileCard = memo(function FileCard({ item, isTop, onOpenFailed }: Pr
     </View>
   );
 });
+
+type Style = (typeof TYPE_STYLE)[FileType];
+
+const TEXT_EXTENSIONS = new Set(['txt', 'csv', 'md', 'log', 'json', 'xml', 'srt', 'ini', 'html']);
+
+function TypePill({ ext, style }: { ext: string; style: Style }) {
+  return (
+    <View className={`self-start rounded-full px-3 py-1 ${style.pill}`}>
+      <Text className={`font-label text-label-sm uppercase text-${style.pillText}`}>{ext || '?'}</Text>
+    </View>
+  );
+}
+
+function IconPreview({ ext, style }: { ext: string; style: Style }) {
+  return (
+    <View className="flex-1 justify-between">
+      <TypePill ext={ext} style={style} />
+      <View className="items-center">
+        <Icon name={style.icon} color="on-surface-variant" size={96} />
+      </View>
+      <View />
+    </View>
+  );
+}
+
+/** What the file looks like: PDF page, APK icon, ZIP contents, text lines, audio player, else the icon. */
+function Preview({
+  type,
+  path,
+  uri,
+  ext,
+  style,
+}: {
+  type: FileType;
+  path: string;
+  uri: string;
+  ext: string;
+  style: Style;
+}) {
+  const { t } = useTranslation();
+  const [pdf, setPdf] = useState<{ uri: string; pages: number } | null>(null);
+  const [apk, setApk] = useState<ApkInfo | null>(null);
+  const [zip, setZip] = useState<{ count: number; names: string[] } | null>(null);
+  const [text, setText] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    if (type === 'pdf') pdfThumbnail(path).then((r) => alive && setPdf(r));
+    else if (type === 'apk') apkInfo(path).then((r) => alive && setApk(r));
+    else if (type === 'zip') zipPreview(path).then((r) => alive && setZip(r));
+    else if (TEXT_EXTENSIONS.has(ext)) setText(textPreview(path));
+    return () => {
+      alive = false;
+    };
+  }, [type, path, ext]);
+
+  if (pdf) {
+    return (
+      <View className="-m-5 flex-1">
+        <Image source={{ uri: pdf.uri }} contentFit="cover" contentPosition="top" style={{ flex: 1 }} />
+        <View className="absolute left-5 right-5 top-5 flex-row items-center justify-between">
+          <TypePill ext={ext} style={style} />
+          {pdf.pages > 0 && (
+            <View className="rounded-full bg-surface/90 px-2.5 py-0.5">
+              <Text className="font-label text-label-sm text-on-surface-variant">
+                {t('files.pages', { count: pdf.pages })}
+              </Text>
+            </View>
+          )}
+        </View>
+      </View>
+    );
+  }
+
+  if (apk) {
+    return (
+      <View className="flex-1 justify-between">
+        <TypePill ext={ext} style={style} />
+        <View className="items-center gap-3">
+          <Image source={{ uri: apk.icon }} contentFit="contain" style={{ width: 96, height: 96, borderRadius: 22 }} />
+          <View className="items-center gap-0.5">
+            <Text numberOfLines={1} className="font-title text-title-lg text-on-surface">
+              {apk.label}
+            </Text>
+            {!!apk.version && (
+              <Text className="font-body text-body-md text-on-surface-variant">
+                {t('files.version', { version: apk.version })}
+              </Text>
+            )}
+          </View>
+          {apk.installed && (
+            <View className="flex-row items-center gap-1 rounded-full bg-keep px-3 py-1">
+              <Icon name="check_circle" color="on-keep" size={16} />
+              <Text className="font-label text-label-sm text-on-keep">{t('files.installed')}</Text>
+            </View>
+          )}
+        </View>
+        <View />
+      </View>
+    );
+  }
+
+  if (zip) {
+    return (
+      <View className="flex-1 gap-3">
+        <View className="flex-row items-center justify-between">
+          <TypePill ext={ext} style={style} />
+          <Text className="font-label text-label-sm text-on-surface-variant">
+            {t('files.zipCount', { count: zip.count })}
+          </Text>
+        </View>
+        <View className="flex-1 justify-center gap-2">
+          {zip.names.map((name, i) => (
+            <View key={`${name}-${i}`} className="flex-row items-center gap-2 rounded-md bg-surface px-3 py-2">
+              <Icon name="insert_drive_file" color="on-surface-variant" size={16} />
+              <Text numberOfLines={1} className="flex-1 font-body text-body-md text-on-surface">
+                {name}
+              </Text>
+            </View>
+          ))}
+          {zip.count > zip.names.length && (
+            <Text className="text-center font-label text-label-sm text-on-surface-variant">
+              {t('files.zipMore', { count: zip.count - zip.names.length })}
+            </Text>
+          )}
+        </View>
+      </View>
+    );
+  }
+
+  if (text) {
+    return (
+      <View className="flex-1 gap-3">
+        <TypePill ext={ext} style={style} />
+        <View className="flex-1 overflow-hidden rounded-md bg-surface p-3">
+          <Text className="font-body text-body-md text-on-surface-variant">{text}</Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (type === 'audio' && audioSupported) {
+    return (
+      <View className="flex-1 justify-between">
+        <TypePill ext={ext} style={style} />
+        <View className="items-center">
+          <Icon name={style.icon} color="on-surface-variant" size={72} />
+        </View>
+        <AudioPreview uri={uri} />
+      </View>
+    );
+  }
+
+  return <IconPreview ext={ext} style={style} />;
+}

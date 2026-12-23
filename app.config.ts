@@ -42,6 +42,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-dev-client',
+    // Audio deck previews only play sound: no microphone, no background playback (task 3.2).
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
     [
       'expo-splash-screen',
       {

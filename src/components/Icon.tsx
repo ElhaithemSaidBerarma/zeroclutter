@@ -31,6 +31,7 @@ const ICONS = {
   celebration: { android: 'celebration', ios: 'party.popper' },
   photo: { android: 'photo', ios: 'photo' },
   play_arrow: { android: 'play_arrow', ios: 'play.fill' },
+  pause: { android: 'pause', ios: 'pause.fill' },
   volume_off: { android: 'volume_off', ios: 'speaker.slash.fill' },
   volume_up: { android: 'volume_up', ios: 'speaker.wave.2.fill' },
   auto_awesome: { android: 'auto_awesome', ios: 'sparkles' },
