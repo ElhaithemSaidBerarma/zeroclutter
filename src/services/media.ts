@@ -1,5 +1,5 @@
 // Photo/video library access. Screens call this, never expo-media-library directly.
-import { File } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 import { getPermissionsAsync, requestPermissionsAsync, type PermissionResponse } from 'expo-media-library';
 import { getAssetsAsync, MediaType, SortBy } from 'expo-media-library/legacy';
 import { Linking } from 'react-native';
@@ -91,4 +91,17 @@ export function fileSize(uri: string): number | null {
   } catch {
     return null;
   }
+}
+
+/** Number of photos in a deck window (one cheap query, no pages). */
+export async function countPhotos(range: DeckRange): Promise<number> {
+  const page = await getAssetsAsync({ first: 1, mediaType: MediaType.photo, ...range });
+  return page.totalCount;
+}
+
+/** Phone storage in bytes. */
+export function storageInfo(): { total: number; available: number; used: number } {
+  const total = Paths.totalDiskSpace;
+  const available = Paths.availableDiskSpace;
+  return { total, available, used: Math.max(total - available, 0) };
 }

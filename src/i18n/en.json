@@ -140,5 +140,25 @@
     "files": "Files",
     "keepCleaning": "Keep cleaning",
     "breakdown": "Cleaned breakdown"
+  },
+  "home": {
+    "youFreed": "You freed",
+    "free": "{{size}} free",
+    "used": "Used storage",
+    "available": "Available",
+    "continue": "Continue cleaning",
+    "left": "{{count}} left",
+    "allPhotos": "All photos",
+    "smartDecks": "Smart decks",
+    "seeAll": "See all",
+    "soon": "Coming soon",
+    "screenshots": "Screenshots",
+    "bigVideos": "Big videos",
+    "whatsapp": "WhatsApp",
+    "files": "Files",
+    "duplicates": "Duplicates",
+    "pro": "PRO",
+    "settings": "Settings",
+    "devTools": "Developer tools"
   }
 }

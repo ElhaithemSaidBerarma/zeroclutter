@@ -1,9 +1,9 @@
-import { and, count, desc, eq, gte, lt } from 'drizzle-orm';
+import { and, count, desc, eq, gte, isNull, lt, ne, or, sum } from 'drizzle-orm';
 
 import type { DeckRange, Photo } from '@/services/media';
 
 import { db } from '../client';
-import { decisions, items, pendingDeletes, type Item } from '../schema';
+import { decisions, items, pendingDeletes, sessions, type Item } from '../schema';
 
 /** Platform ids already decided (keep / delete / unsure), so decks can skip them. */
 export function decidedPlatformIds(source: Item['source']): Set<string> {
@@ -16,18 +16,27 @@ export function decidedPlatformIds(source: Item['source']): Set<string> {
   return new Set(rows.flatMap((r) => (r.platformId ? [r.platformId] : [])));
 }
 
-/** How many items of this deck were decided before, for the "#023 / 412" counter. */
+/**
+ * How many items of this deck were decided and are still on the phone, for the "#023 / 412" counter
+ * and "412 left". Items already moved to the trash are no longer in the library's count either.
+ */
 export function countDecidedInRange(source: Item['source'], range: DeckRange): number {
-  const filters = [eq(items.source, source)];
+  const filters = [eq(items.source, source), or(isNull(pendingDeletes.status), ne(pendingDeletes.status, 'deleted'))];
   if (range.createdAfter !== undefined) filters.push(gte(items.createdAt, new Date(range.createdAfter)));
   if (range.createdBefore !== undefined) filters.push(lt(items.createdAt, new Date(range.createdBefore)));
   const row = db
     .select({ n: count() })
     .from(decisions)
     .innerJoin(items, eq(decisions.itemId, items.id))
+    .leftJoin(pendingDeletes, eq(pendingDeletes.itemId, items.id))
     .where(and(...filters))
     .get();
   return row?.n ?? 0;
+}
+
+/** Total bytes moved to the trash so far ("You freed"). */
+export function totalBytesFreed(): number {
+  return Number(db.select({ n: sum(sessions.bytesFreed) }).from(sessions).get()?.n ?? 0);
 }
 
 /** Items waiting in the bin. */

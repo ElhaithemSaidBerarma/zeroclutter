@@ -140,5 +140,25 @@
     "files": "الملفات",
     "keepCleaning": "واصل التنظيف",
     "breakdown": "تفاصيل التنظيف"
+  },
+  "home": {
+    "youFreed": "لقد حررت",
+    "free": "{{size}} متاحة",
+    "used": "المساحة المستخدمة",
+    "available": "المتاح",
+    "continue": "واصل التنظيف",
+    "left": "متبقي {{count}}",
+    "allPhotos": "كل الصور",
+    "smartDecks": "المجموعات الذكية",
+    "seeAll": "عرض الكل",
+    "soon": "قريبًا",
+    "screenshots": "لقطات الشاشة",
+    "bigVideos": "فيديوهات كبيرة",
+    "whatsapp": "واتساب",
+    "files": "الملفات",
+    "duplicates": "المكررات",
+    "pro": "برو",
+    "settings": "الإعدادات",
+    "devTools": "أدوات المطور"
   }
 }

@@ -1,41 +1,174 @@
-import { Link, type Href } from 'expo-router';
+import { Link, router, useFocusEffect, type Href } from 'expo-router';
+import i18n from 'i18next';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ScreenPlaceholder } from '@/components/ScreenPlaceholder';
+import { Icon, type IconName } from '@/components/Icon';
+import { ProgressRing } from '@/components/ProgressRing';
 import { Text } from '@/components/Text';
 import { ONBOARDING_ROUTE } from '@/constants/routes';
-import { monthKey } from '@/services/media';
+import { countDecidedInRange, totalBytesFreed } from '@/db/queries/decks';
+import { countPhotos, deckRange, monthKey, storageInfo } from '@/services/media';
+import { formatBytes } from '@/utils/format';
 
-// Temporary links to every route so they can be checked on the phone (task 0.5).
+// Links to unfinished or test screens. Only in development builds (__DEV__), never for testers.
 const DEV_LINKS = [
   [ONBOARDING_ROUTE, 'screens.onboarding'],
   ['/permission', 'screens.permission'],
-  [{ pathname: '/swipe/[deckId]', params: { deckId: 'all' } }, 'screens.swipe'],
-  [{ pathname: '/swipe/[deckId]', params: { deckId: `month:${monthKey(Date.now())}` } }, 'dev.swipeMonth'],
   [{ pathname: '/swipe/[deckId]', params: { deckId: 'unsure' } }, 'dev.swipeUnsure'],
-  ['/success', 'screens.success'],
-  ['/stats', 'screens.stats'],
-  ['/paywall', 'screens.paywall'],
-  ['/settings', 'screens.settings'],
   ['/dev/theme', 'dev.openThemeScreen'],
   ['/dev/swipe-test', 'dev.swipeTest'],
 ] as const satisfies readonly (readonly [Href, string])[];
 
+type ContinueDeck = { deckId: string; title: string; left: number };
+
+/** This month if it still has photos to review, otherwise every photo. */
+async function findContinueDeck(): Promise<ContinueDeck> {
+  const now = Date.now();
+  const monthId = `month:${monthKey(now)}`;
+  const monthRange = deckRange(monthId) ?? {};
+  const monthLeft = (await countPhotos(monthRange)) - countDecidedInRange('photo', monthRange);
+  if (monthLeft > 0) {
+    const title = new Date(now).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' });
+    return { deckId: monthId, title, left: monthLeft };
+  }
+  const allLeft = (await countPhotos({})) - countDecidedInRange('photo', {});
+  return { deckId: 'all', title: i18n.t('home.allPhotos'), left: Math.max(allLeft, 0) };
+}
+
+// Smart decks arrive in later tasks; the row shows them as "Coming soon" (task 1.6 allows placeholders).
+const SMART_DECKS: { label: 'home.screenshots' | 'home.bigVideos' | 'home.whatsapp' | 'home.files' | 'home.duplicates'; icon: IconName; tint: string; iconColor: 'on-primary-container' | 'on-delete-container' | 'on-unsure-container' | 'on-surface'; pro?: boolean }[] = [
+  { label: 'home.screenshots', icon: 'screenshot_monitor', tint: 'bg-primary-container', iconColor: 'on-primary-container' },
+  { label: 'home.bigVideos', icon: 'videocam', tint: 'bg-delete-container', iconColor: 'on-delete-container' },
+  { label: 'home.whatsapp', icon: 'chat', tint: 'bg-primary-container', iconColor: 'on-primary-container' },
+  { label: 'home.files', icon: 'folder', tint: 'bg-unsure-container', iconColor: 'on-unsure-container' },
+  { label: 'home.duplicates', icon: 'content_copy', tint: 'bg-surface-container', iconColor: 'on-surface', pro: true },
+];
+
+// Port of home (theme-1-original). Streak chip comes with the garden (phase 4).
 export default function HomeScreen() {
   const { t } = useTranslation();
+  const [storage, setStorage] = useState(storageInfo);
+  const [freed, setFreed] = useState(totalBytesFreed);
+  const [deck, setDeck] = useState<ContinueDeck | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      setStorage(storageInfo());
+      setFreed(totalBytesFreed());
+      findContinueDeck().then(setDeck, () => setDeck(null));
+    }, []),
+  );
+
+  const usedShare = storage.total > 0 ? storage.used / storage.total : 0;
+
   return (
-    <ScreenPlaceholder title={t('tabs.home')}>
-      <View className="gap-gutter-sm">
-        <Text className="font-label text-label-sm uppercase text-on-surface-variant">{t('dev.routes')}</Text>
-        {DEV_LINKS.map(([href, label]) => (
-          <Link key={label} href={href} asChild>
-            <Pressable className="min-h-[48px] justify-center rounded-xl border border-outline-variant bg-surface px-gutter-lg">
-              <Text className="font-title text-title-md text-on-surface">{t(label)}</Text>
+    <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-background">
+      <ScrollView contentContainerClassName="gap-5 px-page-margin pb-6 pt-6">
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="flex-row items-center gap-2.5">
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-keep shadow-sm">
+              <Icon name="auto_awesome" color="on-keep" />
+            </View>
+            <Text className="font-headline text-headline-md text-on-background">{t('app.name')}</Text>
+          </View>
+          <Link href="/settings" asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('home.settings')}
+              className="h-12 w-12 items-center justify-center rounded-full border border-outline-variant/60 bg-surface shadow-sm">
+              <Icon name="settings" color="on-surface" />
             </Pressable>
           </Link>
-        ))}
-      </View>
-    </ScreenPlaceholder>
+        </View>
+
+        <View className="items-center gap-4 rounded-xl border border-outline-variant/50 bg-surface p-5 shadow-md">
+          <ProgressRing progress={usedShare} size={176} stroke={14}>
+            <Text className="font-label text-label-sm text-on-surface-variant">{t('home.youFreed')}</Text>
+            <Text className="font-display text-display-lg-mobile text-on-surface">{formatBytes(freed)}</Text>
+            <Text className="font-label text-label-sm text-primary">{t('home.free', { size: formatBytes(storage.available) })}</Text>
+          </ProgressRing>
+          <View className="w-full flex-row gap-3 pt-1">
+            <StorageTile label={t('home.used')} value={formatBytes(storage.used)} />
+            <StorageTile label={t('home.available')} value={formatBytes(storage.available)} />
+          </View>
+        </View>
+
+        {deck && (
+          <Pressable
+            onPress={() => router.push({ pathname: '/swipe/[deckId]', params: { deckId: deck.deckId } })}
+            className="flex-row items-center justify-between gap-4 rounded-xl border border-outline-variant/50 bg-surface p-5 shadow-md active:scale-95">
+            <View className="flex-1 flex-row items-center gap-3.5">
+              <View className="h-12 w-12 items-center justify-center rounded-full bg-keep">
+                <Icon name="swipe" color="on-keep" />
+              </View>
+              <View className="flex-1 gap-0.5">
+                <Text className="font-label text-label-sm text-primary">{t('home.continue')}</Text>
+                <Text className="font-title text-title-lg text-on-surface">{deck.title}</Text>
+                <Text className="font-body text-body-md text-on-surface-variant">{t('home.left', { count: deck.left })}</Text>
+              </View>
+            </View>
+            <View className="h-12 w-12 items-center justify-center rounded-full bg-surface-container">
+              <Icon name="arrow_forward" color="on-surface" mirrorInRTL />
+            </View>
+          </Pressable>
+        )}
+
+        <View className="gap-3">
+          <View className="flex-row items-center justify-between">
+            <Text className="font-title text-title-lg text-on-background">{t('home.smartDecks')}</Text>
+            <Link href="/decks" asChild>
+              <Pressable className="min-h-12 justify-center px-2">
+                <Text className="font-label text-label-lg text-primary">{t('home.seeAll')}</Text>
+              </Pressable>
+            </Link>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-page-margin" contentContainerClassName="gap-3 px-page-margin pb-2">
+            {SMART_DECKS.map((d) => (
+              <View key={d.label} className="w-36 gap-3 rounded-xl border border-outline-variant/50 bg-surface p-4 shadow-sm">
+                <View className="flex-row items-center justify-between">
+                  <View className={`h-10 w-10 items-center justify-center rounded-full ${d.tint}`}>
+                    <Icon name={d.icon} color={d.iconColor} />
+                  </View>
+                  {d.pro && (
+                    <View className="rounded-full bg-unsure px-2 py-0.5">
+                      <Text className="font-label text-label-sm text-on-unsure">{t('home.pro')}</Text>
+                    </View>
+                  )}
+                </View>
+                <View>
+                  <Text className="font-title text-title-md text-on-surface">{t(d.label)}</Text>
+                  <Text className="font-body text-body-md text-on-surface-variant">{t('home.soon')}</Text>
+                </View>
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+
+        {__DEV__ && (
+          <View className="gap-gutter-sm pt-2">
+            <Text className="font-label text-label-sm uppercase text-on-surface-variant">{t('home.devTools')}</Text>
+            {DEV_LINKS.map(([href, label]) => (
+              <Link key={label} href={href} asChild>
+                <Pressable className="min-h-12 justify-center rounded-xl border border-outline-variant bg-surface px-gutter-lg">
+                  <Text className="font-title text-title-md text-on-surface">{t(label)}</Text>
+                </Pressable>
+              </Link>
+            ))}
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function StorageTile({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="flex-1 gap-0.5 rounded-lg bg-surface-container p-3">
+      <Text className="font-label text-label-sm text-on-surface-variant">{label}</Text>
+      <Text className="font-title text-title-md text-on-surface">{value}</Text>
+    </View>
   );
 }

@@ -30,6 +30,12 @@ const ICONS = {
   delete_forever: { android: 'delete_forever', ios: 'trash.fill' },
   celebration: { android: 'celebration', ios: 'party.popper' },
   photo: { android: 'photo', ios: 'photo' },
+  auto_awesome: { android: 'auto_awesome', ios: 'sparkles' },
+  swipe: { android: 'swipe', ios: 'hand.draw' },
+  screenshot_monitor: { android: 'screenshot_monitor', ios: 'camera.viewfinder' },
+  chat: { android: 'chat', ios: 'bubble.left' },
+  folder: { android: 'folder', ios: 'folder' },
+  content_copy: { android: 'content_copy', ios: 'doc.on.doc' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

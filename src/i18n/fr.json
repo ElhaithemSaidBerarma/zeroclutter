@@ -140,5 +140,25 @@
     "files": "Fichiers",
     "keepCleaning": "Continuer le nettoyage",
     "breakdown": "Détail du nettoyage"
+  },
+  "home": {
+    "youFreed": "Vous avez libéré",
+    "free": "{{size}} libres",
+    "used": "Stockage utilisé",
+    "available": "Disponible",
+    "continue": "Continuer le nettoyage",
+    "left": "{{count}} restantes",
+    "allPhotos": "Toutes les photos",
+    "smartDecks": "Paquets intelligents",
+    "seeAll": "Tout voir",
+    "soon": "Bientôt",
+    "screenshots": "Captures d'écran",
+    "bigVideos": "Grosses vidéos",
+    "whatsapp": "WhatsApp",
+    "files": "Fichiers",
+    "duplicates": "Doublons",
+    "pro": "PRO",
+    "settings": "Réglages",
+    "devTools": "Outils de développement"
   }
 }
