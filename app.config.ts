@@ -1,4 +1,20 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import { withGradleProperties, type ConfigPlugin } from 'expo/config-plugins';
+
+// The EAS Gradle daemon was killed while compiling (react-native-skia is heavy): cap memory and
+// parallel workers so Gradle + the Kotlin daemon fit the 15 GB build machine (2026-12-23).
+const withBuildMemory: ConfigPlugin = (config) =>
+  withGradleProperties(config, (c) => {
+    const set = (key: string, value: string) => {
+      c.modResults = c.modResults.filter((item) => !(item.type === 'property' && item.key === key));
+      c.modResults.push({ type: 'property', key, value });
+    };
+    set('org.gradle.jvmargs', '-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError');
+    set('kotlin.daemon.jvmargs', '-Xmx2g');
+    set('org.gradle.workers.max', '2');
+    set('org.gradle.parallel', 'false');
+    return c;
+  });
 
 // Decision D13: the app name lives here (and in i18n key `app.name`). Rename in one place.
 // The app reads it at runtime via expo-constants (Constants.expoConfig.name).
@@ -13,7 +29,8 @@ const APP_SCHEME = 'zeroclutter';
 const APP_ID = 'com.madebyinfinite.zeroclutter';
 const EAS_PROJECT_ID = '6daef560-6ad5-4995-af38-dc54ded77915';
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
+export default ({ config }: ConfigContext): ExpoConfig =>
+  withBuildMemory({
   ...config,
   name: APP_NAME,
   slug: APP_SLUG,
