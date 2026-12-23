@@ -36,8 +36,12 @@ export const PAGE_SIZE = 200;
 
 export type MediaKind = 'photo' | 'video';
 
+/** Extra details of a file card (Files deck, task 3.2). */
+export type FileMeta = { name: string; size: number; mime: string | null; sourceApp: string; ext: string };
+
 export type MediaItem = {
-  kind: MediaKind;
+  /** 'file' only in the Files deck: platformId is then the file path. */
+  kind: MediaKind | 'file';
   platformId: string;
   uri: string;
   createdAt: number;
@@ -45,6 +49,7 @@ export type MediaItem = {
   height: number;
   /** Seconds, videos only. */
   durationS: number | null;
+  file?: FileMeta;
 };
 
 /** Creation-time window of a deck. `{}` = everything. */

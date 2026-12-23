@@ -3,9 +3,13 @@ package expo.modules.filescanner
 import android.app.Activity
 import android.content.ContentUris
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.MimeTypeMap
@@ -212,6 +216,42 @@ class FileScannerModule : Module() {
           }
         }
       mapOf("items" to items, "total" to total)
+    }
+
+    // ---- File cards (task 3.2) ----
+
+    /** Opens the file in the app the user picks (system viewer). Only files Android has indexed. */
+    AsyncFunction("openFile") { path: String, mime: String? ->
+      val id = mediaStoreIds(listOf(path))[path] ?: throw IllegalStateException("ERR_NOT_INDEXED")
+      val uri = ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), id)
+      val type = mime ?: mimeOf(path) ?: "*/*"
+      val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      val chooser = Intent.createChooser(view, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      context.startActivity(chooser)
+      true
+    }
+
+    /** First page of a PDF as a PNG in the cache (made once per file version), plus the page count. */
+    AsyncFunction("pdfThumbnail") { path: String, width: Int ->
+      val source = File(path)
+      val dir = File(context.cacheDir, "pdf-thumbs").apply { mkdirs() }
+      val out = File(dir, "${(path + source.lastModified()).hashCode()}_$width.png")
+      ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+        PdfRenderer(fd).use { renderer ->
+          val pages = renderer.pageCount
+          if (!out.exists() && pages > 0) {
+            renderer.openPage(0).use { page ->
+              val height = (width.toFloat() * page.height / page.width).toInt().coerceAtLeast(1)
+              val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+              bitmap.eraseColor(Color.WHITE)
+              page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+              out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 90, it) }
+              bitmap.recycle()
+            }
+          }
+          mapOf("uri" to "file://" + out.absolutePath, "pages" to pages)
+        }
+      }
     }
 
     OnActivityResult { _, (requestCode, resultCode, _) ->

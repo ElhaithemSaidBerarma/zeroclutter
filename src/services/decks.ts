@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import i18n from 'i18next';
 
 import { FileScanner } from '../../modules/file-scanner';
+import { defaultFileDirs, hasAllFilesAccess, listFiles } from './files';
 
 import type { IconName } from '@/components/Icon';
 import { countDecidedInRange, decidedPlatformIds, unsureItems } from '@/db/queries/decks';
@@ -23,7 +24,7 @@ import {
   type MediaKind,
 } from './media';
 
-export type DeckKind = 'media' | 'unsure' | 'soon' | 'pro';
+export type DeckKind = 'media' | 'unsure' | 'files' | 'soon' | 'pro';
 
 export type DeckDef = {
   id: string;
@@ -43,7 +44,7 @@ export const BUILT_IN_DECKS: DeckDef[] = [
   { id: 'big-videos', label: 'decks.bigVideos', icon: 'videocam', tint: 'bg-delete-container', iconColor: 'on-delete-container', bar: 'bg-delete', kind: 'media' },
   { id: 'whatsapp', label: 'decks.whatsapp', icon: 'chat', tint: 'bg-primary-container', iconColor: 'on-primary-container', bar: 'bg-keep', kind: 'media' },
   { id: 'unsure', label: 'decks.unsure', icon: 'question_mark', tint: 'bg-unsure-container', iconColor: 'on-unsure-container', bar: 'bg-unsure', kind: 'unsure' },
-  { id: 'files', label: 'decks.files', icon: 'folder', tint: 'bg-unsure-container', iconColor: 'on-unsure-container', bar: 'bg-unsure', kind: 'soon' },
+  { id: 'files', label: 'decks.files', icon: 'folder', tint: 'bg-unsure-container', iconColor: 'on-unsure-container', bar: 'bg-unsure', kind: 'files' },
   { id: 'duplicates', label: 'decks.duplicates', icon: 'content_copy', tint: 'bg-surface-container', iconColor: 'on-surface', bar: 'bg-unsure', kind: 'pro' },
   { id: 'blurry', label: 'decks.blurry', icon: 'blur_on', tint: 'bg-surface-container', iconColor: 'on-surface', bar: 'bg-unsure', kind: 'pro' },
   { id: 'doc-photos', label: 'decks.docPhotos', icon: 'document_scanner', tint: 'bg-surface-container', iconColor: 'on-surface', bar: 'bg-unsure', kind: 'pro', wide: true },
@@ -67,6 +68,7 @@ async function loadWholeDeck(deckId: string): Promise<MediaItem[] | null> {
 
 /** Everything in a deck that needs the whole list up front (album or size sorted decks). */
 async function loadWholeDeckFresh(deckId: string): Promise<MediaItem[] | null> {
+  if (isFilesDeck(deckId)) return loadFiles(fileTypeOfDeck(deckId));
   if (deckId === 'screenshots' || deckId === 'whatsapp') {
     const albums = await findAlbumIds(deckId === 'screenshots' ? SCREENSHOTS : WHATSAPP);
     const kinds: MediaKind[] = deckId === 'whatsapp' ? ['photo', 'video'] : ['photo'];
@@ -99,6 +101,54 @@ async function videosBySizeNative(): Promise<MediaItem[] | null> {
   return items;
 }
 
+// ---- Files deck (task 3.2) ----
+
+export const FILE_TYPES = ['pdf', 'apk', 'zip', 'doc', 'other'] as const;
+export type FileType = (typeof FILE_TYPES)[number];
+const FILE_EXTENSIONS: Record<Exclude<FileType, 'other'>, string[]> = {
+  pdf: ['pdf'],
+  apk: ['apk', 'xapk', 'apks', 'apkm'],
+  zip: ['zip', 'rar', '7z', 'tar', 'gz', 'tgz'],
+  doc: ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'txt', 'csv', 'rtf', 'epub'],
+};
+// Photos and videos have their own decks; the Files deck leaves them out so nothing shows twice.
+const MEDIA_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'bmp', 'dng', 'mp4', 'mkv', 'mov', '3gp', 'webm', 'avi', 'm4v']);
+
+export const isFilesDeck = (deckId: string) => deckId === 'files' || deckId.startsWith('files:');
+export const fileTypeOfDeck = (deckId: string): FileType | undefined =>
+  FILE_TYPES.find((type) => deckId === `files:${type}`);
+
+export function fileTypeOf(ext: string): FileType {
+  for (const type of ['pdf', 'apk', 'zip', 'doc'] as const) if (FILE_EXTENSIONS[type].includes(ext)) return type;
+  return 'other';
+}
+
+export const extOf = (name: string) => (name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '');
+
+/** A file as a card. platformId is the path (unique per file). */
+export function fileItem(f: { name: string; path: string; size: number; mime: string | null; modified: number; sourceApp: string }): MediaItem {
+  return {
+    kind: 'file',
+    platformId: f.path,
+    uri: `file://${f.path}`,
+    createdAt: f.modified,
+    width: 0,
+    height: 0,
+    durationS: null,
+    file: { name: f.name, size: f.size, mime: f.mime, sourceApp: f.sourceApp, ext: extOf(f.name) },
+  };
+}
+
+/** Files in the usual clutter folders, biggest first. [] without All files access. */
+async function loadFiles(type?: FileType): Promise<MediaItem[]> {
+  if (!hasAllFilesAccess()) return [];
+  const { files } = await listFiles(defaultFileDirs(), { limit: 100_000 });
+  return files
+    .filter((f) => !MEDIA_EXTENSIONS.has(extOf(f.name)))
+    .filter((f) => !type || fileTypeOf(extOf(f.name)) === type)
+    .map(fileItem);
+}
+
 export type DeckLoader = {
   /** Next batch of undecided items; [] once the deck is finished. */
   next(): Promise<MediaItem[]>;
@@ -112,6 +162,7 @@ export type DeckLoader = {
 function decidedSet(): Set<string> {
   const set = decidedPlatformIds('photo');
   for (const id of decidedPlatformIds('video')) set.add(id);
+  for (const id of decidedPlatformIds('file')) set.add(id);
   return set;
 }
 
@@ -134,7 +185,7 @@ export function createDeckLoader(deckId: string): DeckLoader | null {
     return loader;
   }
 
-  if (deckId === 'screenshots' || deckId === 'whatsapp' || deckId === 'big-videos') {
+  if (deckId === 'screenshots' || deckId === 'whatsapp' || deckId === 'big-videos' || isFilesDeck(deckId)) {
     let queue: MediaItem[] | null = null;
     const loader: DeckLoader = {
       total: 0,
@@ -225,7 +276,8 @@ async function statsFor(deck: DeckDef, allPhotos: MediaItem[]): Promise<DeckStat
     const list = unsureItems();
     return { count: list.length, bytes: await sumSizes(list), reviewed: 0 };
   }
-  if (deck.kind !== 'media') return null;
+  if (deck.kind === 'files' && !hasAllFilesAccess()) return null;
+  if (deck.kind !== 'media' && deck.kind !== 'files') return null;
   const all = deck.id === 'all' ? allPhotos : ((await loadWholeDeck(deck.id)) ?? []);
   const decided = decidedSet();
   return { count: all.length, bytes: await sumSizes(all), reviewed: all.filter((i) => decided.has(i.platformId)).length };
@@ -281,7 +333,7 @@ async function runRefresh(): Promise<void> {
 
   // Decode the first cards of each deck ahead of time.
   const decided = decidedSet();
-  const firstOf = (list: MediaItem[]) => list.filter((i) => !decided.has(i.platformId)).slice(0, 3).map((i) => i.uri);
+  const firstOf = (list: MediaItem[]) => list.filter((i) => i.kind !== 'file' && !decided.has(i.platformId)).slice(0, 3).map((i) => i.uri);
   const lists = [photos, ...[...wholeDeckCache.values()].map((entry) => entry.items)];
   Image.prefetch(lists.flatMap(firstOf)).catch(() => {});
 }

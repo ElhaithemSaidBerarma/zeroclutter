@@ -1,6 +1,6 @@
 // Explanation before asking for All files access (task 3.1; Google reviews this permission).
 // Not in Stitch: same layout as the photo permission screen.
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, View } from 'react-native';
@@ -17,21 +17,24 @@ const REASONS: { icon: IconName; key: 'reasonFind' | 'reasonLocal' | 'reasonConf
   { icon: 'check_circle', key: 'reasonConfirm' },
 ];
 
-function leave() {
-  if (router.canGoBack()) router.back();
+/** Back where we came from; with ?next=<deckId> (Files deck) straight into that deck once allowed. */
+function leave(next: string | undefined, allowed: boolean) {
+  if (next && allowed) router.replace({ pathname: '/swipe/[deckId]', params: { deckId: next } });
+  else if (router.canGoBack()) router.back();
 }
 
 export default function FilesAccessScreen() {
   const { t } = useTranslation();
   const [asked, setAsked] = useState(false);
+  const { next } = useLocalSearchParams<{ next?: string }>();
 
   // Coming back from Settings: continue if access was turned on there.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active' && hasAllFilesAccess()) leave();
+      if (state === 'active' && hasAllFilesAccess()) leave(next, true);
     });
     return () => sub.remove();
-  }, []);
+  }, [next]);
 
   const supported = filesSupported();
 
@@ -78,7 +81,7 @@ export default function FilesAccessScreen() {
               }}
             />
           )}
-          <Button label={t('filesAccess.notNow')} variant="secondary" onPress={leave} />
+          <Button label={t('filesAccess.notNow')} variant="secondary" onPress={() => leave(next, false)} />
         </View>
       </View>
     </SafeAreaView>

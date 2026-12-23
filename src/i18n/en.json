@@ -138,7 +138,8 @@
     "restoreA11y": "Restore this photo",
     "cancelled": "Nothing was deleted. Everything is still in the bin.",
     "needsUpdate": "Deleting needs the next app build. Everything stays in the bin until then.",
-    "failed": "Couldn't move the photos to the trash. Everything is still in the bin."
+    "failed": "Couldn't move the photos to the trash. Everything is still in the bin.",
+    "fileThumb": "File"
   },
   "success": {
     "freed": "{{size}} freed",
@@ -182,7 +183,8 @@
     "files": "Files",
     "duplicates": "Duplicates",
     "blurry": "Blurry",
-    "docPhotos": "Doc photos"
+    "docPhotos": "Doc photos",
+    "allowFiles": "Tap to allow access"
   },
   "filesAccess": {
     "title": "Find big forgotten files",
@@ -195,5 +197,22 @@
     "notNow": "Not now",
     "needsUpdateTitle": "Update needed",
     "needsUpdateBody": "This version of the app cannot read files yet. Install the latest version."
+  },
+  "files": {
+    "untouchedDays": "untouched {{count}} days",
+    "untouchedMonths": "untouched {{count}} months",
+    "untouchedYears": "untouched {{count}} years",
+    "from": "from {{app}}",
+    "open": "Open",
+    "pages": "{{count}} pages",
+    "openFailed": "Opening files comes with the next app update.",
+    "all": "All",
+    "pdf": "PDF",
+    "apk": "APK",
+    "zip": "ZIP",
+    "doc": "DOC",
+    "other": "Other",
+    "needAccess": "Allow file access to see your files",
+    "noFiles": "No files here"
   }
 }

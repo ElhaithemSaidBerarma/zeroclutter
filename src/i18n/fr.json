@@ -138,7 +138,8 @@
     "restoreA11y": "Restaurer cette photo",
     "cancelled": "Rien n'a été supprimé. Tout est encore dans la corbeille.",
     "needsUpdate": "La suppression nécessite la prochaine version de l'app. Tout reste dans la corbeille d'ici là.",
-    "failed": "Impossible de déplacer les photos vers la corbeille. Tout est encore là."
+    "failed": "Impossible de déplacer les photos vers la corbeille. Tout est encore là.",
+    "fileThumb": "Fichier"
   },
   "success": {
     "freed": "{{size}} libérés",
@@ -182,7 +183,8 @@
     "files": "Fichiers",
     "duplicates": "Doublons",
     "blurry": "Floues",
-    "docPhotos": "Photos de documents"
+    "docPhotos": "Photos de documents",
+    "allowFiles": "Touchez pour autoriser"
   },
   "filesAccess": {
     "title": "Retrouvez les gros fichiers oubliés",
@@ -195,5 +197,22 @@
     "notNow": "Plus tard",
     "needsUpdateTitle": "Mise à jour nécessaire",
     "needsUpdateBody": "Cette version de l’app ne peut pas encore lire les fichiers. Installez la dernière version."
+  },
+  "files": {
+    "untouchedDays": "intact depuis {{count}} jours",
+    "untouchedMonths": "intact depuis {{count}} mois",
+    "untouchedYears": "intact depuis {{count}} ans",
+    "from": "de {{app}}",
+    "open": "Ouvrir",
+    "pages": "{{count}} pages",
+    "openFailed": "L’ouverture des fichiers arrive avec la prochaine mise à jour.",
+    "all": "Tous",
+    "pdf": "PDF",
+    "apk": "APK",
+    "zip": "ZIP",
+    "doc": "DOC",
+    "other": "Autres",
+    "needAccess": "Autorisez l’accès aux fichiers pour les voir",
+    "noFiles": "Aucun fichier ici"
   }
 }

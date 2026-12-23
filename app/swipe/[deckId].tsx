@@ -1,7 +1,8 @@
 import { Link, router, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, ScrollView, ToastAndroid, View } from 'react-native';
 import Animated, { FadeOut } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,8 +15,10 @@ import { getDecision, recordDecision, undoDecision } from '@/db/queries/decision
 import { binCount } from '@/db/queries/decks';
 import { upsertItem } from '@/db/queries/items';
 import { isLeftHanded } from '@/db/queries/settings';
+import { FileCard } from '@/components/swipe/FileCard';
 import { VideoCard } from '@/components/swipe/VideoCard';
-import { createDeckLoader } from '@/services/decks';
+import { FILE_TYPES, createDeckLoader, isFilesDeck } from '@/services/decks';
+import { hasAllFilesAccess } from '@/services/files';
 import { getMediaAccess, type MediaItem } from '@/services/media';
 import { saveSizes, sizeOf } from '@/services/sizeCache';
 import { formatBytes, formatDate } from '@/utils/format';
@@ -86,11 +89,19 @@ export default function SwipeScreen() {
     const started = Date.now();
     let cancelled = false;
     (async () => {
-      const access = await getMediaAccess();
-      if (cancelled) return;
-      if (access === 'denied' || access === 'undetermined') {
-        router.replace('/permission');
-        return;
+      if (isFilesDeck(deckId)) {
+        // Files need All files access; the explanation screen comes back here once it is on.
+        if (!hasAllFilesAccess()) {
+          router.replace({ pathname: '/files-access', params: { next: deckId } });
+          return;
+        }
+      } else {
+        const access = await getMediaAccess();
+        if (cancelled) return;
+        if (access === 'denied' || access === 'undetermined') {
+          router.replace('/permission');
+          return;
+        }
       }
       if (!loader) {
         setStatus('error');
@@ -103,7 +114,7 @@ export default function SwipeScreen() {
       cancelled = true;
       setTimeout(saveSizes, 800); // keep sizes read while swiping, after the back animation
     };
-  }, [loader, loadMore]);
+  }, [deckId, loader, loadMore]);
 
   useEffect(() => {
     if (status === 'ready' && photos.length - reviewed < PREFETCH_LEFT) loadMore();
@@ -111,16 +122,29 @@ export default function SwipeScreen() {
 
   // Saved right away, so closing the app loses nothing. A delete only queues the photo in the bin.
   const onDecision = useCallback((photo: MediaItem, decision: SwipeDecision) => {
-    const itemId = upsertItem({
-      source: photo.kind,
-      durationS: photo.durationS,
-      platformId: photo.platformId,
-      path: photo.uri,
-      sizeBytes: sizeOf(photo),
-      createdAt: new Date(photo.createdAt),
-      width: photo.width,
-      height: photo.height,
-    });
+    const itemId = upsertItem(
+      photo.file
+        ? {
+            // Files: the plain path is both the id and what the deleter needs.
+            source: 'file',
+            platformId: photo.platformId,
+            path: photo.platformId,
+            mime: photo.file.mime,
+            sizeBytes: photo.file.size,
+            sourceApp: photo.file.sourceApp,
+            createdAt: new Date(photo.createdAt),
+          }
+        : {
+            source: photo.kind,
+            durationS: photo.durationS,
+            platformId: photo.platformId,
+            path: photo.uri,
+            sizeBytes: sizeOf(photo),
+            createdAt: new Date(photo.createdAt),
+            width: photo.width,
+            height: photo.height,
+          },
+    );
     const previous = getDecision(itemId);
     recordDecision(itemId, decision);
     setUndoStack((stack) => [...stack, { itemId, decision, previous }]);
@@ -178,6 +202,8 @@ export default function SwipeScreen() {
         </Link>
       </View>
 
+      {isFilesDeck(deckId) && <FileTypeChips deckId={deckId} />}
+
       {__DEV__ && firstCardMs !== null && (
         <Text className="mb-2 text-center font-body text-body-md text-on-surface-variant">
           {t('dev.firstCard', { ms: firstCardMs })}
@@ -200,9 +226,13 @@ export default function SwipeScreen() {
               getKey={(p) => p.platformId}
               leftHanded={leftHanded}
               onDecision={onDecision}
-              onTap={(item) => (item.kind === 'video' ? setMuted((m) => !m) : setPreview(item))}
+              onTap={(item) =>
+                item.kind === 'video' ? setMuted((m) => !m) : item.kind === 'photo' ? setPreview(item) : undefined
+              }
               renderCard={(item, isTop) =>
-                item.kind === 'video' ? (
+                item.kind === 'file' ? (
+                  <FileCard item={item} isTop={isTop} onOpenFailed={openFailed} />
+                ) : item.kind === 'video' ? (
                   <VideoCard item={item} isTop={isTop} muted={muted} />
                 ) : (
                   <PhotoCard photo={item} />
@@ -288,5 +318,36 @@ function Preview({ photo, onClose }: { photo: MediaItem | null; onClose: () => v
         </View>
       </Pressable>
     </Modal>
+  );
+}
+
+const openFailed = () => ToastAndroid.show(i18n.t('files.openFailed'), ToastAndroid.LONG);
+
+/** All / PDF / APK / ZIP / DOC / Other. Each is its own deck id (files, files:pdf, ...). */
+function FileTypeChips({ deckId }: { deckId: string }) {
+  const { t } = useTranslation();
+  const options = ['files', ...FILE_TYPES.map((type) => `files:${type}`)];
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      className="-mx-page-margin mb-3 grow-0"
+      contentContainerClassName="gap-2 px-page-margin">
+      {options.map((id) => {
+        const active = id === deckId;
+        const label = id === 'files' ? t('files.all') : t(`files.${id.slice(6) as (typeof FILE_TYPES)[number]}`);
+        return (
+          <Pressable
+            key={id}
+            disabled={active}
+            onPress={() => router.replace({ pathname: '/swipe/[deckId]', params: { deckId: id } })}
+            className={`min-h-10 justify-center rounded-full border px-4 ${active ? 'border-primary bg-primary' : 'border-outline-variant/60 bg-surface'}`}>
+            <Text className={`font-label text-label-lg ${active ? 'text-on-primary' : 'text-on-surface'}`}>
+              {label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }

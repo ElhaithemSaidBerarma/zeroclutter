@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
 import { getBinItems, markDeleted, restoreFromBin, type BinItem } from '@/db/queries/bin';
+import { extOf, fileTypeOf } from '@/services/decks';
 import { trashItems, type DeleteResult } from '@/services/deleter';
 import { formatBytes } from '@/utils/format';
 
@@ -42,17 +43,18 @@ export default function BinScreen() {
     setBusy(true);
     setNotice(null);
     const batch = binItems;
-    const result = await trashItems(batch);
+    const { result, removed } = await trashItems(batch);
     setBusy(false);
     if (result !== 'deleted') {
       setNotice(result); // cancelled / failed / needsUpdate: everything stays in the bin
       return;
     }
-    markDeleted(batch);
-    const count = (source: BinItem['source']) => batch.filter((i) => i.source === source).length;
+    markDeleted(removed); // anything not removed stays in the bin
+    const count = (source: BinItem['source']) => removed.filter((i) => i.source === source).length;
+    const bytes = removed.reduce((sum, i) => sum + i.sizeBytes, 0);
     router.push({
       pathname: '/success',
-      params: { bytes: totalBytes, photos: count('photo'), videos: count('video'), files: count('file') },
+      params: { bytes, photos: count('photo'), videos: count('video'), files: count('file') },
     });
   };
 
@@ -62,7 +64,9 @@ export default function BinScreen() {
         <View className="flex-1 gap-0.5">
           <Text className="font-headline text-headline-lg text-on-background">{t('bin.title')}</Text>
           {binItems.length > 0 && (
-            <Text className="font-title text-title-md text-primary">{t('bin.willFree', { size: formatBytes(totalBytes) })}</Text>
+            <Text className="font-title text-title-md text-primary">
+              {t('bin.willFree', { size: formatBytes(totalBytes) })}
+            </Text>
           )}
         </View>
         {binItems.length > 0 && (
@@ -113,13 +117,27 @@ function Thumb({ item, onPress }: { item: BinItem; onPress: () => void }) {
       onPress={onPress}
       className="aspect-square overflow-hidden rounded-lg border border-outline-variant/50 bg-surface shadow-sm active:opacity-80"
       style={{ width: '31.5%' }}>
-      {item.path && <Image source={{ uri: item.path }} contentFit="cover" transition={0} style={{ width: '100%', height: '100%' }} />}
+      {item.source === 'file' ? (
+        <FileTile path={item.path ?? ''} />
+      ) : (
+        item.path && (
+          <Image
+            source={{ uri: item.path }}
+            contentFit="cover"
+            transition={0}
+            style={{ width: '100%', height: '100%' }}
+          />
+        )
+      )}
       <View className="absolute right-1.5 top-1.5 h-6 w-6 items-center justify-center rounded-full bg-delete shadow-sm">
         <Icon name="close" color="on-delete" size={14} />
       </View>
       {item.sizeBytes > 0 && (
-        <View className={`absolute bottom-1.5 left-1.5 rounded-full px-2 py-0.5 ${big ? 'bg-delete' : 'bg-on-surface/80'}`}>
-          <Text className={`font-label text-label-sm ${big ? 'text-on-delete' : 'text-surface'}`}>{formatBytes(item.sizeBytes)}</Text>
+        <View
+          className={`absolute bottom-1.5 left-1.5 rounded-full px-2 py-0.5 ${big ? 'bg-delete' : 'bg-on-surface/80'}`}>
+          <Text className={`font-label text-label-sm ${big ? 'text-on-delete' : 'text-surface'}`}>
+            {formatBytes(item.sizeBytes)}
+          </Text>
         </View>
       )}
     </Pressable>
@@ -139,5 +157,26 @@ function DeleteButton({ label, disabled, onPress }: { label: string; disabled: b
       <Icon name="delete_forever" color="on-delete" size={22} />
       <Text className="font-label text-label-lg text-on-delete">{label}</Text>
     </Pressable>
+  );
+}
+
+/** Files have no picture in the bin: type icon, extension and name. */
+function FileTile({ path }: { path: string }) {
+  const name = path.slice(path.lastIndexOf('/') + 1);
+  const type = fileTypeOf(extOf(name));
+  const icon: IconName = {
+    pdf: 'picture_as_pdf',
+    apk: 'android',
+    zip: 'folder_zip',
+    doc: 'description',
+    other: 'insert_drive_file',
+  }[type] as IconName;
+  return (
+    <View className="flex-1 items-center justify-center gap-1 bg-surface-container px-2">
+      <Icon name={icon} color="on-surface-variant" size={36} />
+      <Text numberOfLines={1} className="font-label text-label-sm text-on-surface-variant">
+        {name}
+      </Text>
+    </View>
   );
 }

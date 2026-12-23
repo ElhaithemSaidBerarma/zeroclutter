@@ -57,6 +57,10 @@ type FileScannerModule = {
     offset: number,
     limit: number,
   ): Promise<{ items: SizedMedia[]; total: number }>;
+  /** Opens the file with the system viewer (chooser). Next native build. */
+  openFile(path: string, mime: string | null): Promise<boolean>;
+  /** First page as a cached PNG + page count. Next native build. */
+  pdfThumbnail(path: string, width: number): Promise<{ uri: string; pages: number }>;
   addListener(event: 'onScanProgress', listener: (progress: ScanProgress) => void): EventSubscription;
 };
 

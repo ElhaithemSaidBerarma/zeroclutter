@@ -43,6 +43,12 @@ const ICONS = {
   document_scanner: { android: 'document_scanner', ios: 'doc.viewfinder' },
   workspace_premium: { android: 'workspace_premium', ios: 'crown' },
   calendar_month: { android: 'calendar_month', ios: 'calendar' },
+  picture_as_pdf: { android: 'picture_as_pdf', ios: 'doc.richtext' },
+  android: { android: 'android', ios: 'app.badge' },
+  insert_drive_file: { android: 'insert_drive_file', ios: 'doc' },
+  visibility: { android: 'visibility', ios: 'eye' },
+  download: { android: 'download', ios: 'arrow.down.circle' },
+  send: { android: 'send', ios: 'paperplane' },
   local_fire_department: { android: 'local_fire_department', ios: 'flame' },
 } as const;
 

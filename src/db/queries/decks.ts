@@ -55,25 +55,35 @@ export function unsureItems(): MediaItem[] {
       width: items.width,
       height: items.height,
       durationS: items.durationS,
+      sizeBytes: items.sizeBytes,
+      mime: items.mime,
+      sourceApp: items.sourceApp,
     })
     .from(items)
     .innerJoin(decisions, eq(decisions.itemId, items.id))
-    .where(and(inArray(items.source, ['photo', 'video']), eq(decisions.decision, 'unsure')))
+    .where(eq(decisions.decision, 'unsure'))
     .orderBy(desc(items.createdAt))
     .all();
-  return rows.flatMap((r) =>
-    r.platformId && r.path && r.source !== 'file'
-      ? [
-          {
-            kind: r.source,
-            platformId: r.platformId,
-            uri: r.path,
-            createdAt: r.createdAt?.getTime() ?? 0,
-            width: r.width ?? 0,
-            height: r.height ?? 0,
-            durationS: r.durationS,
-          },
-        ]
-      : [],
-  );
+  return rows.flatMap((r): MediaItem[] => {
+    if (!r.platformId || !r.path) return [];
+    const base = {
+      platformId: r.platformId,
+      createdAt: r.createdAt?.getTime() ?? 0,
+      width: r.width ?? 0,
+      height: r.height ?? 0,
+      durationS: r.durationS,
+    };
+    if (r.source !== 'file') return [{ ...base, kind: r.source, uri: r.path }];
+    // Files keep their plain path in the database; cards need the details back.
+    const name = r.path.slice(r.path.lastIndexOf('/') + 1);
+    const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '';
+    return [
+      {
+        ...base,
+        kind: 'file',
+        uri: `file://${r.path}`,
+        file: { name, size: r.sizeBytes, mime: r.mime, sourceApp: r.sourceApp ?? '', ext },
+      },
+    ];
+  });
 }

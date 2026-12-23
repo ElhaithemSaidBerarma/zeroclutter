@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
+import { hasAllFilesAccess } from '@/services/files';
 import {
   BUILT_IN_DECKS,
   cachedDeckStats,
@@ -97,6 +98,7 @@ export default function DecksScreen() {
 function useDeckPress(deck: DeckDef) {
   if (deck.kind === 'pro') return () => router.push(PAYWALL);
   if (deck.kind === 'soon') return undefined;
+  // Files: the swipe screen sends to the access explanation first when needed.
   return () => openDeck(deck.id);
 }
 
@@ -107,7 +109,9 @@ function Subtitle({ deck, stats }: { deck: DeckDef; stats?: DeckStats }) {
       ? t('decks.soon')
       : stats
         ? t('decks.itemsSize', { count: stats.count, size: formatBytes(stats.bytes) })
-        : t('decks.counting');
+        : deck.kind === 'files' && !hasAllFilesAccess()
+          ? t('decks.allowFiles')
+          : t('decks.counting');
   return <Text className="font-body text-body-md text-on-surface-variant">{text}</Text>;
 }
 

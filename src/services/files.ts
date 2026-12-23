@@ -65,3 +65,23 @@ export async function pickFolderFiles(): Promise<ScannedFile[] | null> {
   walk(dir, 0);
   return out.sort((a, b) => b.size - a.size);
 }
+
+/** Opens a file with the system viewer. false when this build cannot (older build or not indexed). */
+export async function openFile(path: string, mime: string | null): Promise<boolean> {
+  if (typeof FileScanner?.openFile !== 'function') return false;
+  try {
+    return await FileScanner.openFile(path, mime);
+  } catch {
+    return false;
+  }
+}
+
+/** PDF first page + page count, or null (older build, or the PDF cannot be read). */
+export async function pdfThumbnail(path: string): Promise<{ uri: string; pages: number } | null> {
+  if (typeof FileScanner?.pdfThumbnail !== 'function') return null;
+  try {
+    return await FileScanner.pdfThumbnail(path, 600);
+  } catch {
+    return null;
+  }
+}

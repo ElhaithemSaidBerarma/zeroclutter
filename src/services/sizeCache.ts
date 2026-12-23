@@ -20,7 +20,8 @@ function load(): Map<string, number> {
 }
 
 /** Remembered size, or read it now (one file stat) and remember it. */
-export function sizeOf(item: { platformId: string; uri: string }): number {
+export function sizeOf(item: { platformId: string; uri: string; file?: { size: number } }): number {
+  if (item.file) return item.file.size; // files: size came with the listing
   const map = load();
   let size = map.get(item.platformId);
   if (size === undefined) {

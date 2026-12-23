@@ -8,15 +8,36 @@ import { FileScanner } from '../../modules/file-scanner';
 
 export type DeleteResult = 'deleted' | 'cancelled' | 'needsUpdate' | 'failed';
 
-/** Moves the items to the phone's trash in one system dialog. */
-export async function trashItems(items: Pick<Item, 'source' | 'platformId'>[]): Promise<DeleteResult> {
-  if (Platform.OS !== 'android') return 'failed'; // iPhone (deleteAssetsAsync) comes with the iOS build
-  if (!FileScanner) return 'needsUpdate'; // installed dev build predates the native helper
-  const ids = (source: Item['source']) => items.flatMap((i) => (i.source === source && i.platformId ? [i.platformId] : []));
+type Deletable = Pick<Item, 'source' | 'platformId'>;
+
+/**
+ * Moves the items to the phone's trash: photos/videos in one system dialog, files in a second one
+ * (only when the bin holds both). Files Android does not index are deleted, after that dialog.
+ * Returns what was really removed; anything else stays in the bin.
+ */
+export async function trashItems<T extends Deletable>(items: T[]): Promise<{ result: DeleteResult; removed: T[] }> {
+  const none = (result: DeleteResult) => ({ result, removed: [] as T[] });
+  if (Platform.OS !== 'android') return none('failed'); // iPhone (deleteAssetsAsync) comes with the iOS build
+  const media = items.filter((i) => i.source !== 'file' && i.platformId);
+  const files = items.filter((i) => i.source === 'file' && i.platformId);
+  if (!FileScanner || (files.length > 0 && typeof FileScanner.trashFiles !== 'function')) return none('needsUpdate');
+
+  const removed: T[] = [];
   try {
-    const allowed = await FileScanner.trashMedia(ids('photo'), ids('video'));
-    return allowed ? 'deleted' : 'cancelled';
+    if (media.length > 0) {
+      const ids = (source: Item['source']) => media.flatMap((i) => (i.source === source ? [i.platformId!] : []));
+      const allowed = await FileScanner.trashMedia(ids('photo'), ids('video'));
+      if (!allowed) return none('cancelled');
+      removed.push(...media);
+    }
+    if (files.length > 0) {
+      const outcome = await FileScanner.trashFiles(files.map((f) => f.platformId!));
+      if (outcome.cancelled) return removed.length > 0 ? { result: 'deleted', removed } : none('cancelled');
+      const gone = new Set([...outcome.trashed, ...outcome.deleted]);
+      removed.push(...files.filter((f) => gone.has(f.platformId!)));
+    }
   } catch {
-    return 'failed';
+    return removed.length > 0 ? { result: 'deleted', removed } : none('failed');
   }
+  return removed.length > 0 ? { result: 'deleted', removed } : none('failed');
 }

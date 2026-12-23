@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Text } from '@/components/Text';
+import { hasAllFilesAccess } from '@/services/files';
 import { ONBOARDING_ROUTE } from '@/constants/routes';
 import { countDecidedInRange, totalBytesFreed } from '@/db/queries/decks';
 import { BUILT_IN_DECKS, cachedDeckStats, refreshDeckStats, type DeckDef, type DeckStats } from '@/services/decks';
@@ -203,7 +204,7 @@ function HomeDeckCard({ deck, stats }: { deck: DeckDef; stats?: DeckStats }) {
   const onPress =
     deck.kind === 'pro'
       ? () => router.push('/paywall' as Href)
-      : deck.kind === 'media' || deck.kind === 'unsure'
+      : deck.kind === 'media' || deck.kind === 'unsure' || deck.kind === 'files'
         ? () =>
             router.push({
               pathname: '/swipe/[deckId]',
@@ -215,7 +216,9 @@ function HomeDeckCard({ deck, stats }: { deck: DeckDef; stats?: DeckStats }) {
       ? t('decks.soon')
       : stats
         ? formatBytes(stats.bytes)
-        : t('decks.counting');
+        : deck.kind === 'files' && !hasAllFilesAccess()
+          ? t('decks.allowFiles')
+          : t('decks.counting');
   return (
     <Pressable
       disabled={!onPress}
