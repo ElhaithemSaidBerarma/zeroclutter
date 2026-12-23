@@ -3,12 +3,14 @@
 import { Image } from 'expo-image';
 import i18n from 'i18next';
 
+import { FileScanner } from '../../modules/file-scanner';
+
 import type { IconName } from '@/components/Icon';
 import { countDecidedInRange, decidedPlatformIds, unsureItems } from '@/db/queries/decks';
 import { getSetting, setSetting } from '@/db/queries/settings';
 import type { ColorToken } from '@/theme/tokens';
 
-import { isSizeKnown, saveSizes, sizeOf } from './sizeCache';
+import { isSizeKnown, rememberSize, saveSizes, sizeOf } from './sizeCache';
 import {
   deckRange,
   findAlbumIds,
@@ -72,11 +74,29 @@ async function loadWholeDeckFresh(deckId: string): Promise<MediaItem[] | null> {
     return lists.flat().sort((a, b) => b.createdAt - a.createdAt);
   }
   if (deckId === 'big-videos') {
+    const sorted = await videosBySizeNative();
+    if (sorted) return sorted;
     const videos = await loadAllMedia(['video']);
     await warmSizes(videos);
     return videos.sort((a, b) => sizeOf(b) - sizeOf(a));
   }
   return null;
+}
+
+/** Videos biggest first straight from Android's media index (new builds only); null if unavailable. */
+async function videosBySizeNative(): Promise<MediaItem[] | null> {
+  if (typeof FileScanner?.listMediaBySize !== 'function') return null;
+  const items: MediaItem[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const page = await FileScanner.listMediaBySize('video', offset, 1000);
+    for (const v of page.items) {
+      rememberSize(v.id, v.size);
+      items.push({ kind: 'video', platformId: v.id, uri: v.uri, createdAt: v.createdAt, width: v.width, height: v.height, durationS: v.durationS });
+    }
+    if (page.items.length < 1000) break;
+  }
+  saveSizes();
+  return items;
 }
 
 export type DeckLoader = {

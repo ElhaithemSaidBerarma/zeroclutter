@@ -39,7 +39,11 @@
     "swipeMonth": "Swipe: this month",
     "firstCard": "First card in {{ms}} ms",
     "swipeUnsure": "Swipe: unsure deck",
-    "swipeVideos": "Swipe: videos"
+    "swipeVideos": "Swipe: videos",
+    "fileScan": "File scanner test",
+    "grantFiles": "All files access screen",
+    "scanFiles": "Scan Download, Documents, WhatsApp, Telegram",
+    "pickFolder": "Pick a folder instead"
   },
   "errors": {
     "databaseTitle": "Couldn't open your data"
@@ -179,5 +183,17 @@
     "duplicates": "Duplicates",
     "blurry": "Blurry",
     "docPhotos": "Doc photos"
+  },
+  "filesAccess": {
+    "title": "Find big forgotten files",
+    "body": "To show your downloads, documents and chat files, Android asks for \"All files access\". You turn it on in the next screen.",
+    "askedBody": "Turn on \"Allow access to manage all files\" for ZeroClutter, then come back.",
+    "reasonFind": "Finds big PDFs, APKs and downloads",
+    "reasonLocal": "Everything stays on your phone",
+    "reasonConfirm": "Nothing is deleted without your confirmation",
+    "allow": "Continue",
+    "notNow": "Not now",
+    "needsUpdateTitle": "Update needed",
+    "needsUpdateBody": "This version of the app cannot read files yet. Install the latest version."
   }
 }

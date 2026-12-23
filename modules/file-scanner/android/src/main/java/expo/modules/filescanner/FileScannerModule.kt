@@ -2,62 +2,327 @@ package expo.modules.filescanner
 
 import android.app.Activity
 import android.content.ContentUris
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.provider.MediaStore
+import android.provider.Settings
+import android.webkit.MimeTypeMap
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.io.File
 
 private const val TRASH_REQUEST_CODE = 0x2E1E
+private const val LIST_CACHE_MS = 60_000L
 
 /**
- * Android helpers for ZeroClutter. Task 1.5: move media to the system trash (restorable for 30 days)
- * in ONE system dialog. expo-media-library only offers permanent delete. File scanning comes in task 3.1.
+ * Android helpers for ZeroClutter.
+ * - Task 1.5: move media to the system trash (restorable for 30 days) in ONE system dialog.
+ * - Task 3.1: all-files access, file listing, folder sizes, trashing files.
+ * - Task 2.2 follow-up: media sorted by size straight from MediaStore (Big videos deck).
  */
 class FileScannerModule : Module() {
-  private var pendingTrash: Promise? = null
+  /** Called once with true (allowed) / false (cancelled) when the trash dialog closes. */
+  private var pendingTrash: ((Boolean) -> Unit)? = null
+
+  @Volatile private var scanCancelled = false
+
+  private var listCache: Triple<String, Long, List<FileEntry>>? = null
+
+  private data class FileEntry(val name: String, val path: String, val size: Long, val modified: Long)
+
+  private val context
+    get() = appContext.reactContext ?: throw IllegalStateException("React context is not available")
 
   override fun definition() = ModuleDefinition {
     Name("FileScanner")
 
+    Events("onScanProgress")
+
+    // ---- Media trash (task 1.5) ----
+
     /** Resolves true if the user allowed the move to trash, false if they cancelled the dialog. */
     AsyncFunction("trashMedia") { imageIds: List<String>, videoIds: List<String>, promise: Promise ->
-      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-        promise.reject("ERR_TRASH_UNSUPPORTED", "The system trash needs Android 11 or newer", null)
-        return@AsyncFunction
-      }
-      val activity = appContext.currentActivity
-      if (activity == null) {
-        promise.reject("ERR_NO_ACTIVITY", "No foreground activity to show the dialog", null)
-        return@AsyncFunction
-      }
-      if (pendingTrash != null) {
-        promise.reject("ERR_TRASH_BUSY", "A trash dialog is already open", null)
-        return@AsyncFunction
-      }
       val uris = imageIds.map { ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, it.toLong()) } +
         videoIds.map { ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, it.toLong()) }
       if (uris.isEmpty()) {
         promise.resolve(true)
         return@AsyncFunction
       }
-      val request = MediaStore.createTrashRequest(activity.contentResolver, uris, true)
-      pendingTrash = promise
-      activity.runOnUiThread {
+      requestTrash(uris, promise) { allowed -> promise.resolve(allowed) }
+    }
+
+    // ---- All files access (task 3.1) ----
+
+    Function("hasAllFilesAccess") {
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()
+    }
+
+    /** Opens this app's "All files access" page in Settings. The app re-checks when it comes back. */
+    Function("requestAllFilesAccess") {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${context.packageName}"))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
-          activity.startIntentSenderForResult(request.intentSender, TRASH_REQUEST_CODE, null, 0, 0, 0)
+          context.startActivity(intent)
         } catch (e: Exception) {
-          pendingTrash = null
-          promise.reject("ERR_TRASH_FAILED", e.message ?: "Could not open the trash dialog", e)
+          context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+        true
+      } else {
+        false
+      }
+    }
+
+    /** The shared storage root, e.g. /storage/emulated/0. */
+    Function("storageRoot") {
+      Environment.getExternalStorageDirectory().absolutePath
+    }
+
+    // ---- Files (task 3.1) ----
+
+    /**
+     * Files under `dirs` (recursive), biggest first, optionally only these extensions (lowercase, no dot).
+     * The full list is kept for a minute so paging through it is cheap. Runs off the main thread.
+     */
+    AsyncFunction("listFiles") { dirs: List<String>, extensions: List<String>?, offset: Int, limit: Int ->
+      val key = dirs.joinToString("|") + "#" + (extensions?.joinToString(",") ?: "*")
+      val cached = listCache
+      val all: List<FileEntry> =
+        if (cached != null && cached.first == key && System.currentTimeMillis() - cached.second < LIST_CACHE_MS) {
+          cached.third
+        } else {
+          val wanted = extensions?.map { it.lowercase() }?.toSet()
+          val found = ArrayList<FileEntry>()
+          val seen = HashSet<String>()
+          for (dir in dirs) {
+            walk(File(dir)) { file ->
+              if ((wanted == null || file.extension.lowercase() in wanted) && seen.add(file.absolutePath)) {
+                found.add(FileEntry(file.name, file.absolutePath, file.length(), file.lastModified()))
+              }
+            }
+          }
+          found.sortByDescending { it.size }
+          listCache = Triple(key, System.currentTimeMillis(), found)
+          found
+        }
+      val page = all.drop(offset.coerceAtLeast(0)).take(limit.coerceAtLeast(0)).map { entry ->
+        mapOf(
+          "name" to entry.name,
+          "path" to entry.path,
+          "size" to entry.size.toDouble(),
+          "mime" to mimeOf(entry.name),
+          "modified" to entry.modified.toDouble(),
+          "sourceApp" to sourceAppOf(entry.path),
+        )
+      }
+      mapOf("files" to page, "total" to all.size)
+    }
+
+    /**
+     * Size and file count of every folder under `root`, down to `depth` levels (deeper folders are
+     * counted into their parent). Emits onScanProgress; stop with cancelScan(). Runs off the main thread.
+     */
+    AsyncFunction("folderSizes") { root: String, depth: Int ->
+      scanCancelled = false
+      val results = ArrayList<Map<String, Any>>()
+      val progress = ScanProgress()
+      measure(File(root), 0, depth, results, progress)
+      sendEvent("onScanProgress", mapOf("files" to progress.files, "path" to root, "done" to true))
+      mapOf("folders" to results, "cancelled" to scanCancelled)
+    }
+
+    Function("cancelScan") {
+      scanCancelled = true
+    }
+
+    /**
+     * Files the media store knows go to the system trash (one dialog). Others are deleted, but only
+     * after the user allowed the dialog (or when there was no dialog to show). Nothing happens on cancel.
+     */
+    AsyncFunction("trashFiles") { paths: List<String>, promise: Promise ->
+      val ids = mediaStoreIds(paths)
+      val indexed = paths.filter { ids.containsKey(it) }
+      val rest = paths.filter { !ids.containsKey(it) }
+
+      val finish = { allowed: Boolean ->
+        if (!allowed) {
+          promise.resolve(
+            mapOf("cancelled" to true, "trashed" to emptyList<String>(), "deleted" to emptyList<String>(), "failed" to emptyList<String>()),
+          )
+        } else {
+          val deleted = ArrayList<String>()
+          val failed = ArrayList<String>()
+          for (path in rest) {
+            if (File(path).delete()) deleted.add(path) else failed.add(path)
+          }
+          promise.resolve(mapOf("cancelled" to false, "trashed" to indexed, "deleted" to deleted, "failed" to failed))
         }
       }
+
+      if (indexed.isEmpty()) {
+        finish(true)
+      } else {
+        val uris = indexed.map { ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), ids.getValue(it)) }
+        requestTrash(uris, promise, finish)
+      }
+    }
+
+    // ---- Media sorted by size (Big videos) ----
+
+    /** Photos or videos straight from MediaStore, biggest first, with their size. */
+    AsyncFunction("listMediaBySize") { kind: String, offset: Int, limit: Int ->
+      val isVideo = kind == "video"
+      val collection = if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+      val projection = mutableListOf(
+        MediaStore.MediaColumns._ID,
+        MediaStore.MediaColumns.DATA,
+        MediaStore.MediaColumns.SIZE,
+        MediaStore.MediaColumns.WIDTH,
+        MediaStore.MediaColumns.HEIGHT,
+        MediaStore.MediaColumns.DATE_TAKEN,
+        MediaStore.MediaColumns.DATE_ADDED,
+      )
+      if (isVideo) projection.add(MediaStore.Video.VideoColumns.DURATION)
+      val items = ArrayList<Map<String, Any?>>()
+      var total = 0
+      context.contentResolver
+        .query(collection, projection.toTypedArray(), null, null, "${MediaStore.MediaColumns.SIZE} DESC")
+        ?.use { cursor ->
+          total = cursor.count
+          val end = minOf(offset + limit, total)
+          var position = offset
+          while (position < end && cursor.moveToPosition(position)) {
+            val taken = cursor.getLong(5)
+            val created = if (taken > 0) taken else cursor.getLong(6) * 1000
+            items.add(
+              mapOf(
+                "id" to cursor.getLong(0).toString(),
+                "uri" to "file://" + cursor.getString(1),
+                "size" to cursor.getLong(2).toDouble(),
+                "width" to cursor.getInt(3),
+                "height" to cursor.getInt(4),
+                "createdAt" to created.toDouble(),
+                "durationS" to (if (isVideo) cursor.getLong(7) / 1000.0 else null),
+              ),
+            )
+            position += 1
+          }
+        }
+      mapOf("items" to items, "total" to total)
     }
 
     OnActivityResult { _, (requestCode, resultCode, _) ->
       if (requestCode != TRASH_REQUEST_CODE) return@OnActivityResult
-      val promise = pendingTrash ?: return@OnActivityResult
+      val callback = pendingTrash ?: return@OnActivityResult
       pendingTrash = null
-      promise.resolve(resultCode == Activity.RESULT_OK)
+      callback(resultCode == Activity.RESULT_OK)
+    }
+  }
+
+  private class ScanProgress {
+    var files = 0
+    var lastEmit = 0L
+  }
+
+  /** Folder size walk for folderSizes. Returns bytes and file count of `dir`. */
+  private fun measure(dir: File, level: Int, depth: Int, results: MutableList<Map<String, Any>>, progress: ScanProgress): Pair<Long, Int> {
+    var bytes = 0L
+    var count = 0
+    val children = dir.listFiles() ?: return Pair(0L, 0)
+    for (child in children) {
+      if (scanCancelled) break
+      if (isSkipped(child)) continue
+      if (child.isDirectory) {
+        val (childBytes, childCount) = measure(child, level + 1, depth, results, progress)
+        bytes += childBytes
+        count += childCount
+      } else {
+        bytes += child.length()
+        count += 1
+        progress.files += 1
+        val now = System.currentTimeMillis()
+        if (now - progress.lastEmit > 250) {
+          progress.lastEmit = now
+          sendEvent("onScanProgress", mapOf("files" to progress.files, "path" to dir.absolutePath))
+        }
+      }
+    }
+    if (level <= depth) results.add(mapOf("path" to dir.absolutePath, "bytes" to bytes.toDouble(), "fileCount" to count))
+    return Pair(bytes, count)
+  }
+
+  /** Shows the system "Move to trash?" dialog for these content URIs. */
+  private fun requestTrash(uris: List<Uri>, promise: Promise, onResult: (Boolean) -> Unit) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+      promise.reject("ERR_TRASH_UNSUPPORTED", "The system trash needs Android 11 or newer", null)
+      return
+    }
+    val activity = appContext.currentActivity
+    if (activity == null) {
+      promise.reject("ERR_NO_ACTIVITY", "No foreground activity to show the dialog", null)
+      return
+    }
+    if (pendingTrash != null) {
+      promise.reject("ERR_TRASH_BUSY", "A trash dialog is already open", null)
+      return
+    }
+    val request = MediaStore.createTrashRequest(activity.contentResolver, uris, true)
+    pendingTrash = onResult
+    activity.runOnUiThread {
+      try {
+        activity.startIntentSenderForResult(request.intentSender, TRASH_REQUEST_CODE, null, 0, 0, 0)
+      } catch (e: Exception) {
+        pendingTrash = null
+        promise.reject("ERR_TRASH_FAILED", e.message ?: "Could not open the trash dialog", e)
+      }
+    }
+  }
+
+  /** MediaStore ids for the given absolute paths (only those it has indexed). */
+  private fun mediaStoreIds(paths: List<String>): Map<String, Long> {
+    val ids = HashMap<String, Long>()
+    val uri = MediaStore.Files.getContentUri("external")
+    for (chunk in paths.chunked(400)) {
+      val selection = "${MediaStore.MediaColumns.DATA} IN (${chunk.joinToString(",") { "?" }})"
+      context.contentResolver
+        .query(uri, arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATA), selection, chunk.toTypedArray(), null)
+        ?.use { cursor ->
+          while (cursor.moveToNext()) ids[cursor.getString(1)] = cursor.getLong(0)
+        }
+    }
+    return ids
+  }
+
+  /** Recursively visits files, skipping hidden folders and Android/data, Android/obb. */
+  private fun walk(dir: File, onFile: (File) -> Unit) {
+    val children = dir.listFiles() ?: return
+    for (child in children) {
+      if (isSkipped(child)) continue
+      if (child.isDirectory) walk(child, onFile) else onFile(child)
+    }
+  }
+
+  private fun isSkipped(file: File): Boolean {
+    if (file.name.startsWith(".")) return true
+    val path = file.absolutePath
+    return path.contains("/Android/data") || path.contains("/Android/obb")
+  }
+
+  private fun mimeOf(name: String): String? =
+    MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase())
+
+  private fun sourceAppOf(path: String): String {
+    val p = path.lowercase()
+    return when {
+      "whatsapp" in p -> "WhatsApp"
+      "telegram" in p -> "Telegram"
+      "/download" in p -> "Download"
+      "/documents" in p -> "Documents"
+      "/dcim" in p -> "Camera"
+      else -> File(path).parentFile?.name ?: ""
     }
   }
 }

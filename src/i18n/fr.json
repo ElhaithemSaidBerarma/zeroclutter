@@ -39,7 +39,11 @@
     "swipeMonth": "Glisser : ce mois-ci",
     "firstCard": "Première carte en {{ms}} ms",
     "swipeUnsure": "Glisser : paquet « pas sûr »",
-    "swipeVideos": "Glisser : vidéos"
+    "swipeVideos": "Glisser : vidéos",
+    "fileScan": "Test du scanner de fichiers",
+    "grantFiles": "Écran d’accès aux fichiers",
+    "scanFiles": "Analyser Download, Documents, WhatsApp, Telegram",
+    "pickFolder": "Choisir un dossier à la place"
   },
   "errors": {
     "databaseTitle": "Impossible d'ouvrir vos données"
@@ -179,5 +183,17 @@
     "duplicates": "Doublons",
     "blurry": "Floues",
     "docPhotos": "Photos de documents"
+  },
+  "filesAccess": {
+    "title": "Retrouvez les gros fichiers oubliés",
+    "body": "Pour afficher vos téléchargements, documents et fichiers de messagerie, Android demande « Accès à tous les fichiers ». Vous l’activez à l’écran suivant.",
+    "askedBody": "Activez « Autoriser l’accès pour gérer tous les fichiers » pour ZeroClutter, puis revenez.",
+    "reasonFind": "Trouve les gros PDF, APK et téléchargements",
+    "reasonLocal": "Tout reste sur votre téléphone",
+    "reasonConfirm": "Rien n’est supprimé sans votre confirmation",
+    "allow": "Continuer",
+    "notNow": "Plus tard",
+    "needsUpdateTitle": "Mise à jour nécessaire",
+    "needsUpdateBody": "Cette version de l’app ne peut pas encore lire les fichiers. Installez la dernière version."
   }
 }

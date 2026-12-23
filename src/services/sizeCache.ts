@@ -31,6 +31,15 @@ export function sizeOf(item: { platformId: string; uri: string }): number {
   return size;
 }
 
+/** Remember a size that came from elsewhere (the native media-by-size query). */
+export function rememberSize(platformId: string, size: number): void {
+  const map = load();
+  if (map.get(platformId) !== size) {
+    map.set(platformId, size);
+    dirty = true;
+  }
+}
+
 export const isSizeKnown = (platformId: string) => load().has(platformId);
 
 /** Write new sizes to the database (call after a batch). */

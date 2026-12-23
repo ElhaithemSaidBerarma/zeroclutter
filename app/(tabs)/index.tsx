@@ -22,6 +22,7 @@ const DEV_LINKS = [
   [{ pathname: '/swipe/[deckId]', params: { deckId: 'videos' } }, 'dev.swipeVideos'],
   ['/dev/theme', 'dev.openThemeScreen'],
   ['/dev/swipe-test', 'dev.swipeTest'],
+  ['/dev/file-scan', 'dev.fileScan'],
 ] as const satisfies readonly (readonly [Href, string])[];
 
 type ContinueDeck = { deckId: string; title: string; left: number };
