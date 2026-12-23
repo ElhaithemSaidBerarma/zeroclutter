@@ -28,3 +28,12 @@ export function addUsed(state: LimitState, count: number): LimitState {
 export function addBonus(state: LimitState): LimitState {
   return { ...state, bonus: state.bonus + AD_BONUS };
 }
+
+/**
+ * Two copies of today's state (app database + hidden file that survives uninstall, task 4.7): keep the
+ * higher counts, so reinstalling can't reset the limit. Other days are ignored.
+ */
+export function mergeLimit(a: LimitState, b: LimitState | null): LimitState {
+  if (!b || b.day !== a.day) return a;
+  return { day: a.day, used: Math.max(a.used, b.used), bonus: Math.max(a.bonus, b.bonus) };
+}

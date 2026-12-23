@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addBonus, addUsed, deletesLeft, forToday, localDay } from './dailyLimit';
+import { addBonus, addUsed, deletesLeft, forToday, localDay, mergeLimit } from './dailyLimit';
 
 test('a new day starts with 150 deletes', () => {
   assert.equal(deletesLeft(forToday(null, '2026-12-23')), 150);
@@ -26,4 +26,12 @@ test('a rewarded ad adds 150 for today only', () => {
 test('the day follows local time', () => {
   assert.equal(localDay(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
   assert.equal(localDay(new Date(2026, 0, 6, 0, 0)), '2026-01-06');
+});
+
+test('reinstall: the hidden copy keeps today’s count', () => {
+  const fresh = forToday(null, '2026-12-23');
+  const saved = { day: '2026-12-23', used: 150, bonus: 0 };
+  assert.equal(deletesLeft(mergeLimit(fresh, saved)), 0);
+  assert.equal(deletesLeft(mergeLimit(fresh, { ...saved, day: '2026-12-22' })), 150);
+  assert.equal(deletesLeft(mergeLimit(fresh, null)), 150);
 });
