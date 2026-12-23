@@ -3,9 +3,9 @@
 // folder". The root also shows "Apps & system" (used space the scanner cannot see), so the map adds
 // up to what the phone's own storage settings show.
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -181,6 +181,22 @@ export default function MapScreen() {
     }
   };
 
+  // Phone back button (owner, 2026-12-23): inside a folder or "Others" it goes up one level; at the top
+  // of the map it goes to Home. The on-screen back arrow was removed.
+  const goUpRef = useRef(goUp);
+  useEffect(() => {
+    goUpRef.current = goUp;
+  });
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        goUpRef.current();
+        return true;
+      });
+      return () => sub.remove();
+    }, []),
+  );
+
   const sheetNode =
     selected && selected !== APPS_ID && selected !== HERE_ID ? findNode(tree, selected) : !isRoot ? current : null;
   const sheetSpecial = selected === APPS_ID || selected === HERE_ID ? selected : null;
@@ -191,13 +207,6 @@ export default function MapScreen() {
       <ScrollView contentContainerClassName="gap-4 pb-6 pt-6">
         <View className="gap-3 px-page-margin">
           <View className="flex-row items-center gap-3">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t(isRoot ? 'map.backHome' : 'map.up')}
-              onPress={goUp}
-              className="h-12 w-12 items-center justify-center rounded-full border border-outline-variant/60 bg-surface shadow-sm active:scale-95">
-              <Icon name="arrow_back" color="on-surface" mirrorInRTL />
-            </Pressable>
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
