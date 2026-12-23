@@ -26,6 +26,23 @@ export function defaultFileDirs(): string[] {
   ];
 }
 
+/** Music, recordings and voice notes (Audio deck). */
+export function audioDirs(): string[] {
+  if (!filesSupported()) return [];
+  const root = FileScanner!.storageRoot();
+  const whatsapp = [`${root}/Android/media/com.whatsapp/WhatsApp/Media`, `${root}/WhatsApp/Media`];
+  return [
+    `${root}/Music`,
+    `${root}/Recordings`,
+    `${root}/Podcasts`,
+    `${root}/Audiobooks`,
+    `${root}/Download`,
+    ...whatsapp.flatMap((dir) => [`${dir}/WhatsApp Voice Notes`, `${dir}/WhatsApp Audio`]),
+    `${root}/Telegram`,
+    `${root}/Android/media/org.telegram.messenger/Telegram`,
+  ];
+}
+
 export async function listFiles(
   dirs: string[],
   options: { extensions?: string[]; offset?: number; limit?: number } = {},

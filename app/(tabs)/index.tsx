@@ -50,7 +50,7 @@ async function findContinueDeck(): Promise<ContinueDeck> {
 }
 
 // Home's deck row, in the design's order. Definitions and numbers come from the deck engine (task 2.3).
-const HOME_DECKS = ['screenshots', 'big-videos', 'whatsapp', 'files', 'duplicates']
+const HOME_DECKS = ['screenshots', 'big-videos', 'whatsapp', 'files', 'audio', 'duplicates']
   .map((id) => BUILT_IN_DECKS.find((d) => d.id === id))
   .filter((d): d is DeckDef => d !== undefined);
 

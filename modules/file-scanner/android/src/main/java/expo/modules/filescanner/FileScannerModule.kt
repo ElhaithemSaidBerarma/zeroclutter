@@ -2,6 +2,7 @@ package expo.modules.filescanner
 
 import android.app.Activity
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -143,13 +144,16 @@ class FileScannerModule : Module() {
     }
 
     /**
-     * Files the media store knows go to the system trash (one dialog). Others are deleted, but only
-     * after the user allowed the dialog (or when there was no dialog to show). Nothing happens on cancel.
+     * Photos, videos and audio go to the system trash in one dialog (the dialog only accepts those).
+     * Other indexed files (APK, PDF, ZIP...) are marked trashed directly, which All files access allows;
+     * if Android refuses, and for files it does not index, they are deleted. The app confirms first.
+     * Nothing happens if the dialog is cancelled.
      */
     AsyncFunction("trashFiles") { paths: List<String>, promise: Promise ->
       val ids = mediaStoreIds(paths)
-      val indexed = paths.filter { ids.containsKey(it) }
-      val rest = paths.filter { !ids.containsKey(it) }
+      val types = mediaTypes(paths.filter { ids.containsKey(it) })
+      val media = paths.filter { ids.containsKey(it) && (types[it] ?: 0) in 1..3 }
+      val others = paths.filter { it !in media }
 
       val finish = { allowed: Boolean ->
         if (!allowed) {
@@ -157,19 +161,27 @@ class FileScannerModule : Module() {
             mapOf("cancelled" to true, "trashed" to emptyList<String>(), "deleted" to emptyList<String>(), "failed" to emptyList<String>()),
           )
         } else {
+          val trashed = ArrayList<String>(media)
           val deleted = ArrayList<String>()
           val failed = ArrayList<String>()
-          for (path in rest) {
-            if (File(path).delete()) deleted.add(path) else failed.add(path)
+          for (path in others) {
+            val id = ids[path]
+            if (id != null && trashDirectly(id)) {
+              trashed.add(path)
+            } else if (File(path).delete()) {
+              deleted.add(path)
+            } else {
+              failed.add(path)
+            }
           }
-          promise.resolve(mapOf("cancelled" to false, "trashed" to indexed, "deleted" to deleted, "failed" to failed))
+          promise.resolve(mapOf("cancelled" to false, "trashed" to trashed, "deleted" to deleted, "failed" to failed))
         }
       }
 
-      if (indexed.isEmpty()) {
+      if (media.isEmpty()) {
         finish(true)
       } else {
-        val uris = indexed.map { ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), ids.getValue(it)) }
+        val uris = media.map { ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), ids.getValue(it)) }
         requestTrash(uris, promise, finish)
       }
     }
@@ -294,6 +306,33 @@ class FileScannerModule : Module() {
     return Pair(bytes, count)
   }
 
+  /** Marks one indexed file trashed without a dialog (restorable 30 days). false if Android refuses. */
+  private fun trashDirectly(id: Long): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+    return try {
+      val uri = ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), id)
+      val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_TRASHED, 1) }
+      context.contentResolver.update(uri, values, null, null) > 0
+    } catch (e: Exception) {
+      false
+    }
+  }
+
+  /** MediaStore media type (1 image, 2 audio, 3 video, 0 other) for indexed paths. */
+  private fun mediaTypes(paths: List<String>): Map<String, Int> {
+    val types = HashMap<String, Int>()
+    val uri = MediaStore.Files.getContentUri("external")
+    for (chunk in paths.chunked(400)) {
+      val selection = "${MediaStore.MediaColumns.DATA} IN (${chunk.joinToString(",") { "?" }})"
+      context.contentResolver
+        .query(uri, arrayOf(MediaStore.MediaColumns.DATA, MediaStore.Files.FileColumns.MEDIA_TYPE), selection, chunk.toTypedArray(), null)
+        ?.use { cursor ->
+          while (cursor.moveToNext()) types[cursor.getString(0)] = cursor.getInt(1)
+        }
+    }
+    return types
+  }
+
   /** Shows the system "Move to trash?" dialog for these content URIs. */
   private fun requestTrash(uris: List<Uri>, promise: Promise, onResult: (Boolean) -> Unit) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
@@ -309,7 +348,12 @@ class FileScannerModule : Module() {
       promise.reject("ERR_TRASH_BUSY", "A trash dialog is already open", null)
       return
     }
-    val request = MediaStore.createTrashRequest(activity.contentResolver, uris, true)
+    val request = try {
+      MediaStore.createTrashRequest(activity.contentResolver, uris, true)
+    } catch (e: Exception) {
+      promise.reject("ERR_TRASH_FAILED", e.message ?: "Android refused the trash request", e)
+      return
+    }
     pendingTrash = onResult
     activity.runOnUiThread {
       try {

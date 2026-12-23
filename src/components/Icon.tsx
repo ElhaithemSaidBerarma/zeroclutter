@@ -49,6 +49,8 @@ const ICONS = {
   visibility: { android: 'visibility', ios: 'eye' },
   download: { android: 'download', ios: 'arrow.down.circle' },
   send: { android: 'send', ios: 'paperplane' },
+  music_note: { android: 'music_note', ios: 'music.note' },
+  mic: { android: 'mic', ios: 'mic' },
   local_fire_department: { android: 'local_fire_department', ios: 'flame' },
 } as const;
 

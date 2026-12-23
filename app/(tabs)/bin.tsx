@@ -1,7 +1,8 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
+import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, View } from 'react-native';
+import { Alert, FlatList, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
@@ -40,6 +41,9 @@ export default function BinScreen() {
   };
 
   const deleteAll = async () => {
+    // Files may not have a system dialog (APK, PDF...), so the app asks itself.
+    const fileCount = binItems.filter((i) => i.source === 'file').length;
+    if (fileCount > 0 && !(await confirmFiles(fileCount))) return;
     setBusy(true);
     setNotice(null);
     const batch = binItems;
@@ -169,6 +173,7 @@ function FileTile({ path }: { path: string }) {
     apk: 'android',
     zip: 'folder_zip',
     doc: 'description',
+    audio: 'music_note',
     other: 'insert_drive_file',
   }[type] as IconName;
   return (
@@ -179,4 +184,18 @@ function FileTile({ path }: { path: string }) {
       </Text>
     </View>
   );
+}
+
+function confirmFiles(count: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      i18n.t('bin.confirmFilesTitle', { count }),
+      i18n.t('bin.confirmFilesBody'),
+      [
+        { text: i18n.t('bin.confirmCancel'), style: 'cancel', onPress: () => resolve(false) },
+        { text: i18n.t('bin.confirmDelete'), style: 'destructive', onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    );
+  });
 }

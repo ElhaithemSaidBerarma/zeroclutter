@@ -138,8 +138,12 @@
     "restoreA11y": "Restore this photo",
     "cancelled": "Nothing was deleted. Everything is still in the bin.",
     "needsUpdate": "Deleting needs the next app build. Everything stays in the bin until then.",
-    "failed": "Couldn't move the photos to the trash. Everything is still in the bin.",
-    "fileThumb": "File"
+    "failed": "Couldn’t delete. Everything is still in the bin.",
+    "fileThumb": "File",
+    "confirmFilesTitle": "Delete {{count}} files?",
+    "confirmFilesBody": "They go to the phone’s trash when Android allows it. Otherwise they are deleted for good.",
+    "confirmCancel": "Cancel",
+    "confirmDelete": "Delete"
   },
   "success": {
     "freed": "{{size}} freed",
@@ -184,7 +188,8 @@
     "duplicates": "Duplicates",
     "blurry": "Blurry",
     "docPhotos": "Doc photos",
-    "allowFiles": "Tap to allow access"
+    "allowFiles": "Tap to allow access",
+    "audio": "Music & voice notes"
   },
   "filesAccess": {
     "title": "Find big forgotten files",

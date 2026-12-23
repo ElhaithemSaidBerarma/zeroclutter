@@ -202,7 +202,7 @@ export default function SwipeScreen() {
         </Link>
       </View>
 
-      {isFilesDeck(deckId) && <FileTypeChips deckId={deckId} />}
+      {deckId.startsWith('files') && <FileTypeChips deckId={deckId} />}
 
       {__DEV__ && firstCardMs !== null && (
         <Text className="mb-2 text-center font-body text-body-md text-on-surface-variant">

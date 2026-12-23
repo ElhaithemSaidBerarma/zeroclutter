@@ -13,12 +13,17 @@ import { formatBytes } from '@/utils/format';
 
 const TYPE_STYLE: Record<
   FileType,
-  { icon: IconName; pill: string; pillText: 'on-delete' | 'on-keep' | 'on-unsure' | 'on-primary' | 'on-surface' }
+  {
+    icon: IconName;
+    pill: string;
+    pillText: 'on-delete' | 'on-keep' | 'on-unsure' | 'on-primary' | 'on-primary-container' | 'on-surface';
+  }
 > = {
   pdf: { icon: 'picture_as_pdf', pill: 'bg-delete', pillText: 'on-delete' },
   apk: { icon: 'android', pill: 'bg-keep', pillText: 'on-keep' },
   zip: { icon: 'folder_zip', pill: 'bg-unsure', pillText: 'on-unsure' },
   doc: { icon: 'description', pill: 'bg-primary', pillText: 'on-primary' },
+  audio: { icon: 'music_note', pill: 'bg-primary-container', pillText: 'on-primary-container' },
   other: { icon: 'insert_drive_file', pill: 'bg-surface-container-high', pillText: 'on-surface' },
 };
 
@@ -44,7 +49,8 @@ export const FileCard = memo(function FileCard({ item, isTop, onOpenFailed }: Pr
   const { t } = useTranslation();
   const file = item.file!;
   const type = fileTypeOf(file.ext);
-  const style = TYPE_STYLE[type];
+  const voiceNote = type === 'audio' && /voice notes|recordings/i.test(item.platformId);
+  const style = voiceNote ? { ...TYPE_STYLE.audio, icon: 'mic' as IconName } : TYPE_STYLE[type];
   const age = useAge(item.createdAt);
   const path = item.platformId;
 
