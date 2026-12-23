@@ -24,7 +24,7 @@ Current task = the first unticked one.
 - [x] 2.3 Home dashboard with real data
 
 ## Phase 3: Files and storage map (docs/tasks/phase-3-files-map.md)
-- [ ] 3.1 Kotlin file-scanner module
+- [x] 3.1 Kotlin file-scanner module
 - [ ] 3.2 File cards and Files deck
 - [ ] 3.3 Storage map (Android)
 - [ ] 3.4 Storage map (iPhone, media only)
@@ -57,3 +57,4 @@ Current task = the first unticked one.
 - 2026-12-23 · 2.1 · Video cards: only the top card plays (muted loop, tap toggles sound), player released when the card leaves, duration/size chips (red > 100 MB), videos deck. Phone: works
 - 2026-12-23 · 2.2 · Deck engine in code (all, month, screenshots, WhatsApp, big videos, unsure; files soon; PRO locked) + Decks screen with cached counts/sizes/progress and By month. Sizes remembered, background warm-up from Home, skeleton + fade-in for smooth opening. Native size-sorted query planned for the 3.1 rebuild
 - 2026-12-23 · 2.3 · Home deck row with real sizes from the deck engine (opens decks / PRO), streak chip placeholder; deck loading uses an infinity loader that fades out over solid cards
+- 2026-12-23 · 3.1 · file-scanner module (all files access, listFiles, folderSizes, trashFiles, media by size) + explanation screen + folder-picker fallback; built in EAS (arm64 dev APK), owner confirmed on phone (exact timing not reported)

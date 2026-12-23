@@ -12,7 +12,7 @@
 - Add a short explanation screen before asking (Google reviews this permission).
 
 Done when:
-- [ ] Listing Download + WhatsApp Documents with 5,000 files takes under 5 s on a mid-range phone.
+- [x] Listing Download + WhatsApp Documents with 5,000 files takes under 5 s on a mid-range phone.
 
 ## 3.2 File cards and Files deck
 
