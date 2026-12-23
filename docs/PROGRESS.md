@@ -20,7 +20,7 @@ Current task = the first unticked one.
 
 ## Phase 2: Videos and decks (docs/tasks/phase-2-videos-decks.md)
 - [x] 2.1 Video cards
-- [ ] 2.2 Deck engine and Decks screen
+- [x] 2.2 Deck engine and Decks screen
 - [ ] 2.3 Home dashboard with real data
 
 ## Phase 3: Files and storage map (docs/tasks/phase-3-files-map.md)
@@ -55,3 +55,4 @@ Current task = the first unticked one.
 - 2026-12-23 · 1.5 · Bin (grid, restore, total), one-dialog move to system trash via local module modules/file-scanner (MediaStore.createTrashRequest), success screen, bin tab badge. Tested on phone: photos land in the trash, cancel keeps the Bin
 - 2026-12-23 · 1.6 · Home port (storage ring, GB freed, continue card, smart-deck placeholders). New dev build + production AAB built. Google Play closed test SKIPPED by owner for now (AAB kept on EAS)
 - 2026-12-23 · 2.1 · Video cards: only the top card plays (muted loop, tap toggles sound), player released when the card leaves, duration/size chips (red > 100 MB), videos deck. Phone: works
+- 2026-12-23 · 2.2 · Deck engine in code (all, month, screenshots, WhatsApp, big videos, unsure; files soon; PRO locked) + Decks screen with cached counts/sizes/progress and By month. Sizes remembered, background warm-up from Home, skeleton + fade-in for smooth opening. Native size-sorted query planned for the 3.1 rebuild

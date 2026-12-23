@@ -15,7 +15,7 @@ Done when:
 - Port `decks.html`.
 
 Done when:
-- [ ] Every built-in deck opens the swipe screen with the right items.
+- [x] Every built-in deck opens the swipe screen with the right items.
 
 ## 2.3 Home dashboard with real data
 
