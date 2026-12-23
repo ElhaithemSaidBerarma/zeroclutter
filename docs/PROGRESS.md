@@ -74,3 +74,4 @@ Current task = the first unticked one.
 - 2026-12-23 · 4.8 · Kept screen (app/kept.tsx, from Settings), Review again / Move to Bin, "Show kept items again" timer (keep.resurfaceMonths filters old keeps in decidedPlatformIds), dev switch to age keeps 62 days. Awaiting phone test
 - 2026-12-23 · 4.9 · Card order setting (deck.order) applied in createDeckLoader (non-newest orders load the whole range), Random mix deck (id 'random'). Awaiting phone test
 - 2026-12-24 · 4.8, 4.9 · Owner confirmed on phone (card order, Random mix, Kept). Skia removed (treemap now plain views) after 2 EAS builds died compiling it. Paywall buttons pinned at the bottom
+- 2026-12-24 · build · Dev build af0e911a FINISHED without Skia (ads + archive previews included): https://expo.dev/artifacts/eas/cRMvOjlPgndqwxzmhZ8OAg4L-FjxNtMUzR2MyfVp2rs.apk
