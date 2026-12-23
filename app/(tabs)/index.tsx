@@ -14,6 +14,7 @@ import { countDecidedInRange, totalBytesFreed } from '@/db/queries/decks';
 import { BUILT_IN_DECKS, cachedDeckStats, refreshDeckStats, type DeckDef, type DeckStats } from '@/services/decks';
 import { countMedia, deckRange, getMediaAccess, monthKey, storageInfo } from '@/services/media';
 import { devSetLeft, setPro } from '@/services/pro';
+import { devAgeKeeps } from '@/db/queries/kept';
 import { formatBytes } from '@/utils/format';
 
 // Links to unfinished or test screens. Only in development builds (__DEV__), never for testers.
@@ -199,6 +200,7 @@ export default function HomeScreen() {
                 ['dev.proOn', () => setPro(true)],
                 ['dev.proOff', () => setPro(false)],
                 ['dev.leave1', () => devSetLeft(1)],
+                ['dev.ageKeeps', () => devAgeKeeps(62)],
               ] as const
             ).map(([label, action]) => (
               <Pressable

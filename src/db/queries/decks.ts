@@ -4,14 +4,21 @@ import type { DeckRange, MediaItem } from '@/services/media';
 
 import { db } from '../client';
 import { decisions, items, pendingDeletes, sessions, type Item } from '../schema';
+import { keepCutoff } from './settings';
 
 /** Platform ids already decided (keep / delete / unsure), so decks can skip them. */
+/** Task 4.8: keeps older than the "show kept again" setting count as undecided again. */
+function notExpiredKeep() {
+  const cutoff = keepCutoff();
+  return cutoff ? or(ne(decisions.decision, 'keep'), gte(decisions.decidedAt, cutoff)) : undefined;
+}
+
 export function decidedPlatformIds(source: Item['source']): Set<string> {
   const rows = db
     .select({ platformId: items.platformId })
     .from(items)
     .innerJoin(decisions, eq(decisions.itemId, items.id))
-    .where(eq(items.source, source))
+    .where(and(eq(items.source, source), notExpiredKeep()))
     .all();
   return new Set(rows.flatMap((r) => (r.platformId ? [r.platformId] : [])));
 }
@@ -21,7 +28,11 @@ export function decidedPlatformIds(source: Item['source']): Set<string> {
  * and "412 left". Items already moved to the trash are no longer in the library's count either.
  */
 export function countDecidedInRange(source: Item['source'], range: DeckRange): number {
-  const filters = [eq(items.source, source), or(isNull(pendingDeletes.status), ne(pendingDeletes.status, 'deleted'))];
+  const filters = [
+    eq(items.source, source),
+    or(isNull(pendingDeletes.status), ne(pendingDeletes.status, 'deleted')),
+    notExpiredKeep(),
+  ];
   if (range.createdAfter !== undefined) filters.push(gte(items.createdAt, new Date(range.createdAfter)));
   if (range.createdBefore !== undefined) filters.push(lt(items.createdAt, new Date(range.createdBefore)));
   const row = db
@@ -36,7 +47,12 @@ export function countDecidedInRange(source: Item['source'], range: DeckRange): n
 
 /** Total bytes moved to the trash so far ("You freed"). */
 export function totalBytesFreed(): number {
-  return Number(db.select({ n: sum(sessions.bytesFreed) }).from(sessions).get()?.n ?? 0);
+  return Number(
+    db
+      .select({ n: sum(sessions.bytesFreed) })
+      .from(sessions)
+      .get()?.n ?? 0,
+  );
 }
 
 /** Items waiting in the bin. */

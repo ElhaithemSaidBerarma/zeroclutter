@@ -25,6 +25,7 @@ const ICONS = {
   settings: { android: 'settings', ios: 'gearshape' },
   close: { android: 'close', ios: 'xmark' },
   question_mark: { android: 'question_mark', ios: 'questionmark' },
+  history: { android: 'history', ios: 'clock.arrow.circlepath' },
   favorite: { android: 'favorite', ios: 'heart.fill' },
   undo: { android: 'undo', ios: 'arrow.uturn.backward' },
   delete_forever: { android: 'delete_forever', ios: 'trash.fill' },

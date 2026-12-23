@@ -7,11 +7,15 @@ import { Pressable, Switch, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { Text } from '@/components/Text';
+import { router } from 'expo-router';
 import {
+  getKeepResurfaceMonths,
   isHapticsOn,
+  KEEP_RESURFACE_OPTIONS,
   isLeftHanded,
   isSkipTrash,
   setHapticsOn,
+  setKeepResurfaceMonths,
   setLeftHanded,
   setSkipTrash,
 } from '@/db/queries/settings';
@@ -167,6 +171,32 @@ export function BehaviorRows() {
       <Divider />
       <Row icon="delete_forever" title={t('setup.skipTrash')} subtitle={t('setup.skipTrashBody')}>
         <Toggle value={skip} onChange={setSkip} label={t('setup.skipTrash')} />
+      </Row>
+    </SettingsCard>
+  );
+}
+
+/** Settings only (task 4.8): link to the Kept screen and the "show kept again" timer. */
+export function KeptRows() {
+  const { t } = useTranslation();
+  const [months, setMonths] = useState(getKeepResurfaceMonths);
+  return (
+    <SettingsCard>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/kept')} className="active:opacity-70">
+        <Row icon="favorite" title={t('kept.title')} subtitle={t('kept.settingsBody')}>
+          <Icon name="chevron_right" color="on-surface-variant" mirrorInRTL />
+        </Row>
+      </Pressable>
+      <Divider />
+      <Row icon="history" title={t('kept.resurface')} subtitle={t('kept.resurfaceBody')} stacked>
+        <Segmented<string>
+          value={String(months)}
+          onChange={(v) => {
+            setKeepResurfaceMonths(Number(v));
+            setMonths(Number(v));
+          }}
+          options={KEEP_RESURFACE_OPTIONS.map((m) => ({ value: String(m), label: t(`kept.after.m${m}`) }))}
+        />
       </Row>
     </SettingsCard>
   );

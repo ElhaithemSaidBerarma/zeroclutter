@@ -1,19 +1,18 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Alert, FlatList, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Icon, type IconName } from '@/components/Icon';
+import { FileTile } from '@/components/FileTile';
+import { Icon } from '@/components/Icon';
 import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
 import { getBinItems, markDeleted, restoreFromBin, type BinItem } from '@/db/queries/bin';
 import { isSkipTrash } from '@/db/queries/settings';
 import { deletesLeftToday, recordDeletes } from '@/services/pro';
-import { extOf, fileTypeOf } from '@/services/decks';
 import { trashItems, type DeleteResult } from '@/services/deleter';
-import { cachedPreview, loadPreview, type FilePreview } from '@/services/files';
 import { formatBytes } from '@/utils/format';
 
 /** Sizes above this get the red chip, like the 486 MB video in the design. */
@@ -188,61 +187,6 @@ function DeleteButton({ label, disabled, onPress }: { label: string; disabled: b
       <Icon name="delete_forever" color="on-delete" size={22} />
       <Text className="font-label text-label-lg text-on-delete">{label}</Text>
     </Pressable>
-  );
-}
-
-/** Files in the bin: PDF page or APK icon when there is a preview, else type icon; name below. */
-function FileTile({ path }: { path: string }) {
-  const name = path.slice(path.lastIndexOf('/') + 1);
-  const ext = extOf(name);
-  const type = fileTypeOf(ext);
-  const [preview, setPreview] = useState<FilePreview | null | undefined>(() => cachedPreview(path));
-  useEffect(() => {
-    if (preview !== undefined) return;
-    let alive = true;
-    loadPreview(path, ext).then((r) => alive && setPreview(r));
-    return () => {
-      alive = false;
-    };
-  }, [preview, path, ext]);
-
-  if (preview?.kind === 'pdf') {
-    return (
-      <Image
-        source={{ uri: preview.uri }}
-        contentFit="cover"
-        contentPosition="top"
-        transition={0}
-        style={{ width: '100%', height: '100%' }}
-      />
-    );
-  }
-  const icon = (
-    {
-      pdf: 'picture_as_pdf',
-      apk: 'android',
-      zip: 'folder_zip',
-      doc: 'description',
-      audio: 'music_note',
-      other: 'insert_drive_file',
-    } as const
-  )[type];
-  return (
-    <View className="flex-1 items-center justify-center gap-1 bg-surface-container px-2">
-      {preview?.kind === 'apk' ? (
-        <Image
-          source={{ uri: preview.icon }}
-          contentFit="contain"
-          transition={0}
-          style={{ width: 44, height: 44, borderRadius: 10 }}
-        />
-      ) : (
-        <Icon name={icon} color="on-surface-variant" size={36} />
-      )}
-      <Text numberOfLines={1} className="font-label text-label-sm text-on-surface-variant">
-        {preview?.kind === 'apk' ? preview.label : name}
-      </Text>
-    </View>
   );
 }
 

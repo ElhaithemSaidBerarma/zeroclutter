@@ -46,3 +46,18 @@ export const setSkipTrash = (on: boolean) => setSetting(SKIP_TRASH, on ? '1' : '
 const HAPTICS = 'haptics.enabled';
 export const isHapticsOn = () => getSetting(HAPTICS) !== '0';
 export const setHapticsOn = (on: boolean) => setSetting(HAPTICS, on ? '1' : '0');
+
+// Task 4.8 (owner, 2026-12-23): kept items come back into their decks after this many months (0 = never).
+const KEEP_RESURFACE = 'keep.resurfaceMonths';
+export const KEEP_RESURFACE_OPTIONS = [0, 1, 3, 6, 12] as const;
+export const getKeepResurfaceMonths = () => Number(getSetting(KEEP_RESURFACE) ?? 0) || 0;
+export const setKeepResurfaceMonths = (months: number) => setSetting(KEEP_RESURFACE, String(months));
+
+/** Keep decisions made before this time no longer count as decided; null = keeps never expire. */
+export function keepCutoff(now: Date = new Date()): Date | null {
+  const months = getKeepResurfaceMonths();
+  if (months <= 0) return null;
+  const cutoff = new Date(now);
+  cutoff.setMonth(cutoff.getMonth() - months);
+  return cutoff;
+}

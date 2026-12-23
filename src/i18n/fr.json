@@ -46,7 +46,8 @@
     "pickFolder": "Choisir un dossier à la place",
     "proOn": "Pro : activer (test)",
     "proOff": "Pro : désactiver (test)",
-    "leave1": "Limite : laisser 1 suppression aujourd’hui"
+    "leave1": "Limite : laisser 1 suppression aujourd’hui",
+    "ageKeeps": "Gardés : vieillir tous de 2 mois"
   },
   "errors": {
     "databaseTitle": "Impossible d'ouvrir vos données"
@@ -319,5 +320,32 @@
     "adThanks": "+150 suppressions ajoutées pour aujourd’hui",
     "adFailedTitle": "Pas de pub pour le moment",
     "adFailedBody": "Vérifiez votre connexion et réessayez dans un instant."
+  },
+  "kept": {
+    "title": "Éléments gardés",
+    "summary": "{{count}} éléments · {{size}}",
+    "settingsBody": "Tout ce que vous avez balayé à droite",
+    "filter": {
+      "all": "Tout",
+      "photo": "Photos",
+      "video": "Vidéos",
+      "file": "Fichiers"
+    },
+    "askTitle": "Que faire de cet élément ?",
+    "askBody": "Le revoir dans son paquet, ou le mettre à la Corbeille.",
+    "reviewAgain": "Revoir",
+    "moveToBin": "Mettre à la Corbeille",
+    "cancel": "Annuler",
+    "emptyTitle": "Rien de gardé pour l’instant",
+    "emptyBody": "Balayez à droite ce que vous aimez, il apparaîtra ici.",
+    "resurface": "Revoir les éléments gardés",
+    "resurfaceBody": "Les éléments gardés reviennent dans vos paquets après ce délai.",
+    "after": {
+      "m0": "Jamais",
+      "m1": "1 mois",
+      "m3": "3 mois",
+      "m6": "6 mois",
+      "m12": "1 an"
+    }
   }
 }

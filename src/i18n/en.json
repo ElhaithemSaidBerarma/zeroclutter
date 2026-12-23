@@ -46,7 +46,8 @@
     "pickFolder": "Pick a folder instead",
     "proOn": "Pro: turn on (test)",
     "proOff": "Pro: turn off (test)",
-    "leave1": "Free limit: leave 1 delete today"
+    "leave1": "Free limit: leave 1 delete today",
+    "ageKeeps": "Kept: make all keeps 2 months old"
   },
   "errors": {
     "databaseTitle": "Couldn't open your data"
@@ -319,5 +320,32 @@
     "adThanks": "+150 deletes added for today",
     "adFailedTitle": "No ad right now",
     "adFailedBody": "Check your internet and try again in a moment."
+  },
+  "kept": {
+    "title": "Kept items",
+    "summary": "{{count}} items · {{size}}",
+    "settingsBody": "Everything you swiped right",
+    "filter": {
+      "all": "All",
+      "photo": "Photos",
+      "video": "Videos",
+      "file": "Files"
+    },
+    "askTitle": "What should happen to it?",
+    "askBody": "Review it again in its deck, or move it to the Bin.",
+    "reviewAgain": "Review again",
+    "moveToBin": "Move to Bin",
+    "cancel": "Cancel",
+    "emptyTitle": "Nothing kept yet",
+    "emptyBody": "Swipe right on what you love and it shows up here.",
+    "resurface": "Show kept items again",
+    "resurfaceBody": "Kept items return to your decks after this time, for a fresh look.",
+    "after": {
+      "m0": "Never",
+      "m1": "1 mo",
+      "m3": "3 mo",
+      "m6": "6 mo",
+      "m12": "1 yr"
+    }
   }
 }
