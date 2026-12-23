@@ -128,7 +128,7 @@ export default function HomeScreen() {
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-page-margin" contentContainerClassName="gap-3 px-page-margin pb-2">
             {SMART_DECKS.map((d) => (
-              <View key={d.label} className="w-36 gap-3 rounded-xl border border-outline-variant/50 bg-surface p-4 shadow-sm">
+              <View key={d.label} className="w-40 gap-3 rounded-xl border border-outline-variant/50 bg-surface p-4 shadow-sm">
                 <View className="flex-row items-center justify-between">
                   <View className={`h-10 w-10 items-center justify-center rounded-full ${d.tint}`}>
                     <Icon name={d.icon} color={d.iconColor} />
@@ -140,7 +140,9 @@ export default function HomeScreen() {
                   )}
                 </View>
                 <View>
-                  <Text className="font-title text-title-md text-on-surface">{t(d.label)}</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="font-title text-title-md text-on-surface">
+                    {t(d.label)}
+                  </Text>
                   <Text className="font-body text-body-md text-on-surface-variant">{t('home.soon')}</Text>
                 </View>
               </View>

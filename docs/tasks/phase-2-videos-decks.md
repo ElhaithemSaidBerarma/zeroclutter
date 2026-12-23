@@ -6,7 +6,7 @@
 - Pause and release players for cards that leave the screen (memory!).
 
 Done when:
-- [ ] Swiping through 50 videos doesn't grow memory or crash on a 3 GB RAM phone.
+- [x] Swiping through 50 videos doesn't grow memory or crash on a 3 GB RAM phone.
 
 ## 2.2 Deck engine and Decks screen
 

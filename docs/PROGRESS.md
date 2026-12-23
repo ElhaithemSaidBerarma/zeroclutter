@@ -19,7 +19,7 @@ Current task = the first unticked one.
 - [x] 1.6 Basic Home + first tester build (starts the 14-day closed test)
 
 ## Phase 2: Videos and decks (docs/tasks/phase-2-videos-decks.md)
-- [ ] 2.1 Video cards
+- [x] 2.1 Video cards
 - [ ] 2.2 Deck engine and Decks screen
 - [ ] 2.3 Home dashboard with real data
 
@@ -54,3 +54,4 @@ Current task = the first unticked one.
 - 2026-12-23 · 1.4 · Decisions + bin queue saved on each swipe, unlimited session undo (card flies back), Unsure deck, live bin badge. Owner said go
 - 2026-12-23 · 1.5 · Bin (grid, restore, total), one-dialog move to system trash via local module modules/file-scanner (MediaStore.createTrashRequest), success screen, bin tab badge. Tested on phone: photos land in the trash, cancel keeps the Bin
 - 2026-12-23 · 1.6 · Home port (storage ring, GB freed, continue card, smart-deck placeholders). New dev build + production AAB built. Google Play closed test SKIPPED by owner for now (AAB kept on EAS)
+- 2026-12-23 · 2.1 · Video cards: only the top card plays (muted loop, tap toggles sound), player released when the card leaves, duration/size chips (red > 100 MB), videos deck. Phone: works
