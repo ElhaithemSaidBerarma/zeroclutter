@@ -56,7 +56,8 @@
     "ios": "expo run:ios",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate && node scripts/build-migrations.js"
+    "db:generate": "drizzle-kit generate && node scripts/build-migrations.js",
+    "test": "tsx --test src/utils/*.test.ts"
   },
   "private": true
 }

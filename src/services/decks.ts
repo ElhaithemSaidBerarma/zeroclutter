@@ -28,7 +28,17 @@ export type DeckKind = 'media' | 'unsure' | 'files' | 'soon' | 'pro';
 
 export type DeckDef = {
   id: string;
-  label: 'decks.allPhotos' | 'decks.screenshots' | 'decks.bigVideos' | 'decks.whatsapp' | 'decks.unsure' | 'decks.files' | 'decks.audio' | 'decks.duplicates' | 'decks.blurry' | 'decks.docPhotos';
+  label:
+    | 'decks.allPhotos'
+    | 'decks.screenshots'
+    | 'decks.bigVideos'
+    | 'decks.whatsapp'
+    | 'decks.unsure'
+    | 'decks.files'
+    | 'decks.audio'
+    | 'decks.duplicates'
+    | 'decks.blurry'
+    | 'decks.docPhotos';
   icon: IconName;
   tint: string;
   iconColor: ColorToken;
@@ -39,16 +49,98 @@ export type DeckDef = {
 
 /** Order of the Decks screen grid (design: decks, plus All photos and Unsure). */
 export const BUILT_IN_DECKS: DeckDef[] = [
-  { id: 'all', label: 'decks.allPhotos', icon: 'photo_library', tint: 'bg-primary-container', iconColor: 'on-primary-container', bar: 'bg-keep', kind: 'media' },
-  { id: 'screenshots', label: 'decks.screenshots', icon: 'screenshot_monitor', tint: 'bg-primary-container', iconColor: 'on-primary-container', bar: 'bg-keep', kind: 'media' },
-  { id: 'big-videos', label: 'decks.bigVideos', icon: 'videocam', tint: 'bg-delete-container', iconColor: 'on-delete-container', bar: 'bg-delete', kind: 'media' },
-  { id: 'whatsapp', label: 'decks.whatsapp', icon: 'chat', tint: 'bg-primary-container', iconColor: 'on-primary-container', bar: 'bg-keep', kind: 'media' },
-  { id: 'unsure', label: 'decks.unsure', icon: 'question_mark', tint: 'bg-unsure-container', iconColor: 'on-unsure-container', bar: 'bg-unsure', kind: 'unsure' },
-  { id: 'files', label: 'decks.files', icon: 'folder', tint: 'bg-unsure-container', iconColor: 'on-unsure-container', bar: 'bg-unsure', kind: 'files' },
-  { id: 'duplicates', label: 'decks.duplicates', icon: 'content_copy', tint: 'bg-surface-container', iconColor: 'on-surface', bar: 'bg-unsure', kind: 'pro' },
-  { id: 'blurry', label: 'decks.blurry', icon: 'blur_on', tint: 'bg-surface-container', iconColor: 'on-surface', bar: 'bg-unsure', kind: 'pro' },
-  { id: 'audio', label: 'decks.audio', icon: 'music_note', tint: 'bg-primary-container', iconColor: 'on-primary-container', bar: 'bg-keep', kind: 'files', wide: true },
-  { id: 'doc-photos', label: 'decks.docPhotos', icon: 'document_scanner', tint: 'bg-surface-container', iconColor: 'on-surface', bar: 'bg-unsure', kind: 'pro', wide: true },
+  {
+    id: 'all',
+    label: 'decks.allPhotos',
+    icon: 'photo_library',
+    tint: 'bg-primary-container',
+    iconColor: 'on-primary-container',
+    bar: 'bg-keep',
+    kind: 'media',
+  },
+  {
+    id: 'screenshots',
+    label: 'decks.screenshots',
+    icon: 'screenshot_monitor',
+    tint: 'bg-primary-container',
+    iconColor: 'on-primary-container',
+    bar: 'bg-keep',
+    kind: 'media',
+  },
+  {
+    id: 'big-videos',
+    label: 'decks.bigVideos',
+    icon: 'videocam',
+    tint: 'bg-delete-container',
+    iconColor: 'on-delete-container',
+    bar: 'bg-delete',
+    kind: 'media',
+  },
+  {
+    id: 'whatsapp',
+    label: 'decks.whatsapp',
+    icon: 'chat',
+    tint: 'bg-primary-container',
+    iconColor: 'on-primary-container',
+    bar: 'bg-keep',
+    kind: 'media',
+  },
+  {
+    id: 'unsure',
+    label: 'decks.unsure',
+    icon: 'question_mark',
+    tint: 'bg-unsure-container',
+    iconColor: 'on-unsure-container',
+    bar: 'bg-unsure',
+    kind: 'unsure',
+  },
+  {
+    id: 'files',
+    label: 'decks.files',
+    icon: 'folder',
+    tint: 'bg-unsure-container',
+    iconColor: 'on-unsure-container',
+    bar: 'bg-unsure',
+    kind: 'files',
+  },
+  {
+    id: 'duplicates',
+    label: 'decks.duplicates',
+    icon: 'content_copy',
+    tint: 'bg-surface-container',
+    iconColor: 'on-surface',
+    bar: 'bg-unsure',
+    kind: 'pro',
+  },
+  {
+    id: 'blurry',
+    label: 'decks.blurry',
+    icon: 'blur_on',
+    tint: 'bg-surface-container',
+    iconColor: 'on-surface',
+    bar: 'bg-unsure',
+    kind: 'pro',
+  },
+  {
+    id: 'audio',
+    label: 'decks.audio',
+    icon: 'music_note',
+    tint: 'bg-primary-container',
+    iconColor: 'on-primary-container',
+    bar: 'bg-keep',
+    kind: 'files',
+    wide: true,
+  },
+  {
+    id: 'doc-photos',
+    label: 'decks.docPhotos',
+    icon: 'document_scanner',
+    tint: 'bg-surface-container',
+    iconColor: 'on-surface',
+    bar: 'bg-unsure',
+    kind: 'pro',
+    wide: true,
+  },
 ];
 
 const SCREENSHOTS = /screen.?shot/i;
@@ -69,6 +161,7 @@ async function loadWholeDeck(deckId: string): Promise<MediaItem[] | null> {
 
 /** Everything in a deck that needs the whole list up front (album or size sorted decks). */
 async function loadWholeDeckFresh(deckId: string): Promise<MediaItem[] | null> {
+  if (deckId.startsWith('folder:')) return loadFolder(deckId.slice('folder:'.length));
   if (isFilesDeck(deckId)) return loadFiles(fileTypeOfDeck(deckId));
   if (deckId === 'screenshots' || deckId === 'whatsapp') {
     const albums = await findAlbumIds(deckId === 'screenshots' ? SCREENSHOTS : WHATSAPP);
@@ -94,7 +187,15 @@ async function videosBySizeNative(): Promise<MediaItem[] | null> {
     const page = await FileScanner.listMediaBySize('video', offset, 1000);
     for (const v of page.items) {
       rememberSize(v.id, v.size);
-      items.push({ kind: 'video', platformId: v.id, uri: v.uri, createdAt: v.createdAt, width: v.width, height: v.height, durationS: v.durationS });
+      items.push({
+        kind: 'video',
+        platformId: v.id,
+        uri: v.uri,
+        createdAt: v.createdAt,
+        width: v.width,
+        height: v.height,
+        durationS: v.durationS,
+      });
     }
     if (page.items.length < 1000) break;
   }
@@ -115,22 +216,51 @@ const FILE_EXTENSIONS: Record<Exclude<FileType, 'other'>, string[]> = {
   doc: ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'txt', 'csv', 'rtf', 'epub'],
 };
 // Photos and videos have their own decks; the Files deck leaves them out so nothing shows twice.
-const MEDIA_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'bmp', 'dng', 'mp4', 'mkv', 'mov', '3gp', 'webm', 'avi', 'm4v']);
+const MEDIA_EXTENSIONS = new Set([
+  'jpg',
+  'jpeg',
+  'png',
+  'gif',
+  'webp',
+  'heic',
+  'heif',
+  'bmp',
+  'dng',
+  'mp4',
+  'mkv',
+  'mov',
+  '3gp',
+  'webm',
+  'avi',
+  'm4v',
+]);
 
 /** Decks built from files on disk (need All files access): files, files:<type>, audio. */
-export const isFilesDeck = (deckId: string) => deckId === 'files' || deckId.startsWith('files:') || deckId === 'audio';
+export const isFilesDeck = (deckId: string) =>
+  deckId === 'files' || deckId.startsWith('files:') || deckId === 'audio' || deckId.startsWith('folder:');
+
+/** "Swipe this folder" from the storage map (task 3.3): every file in that folder, biggest first. */
+export const folderDeckId = (path: string) => `folder:${path}`;
 export const fileTypeOfDeck = (deckId: string): FileType | undefined =>
   deckId === 'audio' ? 'audio' : FILE_TYPES.find((type) => deckId === `files:${type}`);
 
 export function fileTypeOf(ext: string): FileType {
-  for (const type of ['pdf', 'apk', 'zip', 'doc', 'audio'] as const) if (FILE_EXTENSIONS[type].includes(ext)) return type;
+  for (const type of ['pdf', 'apk', 'zip', 'doc', 'audio'] as const)
+    if (FILE_EXTENSIONS[type].includes(ext)) return type;
   return 'other';
 }
 
 export const extOf = (name: string) => (name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '');
 
 /** A file as a card. platformId is the path (unique per file). */
-export function fileItem(f: { name: string; path: string; size: number; mime: string | null; modified: number; sourceApp: string }): MediaItem {
+export function fileItem(f: {
+  name: string;
+  path: string;
+  size: number;
+  mime: string | null;
+  modified: number;
+  sourceApp: string;
+}): MediaItem {
   return {
     kind: 'file',
     platformId: f.path,
@@ -155,6 +285,12 @@ async function loadFiles(type?: FileType): Promise<MediaItem[]> {
       return type ? fileType === type : fileType !== 'audio'; // audio only in its own deck
     })
     .map(fileItem);
+}
+
+async function loadFolder(path: string): Promise<MediaItem[]> {
+  if (!hasAllFilesAccess()) return [];
+  const { files } = await listFiles([path], { limit: 100_000 });
+  return files.map(fileItem);
 }
 
 export type DeckLoader = {
@@ -288,7 +424,11 @@ async function statsFor(deck: DeckDef, allPhotos: MediaItem[]): Promise<DeckStat
   if (deck.kind !== 'media' && deck.kind !== 'files') return null;
   const all = deck.id === 'all' ? allPhotos : ((await loadWholeDeck(deck.id)) ?? []);
   const decided = decidedSet();
-  return { count: all.length, bytes: await sumSizes(all), reviewed: all.filter((i) => decided.has(i.platformId)).length };
+  return {
+    count: all.length,
+    bytes: await sumSizes(all),
+    reviewed: all.filter((i) => decided.has(i.platformId)).length,
+  };
 }
 
 type StatsListener = (stats: Record<string, DeckStats>, months: MonthDeck[] | null) => void;
@@ -341,7 +481,11 @@ async function runRefresh(): Promise<void> {
 
   // Decode the first cards of each deck ahead of time.
   const decided = decidedSet();
-  const firstOf = (list: MediaItem[]) => list.filter((i) => i.kind !== 'file' && !decided.has(i.platformId)).slice(0, 3).map((i) => i.uri);
+  const firstOf = (list: MediaItem[]) =>
+    list
+      .filter((i) => i.kind !== 'file' && !decided.has(i.platformId))
+      .slice(0, 3)
+      .map((i) => i.uri);
   const lists = [photos, ...[...wholeDeckCache.values()].map((entry) => entry.items)];
   Image.prefetch(lists.flatMap(firstOf)).catch(() => {});
 }

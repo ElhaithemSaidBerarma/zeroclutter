@@ -25,7 +25,7 @@ const TYPE_STYLE: Record<
   zip: { icon: 'folder_zip', pill: 'bg-unsure', pillText: 'on-unsure' },
   doc: { icon: 'description', pill: 'bg-primary', pillText: 'on-primary' },
   audio: { icon: 'music_note', pill: 'bg-primary-container', pillText: 'on-primary-container' },
-  other: { icon: 'insert_drive_file', pill: 'bg-surface-container-high', pillText: 'on-surface' },
+  other: { icon: 'insert_drive_file', pill: 'bg-outline-variant', pillText: 'on-surface' },
 };
 
 const SOURCE_ICON: Record<string, IconName> = {
@@ -153,6 +153,17 @@ function Preview({
   const apk = preview?.kind === 'apk' ? preview : null;
   const zip = preview?.kind === 'archive' ? preview : null;
   const text = preview?.kind === 'text' ? preview.text : null;
+
+  if (preview?.kind === 'image') {
+    return (
+      <View className="-m-5 flex-1">
+        <Image source={{ uri: preview.uri }} contentFit="cover" style={{ flex: 1 }} />
+        <View className="absolute left-5 top-5">
+          <TypePill ext={ext} style={style} />
+        </View>
+      </View>
+    );
+  }
 
   if (pdf) {
     return (

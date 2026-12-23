@@ -148,13 +148,15 @@ export function textPreview(path: string, maxChars = 700): string | null {
 const PDF_EXT = new Set(['pdf']);
 const APK_EXT = new Set(['apk']);
 const ARCHIVE_EXT = new Set(['zip', 'jar', 'rar', '7z', 'tar', 'gz', 'tgz', 'xz']);
+const IMAGE_EXT = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'bmp']);
 const TEXT_EXT = new Set(['txt', 'csv', 'md', 'log', 'json', 'xml', 'srt', 'ini', 'html']);
 
 export type FilePreview =
   | { kind: 'pdf'; uri: string; pages: number }
   | ({ kind: 'apk' } & ApkInfo)
   | { kind: 'archive'; count: number; names: string[] }
-  | { kind: 'text'; text: string };
+  | { kind: 'text'; text: string }
+  | { kind: 'image'; uri: string };
 
 const previews = new Map<string, FilePreview | null>();
 const loading = new Map<string, Promise<FilePreview | null>>();
@@ -178,6 +180,7 @@ async function makePreview(path: string, ext: string): Promise<FilePreview | nul
     else if (ext === 'zip' || ext === 'jar') r = await zipPreview(path);
     return r && { kind: 'archive', ...r };
   }
+  if (IMAGE_EXT.has(ext)) return { kind: 'image', uri: `file://${path}` };
   if (TEXT_EXT.has(ext)) {
     const text = textPreview(path);
     return text ? { kind: 'text', text } : null;

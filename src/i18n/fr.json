@@ -226,5 +226,29 @@
     "play": "Lire",
     "pause": "Pause",
     "seek": "Avancer ou reculer"
+  },
+  "map": {
+    "title": "Où va votre espace",
+    "storage": "Stockage",
+    "usedOf": "{{used}} sur {{total}} utilisés",
+    "scannedNow": "analysé à l’instant",
+    "scannedMinutes": "analysé il y a {{count}} min",
+    "scannedHours": "analysé il y a {{count}} h",
+    "scannedDays": "analysé il y a {{count}} jours",
+    "updating": "mise à jour…",
+    "rescan": "Analyser à nouveau",
+    "scanning": "Analyse… {{count}} fichiers",
+    "scanHint": "Vous pouvez quitter cet écran, l’analyse continue.",
+    "appsSystem": "Apps et système",
+    "appsBody": "Les apps, leurs données et Android lui-même. ZeroClutter ne peut pas y regarder ; videz les données d’une app dans les Paramètres du téléphone.",
+    "filesHere": "Fichiers ici",
+    "hereBody": "Fichiers posés directement dans ce dossier, pas dans un sous-dossier.",
+    "biggest": "Plus gros fichiers",
+    "swipeFolder": "Trier ce dossier",
+    "tapHint": "Touchez un bloc pour voir son contenu",
+    "needAccess": "Autorisez l’accès aux fichiers pour voir où va votre espace",
+    "allow": "Autoriser l’accès",
+    "backHome": "Retour à l’accueil",
+    "up": "Dossier parent"
   }
 }

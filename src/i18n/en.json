@@ -226,5 +226,29 @@
     "play": "Play",
     "pause": "Pause",
     "seek": "Seek"
+  },
+  "map": {
+    "title": "Where your space goes",
+    "storage": "Storage",
+    "usedOf": "{{used}} of {{total}} used",
+    "scannedNow": "scanned just now",
+    "scannedMinutes": "scanned {{count}} min ago",
+    "scannedHours": "scanned {{count}} h ago",
+    "scannedDays": "scanned {{count}} days ago",
+    "updating": "updating…",
+    "rescan": "Scan again",
+    "scanning": "Scanning… {{count}} files",
+    "scanHint": "You can leave this screen, the scan keeps going.",
+    "appsSystem": "Apps & system",
+    "appsBody": "Apps, their data and Android itself. ZeroClutter can’t look inside; clear app data from the phone’s Settings.",
+    "filesHere": "Files here",
+    "hereBody": "Files sitting directly in this folder, not in a subfolder.",
+    "biggest": "Biggest files",
+    "swipeFolder": "Swipe this folder",
+    "tapHint": "Tap a block to see what’s inside",
+    "needAccess": "Allow file access to see where your space goes",
+    "allow": "Allow access",
+    "backHome": "Back to Home",
+    "up": "Up one folder"
   }
 }

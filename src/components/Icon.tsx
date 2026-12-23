@@ -52,6 +52,9 @@ const ICONS = {
   send: { android: 'send', ios: 'paperplane' },
   music_note: { android: 'music_note', ios: 'music.note' },
   mic: { android: 'mic', ios: 'mic' },
+  chevron_right: { android: 'chevron_right', ios: 'chevron.right' },
+  refresh: { android: 'refresh', ios: 'arrow.clockwise' },
+  arrow_back: { android: 'arrow_back', ios: 'arrow.left' },
   local_fire_department: { android: 'local_fire_department', ios: 'flame' },
 } as const;
 
