@@ -45,14 +45,22 @@ const PALETTE: { color: ColorToken; text: ColorToken }[] = [
 const APPS_ID = '#apps';
 const HERE_ID = '#here';
 const RESCAN_AFTER_MS = 24 * 3600_000;
-const MAP_HEIGHT = 260;
+const MAP_HEIGHT = 340;
+/** Folders shown by name; smaller ones share one "Others" block (owner, 2026-12-23). */
+const MAX_BLOCKS = 11;
+const OTHERS_ID = '#others';
 
 export default function MapScreen() {
   const { t } = useTranslation();
   const [tree, setTree] = useState<FolderNode | null>(cachedTree);
   const [scan, setScan] = useState<ScanState>({ running: false, files: 0 });
-  const [path, setPath] = useState<string>(storageRoot);
+  const [path, setPathState] = useState<string>(storageRoot);
   const [selected, setSelected] = useState<string | null>(null);
+  const [showOthers, setShowOthers] = useState(false); // inside the "Others" block of the current folder
+  const setPath = (next: string) => {
+    setPathState(next);
+    setShowOthers(false);
+  };
   const [storage, setStorage] = useState(storageInfo);
   const [allowed, setAllowed] = useState(canScan);
 
@@ -85,13 +93,24 @@ export default function MapScreen() {
 
   const blocks = useMemo<TreemapBlock[]>(() => {
     if (!current) return [];
-    const list: TreemapBlock[] = current.children.map((child, i) => ({
+    const folder = (child: FolderNode, i: number): TreemapBlock => ({
       id: child.path,
       label: child.name,
       bytes: child.bytes,
       color: PALETTE[i % PALETTE.length].color,
       textColor: PALETTE[i % PALETTE.length].text,
-    }));
+    });
+    if (showOthers) return current.children.slice(MAX_BLOCKS, MAX_BLOCKS + 60).map(folder);
+    const rest = current.children.slice(MAX_BLOCKS);
+    const list: TreemapBlock[] = current.children.slice(0, MAX_BLOCKS).map(folder);
+    if (rest.length > 0)
+      list.push({
+        id: OTHERS_ID,
+        label: t('map.others', { count: rest.length }),
+        bytes: rest.reduce((sum, c) => sum + c.bytes, 0),
+        color: 'surface-container',
+        textColor: 'on-surface',
+      });
     if (current.ownBytes > 0 && current.children.length > 0)
       list.push({
         id: HERE_ID,
@@ -112,9 +131,14 @@ export default function MapScreen() {
         });
     }
     return list;
-  }, [current, isRoot, storage.used, t]);
+  }, [current, isRoot, showOthers, storage.used, t]);
 
   const open = async (block: TreemapBlock) => {
+    if (block.id === OTHERS_ID) {
+      setShowOthers(true);
+      setSelected(null);
+      return;
+    }
     if (block.id === APPS_ID || block.id === HERE_ID) {
       setSelected(block.id);
       return;
@@ -147,7 +171,10 @@ export default function MapScreen() {
   }, [current, isRoot, root]);
 
   const goUp = () => {
-    if (isRoot) router.navigate(HOME_ROUTE);
+    if (showOthers) {
+      setShowOthers(false);
+      setSelected(null);
+    } else if (isRoot) router.navigate(HOME_ROUTE);
     else {
       setPath(current!.path.slice(0, current!.path.lastIndexOf('/')) || root);
       setSelected(null);
@@ -171,7 +198,13 @@ export default function MapScreen() {
               className="h-12 w-12 items-center justify-center rounded-full border border-outline-variant/60 bg-surface shadow-sm active:scale-95">
               <Icon name="arrow_back" color="on-surface" mirrorInRTL />
             </Pressable>
-            <Text className="flex-1 font-headline text-headline-lg text-on-background">{t('map.title')}</Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              className="flex-1 font-headline text-headline-lg text-on-background">
+              {t('map.title')}
+            </Text>
           </View>
 
           {allowed && (
@@ -198,12 +231,18 @@ export default function MapScreen() {
                       }}
                       className="min-h-6 justify-center">
                       <Text
-                        className={`font-label text-label-sm ${i === crumbs.length - 1 ? 'text-on-surface' : 'text-primary'}`}>
+                        className={`font-label text-label-sm ${i === crumbs.length - 1 && !showOthers ? 'text-on-surface' : 'text-primary'}`}>
                         {c.name}
                       </Text>
                     </Pressable>
                   </View>
                 ))}
+                {showOthers && (
+                  <View className="flex-row items-center gap-1.5">
+                    <Icon name="chevron_right" color="on-surface-variant" size={16} mirrorInRTL />
+                    <Text className="font-label text-label-sm text-on-surface">{t('map.othersCrumb')}</Text>
+                  </View>
+                )}
               </View>
             </ScrollView>
           )}

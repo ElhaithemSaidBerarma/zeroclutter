@@ -249,6 +249,8 @@
     "needAccess": "Allow file access to see where your space goes",
     "allow": "Allow access",
     "backHome": "Back to Home",
-    "up": "Up one folder"
+    "up": "Up one folder",
+    "others": "Others ({{count}})",
+    "othersCrumb": "Others"
   }
 }

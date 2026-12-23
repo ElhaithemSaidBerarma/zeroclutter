@@ -249,6 +249,8 @@
     "needAccess": "Autorisez l’accès aux fichiers pour voir où va votre espace",
     "allow": "Autoriser l’accès",
     "backHome": "Retour à l’accueil",
-    "up": "Dossier parent"
+    "up": "Dossier parent",
+    "others": "Autres ({{count}})",
+    "othersCrumb": "Autres"
   }
 }
