@@ -22,4 +22,4 @@ Done when:
 - Storage bar, GB freed total, current deck to continue, horizontal deck row with real sizes, streak badge placeholder (Phase 4).
 
 Done when:
-- [ ] Numbers on Home match the Decks screen and the Bin.
+- [x] Numbers on Home match the Decks screen and the Bin.
