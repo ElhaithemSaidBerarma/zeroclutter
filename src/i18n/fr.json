@@ -43,7 +43,10 @@
     "fileScan": "Test du scanner de fichiers",
     "grantFiles": "Écran d’accès aux fichiers",
     "scanFiles": "Analyser Download, Documents, WhatsApp, Telegram",
-    "pickFolder": "Choisir un dossier à la place"
+    "pickFolder": "Choisir un dossier à la place",
+    "proOn": "Pro : activer (test)",
+    "proOff": "Pro : désactiver (test)",
+    "leave1": "Limite : laisser 1 suppression aujourd’hui"
   },
   "errors": {
     "databaseTitle": "Impossible d'ouvrir vos données"
@@ -285,5 +288,32 @@
     "back": "Retour",
     "look": "Apparence",
     "cleaning": "Nettoyage"
+  },
+  "paywall": {
+    "title": "ZeroClutter Pro",
+    "body": "Débloquez tous les paquets intelligents, sans limite.",
+    "limitBody": "Vous avez utilisé les 150 suppressions gratuites du jour. Passez Pro pour l’illimité, ou revenez demain.",
+    "youArePro": "Vous êtes Pro. Merci de soutenir ZeroClutter !",
+    "unlimited": "Suppressions illimitées",
+    "smartDecks": "Doublons, photos floues et documents",
+    "noAds": "Sans publicité",
+    "widget": "Widget de stockage sur l’écran d’accueil",
+    "lifetime": "À vie - un seul paiement",
+    "lifetimeBody": "Payez une fois, Pro pour toujours",
+    "yearly": "Annuel",
+    "yearlyBody": "Annulable à tout moment",
+    "perYear": "{{price}}/an",
+    "bestValue": "Meilleure offre",
+    "continueLifetime": "Continuer avec À vie",
+    "continueYearly": "Continuer avec Annuel",
+    "restore": "Restaurer l’achat",
+    "notNow": "Pas maintenant",
+    "close": "Fermer",
+    "soonTitle": "Bientôt disponible",
+    "soonBody": "L’achat de Pro arrivera dans une prochaine mise à jour.",
+    "failedTitle": "Échec de l’achat",
+    "failedBody": "Rien n’a été facturé. Réessayez.",
+    "dailyLimit": "Limite du jour atteinte · Passer Pro",
+    "deleteLeft": "Supprimer {{count}} aujourd’hui (limite du jour)"
   }
 }

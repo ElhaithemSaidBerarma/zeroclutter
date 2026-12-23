@@ -43,7 +43,10 @@
     "fileScan": "File scanner test",
     "grantFiles": "All files access screen",
     "scanFiles": "Scan Download, Documents, WhatsApp, Telegram",
-    "pickFolder": "Pick a folder instead"
+    "pickFolder": "Pick a folder instead",
+    "proOn": "Pro: turn on (test)",
+    "proOff": "Pro: turn off (test)",
+    "leave1": "Free limit: leave 1 delete today"
   },
   "errors": {
     "databaseTitle": "Couldn't open your data"
@@ -285,5 +288,32 @@
     "back": "Back",
     "look": "Look",
     "cleaning": "Cleaning"
+  },
+  "paywall": {
+    "title": "ZeroClutter Pro",
+    "body": "Unlock every smart deck with zero limits.",
+    "limitBody": "You’ve used today’s 150 free deletes. Go Pro for unlimited, or come back tomorrow.",
+    "youArePro": "You’re Pro. Thanks for supporting ZeroClutter!",
+    "unlimited": "Unlimited daily deletes",
+    "smartDecks": "Duplicates, Blurry & Doc photos",
+    "noAds": "No ads",
+    "widget": "Home screen storage widget",
+    "lifetime": "Lifetime - one payment",
+    "lifetimeBody": "Pay once, own Pro forever",
+    "yearly": "Yearly",
+    "yearlyBody": "Cancel anytime",
+    "perYear": "{{price}}/yr",
+    "bestValue": "Best value",
+    "continueLifetime": "Continue with Lifetime",
+    "continueYearly": "Continue with Yearly",
+    "restore": "Restore purchase",
+    "notNow": "Not now",
+    "close": "Close",
+    "soonTitle": "Coming soon",
+    "soonBody": "Buying Pro will be available in a coming update.",
+    "failedTitle": "Purchase failed",
+    "failedBody": "Nothing was charged. Please try again.",
+    "dailyLimit": "Daily limit reached · Go Pro",
+    "deleteLeft": "Delete {{count}} today (daily limit)"
   }
 }

@@ -10,6 +10,7 @@ import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
 import { getBinItems, markDeleted, restoreFromBin, type BinItem } from '@/db/queries/bin';
 import { isSkipTrash } from '@/db/queries/settings';
+import { deletesLeftToday, recordDeletes } from '@/services/pro';
 import { extOf, fileTypeOf } from '@/services/decks';
 import { trashItems, type DeleteResult } from '@/services/deleter';
 import { cachedPreview, loadPreview, type FilePreview } from '@/services/files';
@@ -26,6 +27,7 @@ export default function BinScreen() {
   const [binItems, setBinItems] = useState<BinItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [skipTrash, setSkipTrashState] = useState(isSkipTrash);
+  const [left, setLeft] = useState(deletesLeftToday); // free plan: 150 a day (task 4.1)
   const [notice, setNotice] = useState<Notice>(null);
 
   const reload = useCallback(() => setBinItems(getBinItems()), []);
@@ -34,6 +36,7 @@ export default function BinScreen() {
       reload();
       setNotice(null);
       setSkipTrashState(isSkipTrash());
+      setLeft(deletesLeftToday());
     }, [reload]),
   );
 
@@ -45,12 +48,18 @@ export default function BinScreen() {
   };
 
   const deleteAll = async () => {
+    if (left <= 0) {
+      router.push({ pathname: '/paywall', params: { reason: 'limit' } });
+      return;
+    }
+    // Over today's limit: the biggest items go first, the rest stay in the Bin for tomorrow.
+    const batch =
+      left >= binItems.length ? binItems : [...binItems].sort((a, b) => b.sizeBytes - a.sizeBytes).slice(0, left);
     // Files may not have a system dialog (APK, PDF...), so the app asks itself.
-    const fileCount = binItems.filter((i) => i.source === 'file').length;
+    const fileCount = batch.filter((i) => i.source === 'file').length;
     if (fileCount > 0 && !(await confirmFiles(fileCount, skipTrash))) return;
     setBusy(true);
     setNotice(null);
-    const batch = binItems;
     const { result, removed } = await trashItems(batch);
     setBusy(false);
     if (result !== 'deleted') {
@@ -58,6 +67,7 @@ export default function BinScreen() {
       return;
     }
     markDeleted(removed); // anything not removed stays in the bin
+    recordDeletes(removed.length);
     const count = (source: BinItem['source']) => removed.filter((i) => i.source === source).length;
     const bytes = removed.reduce((sum, i) => sum + i.sizeBytes, 0);
     router.push({
@@ -109,7 +119,13 @@ export default function BinScreen() {
           {notice && <Text className="text-center font-body text-body-md text-delete">{t(`bin.${notice}`)}</Text>}
           {/* "Skip the trash" (task 3.5) changes the wording: nothing can be restored then. */}
           <DeleteButton
-            label={t(skipTrash ? 'bin.deleteForGoodCount' : 'bin.deleteCount', { count: binItems.length })}
+            label={
+              left <= 0
+                ? t('paywall.dailyLimit')
+                : left < binItems.length
+                  ? t('paywall.deleteLeft', { count: left })
+                  : t(skipTrash ? 'bin.deleteForGoodCount' : 'bin.deleteCount', { count: binItems.length })
+            }
             disabled={busy}
             onPress={deleteAll}
           />

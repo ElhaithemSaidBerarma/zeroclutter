@@ -2,7 +2,7 @@ import { Link, router, useFocusEffect, type Href } from 'expo-router';
 import i18n from 'i18next';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, ToastAndroid, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
@@ -13,6 +13,7 @@ import { ONBOARDING_ROUTE } from '@/constants/routes';
 import { countDecidedInRange, totalBytesFreed } from '@/db/queries/decks';
 import { BUILT_IN_DECKS, cachedDeckStats, refreshDeckStats, type DeckDef, type DeckStats } from '@/services/decks';
 import { countMedia, deckRange, getMediaAccess, monthKey, storageInfo } from '@/services/media';
+import { devSetLeft, setPro } from '@/services/pro';
 import { formatBytes } from '@/utils/format';
 
 // Links to unfinished or test screens. Only in development builds (__DEV__), never for testers.
@@ -114,7 +115,9 @@ export default function HomeScreen() {
 
         <View className="items-center gap-4 rounded-xl border border-outline-variant/50 bg-surface p-5 shadow-md">
           <ProgressRing progress={usedShare} size={176} stroke={14}>
-            <Text className="w-full text-center font-label text-label-sm text-on-surface-variant">{t('home.youFreed')}</Text>
+            <Text className="w-full text-center font-label text-label-sm text-on-surface-variant">
+              {t('home.youFreed')}
+            </Text>
             {/* Full width + text-center: Android sometimes measured the big number too narrow and it sat left. */}
             <Text
               numberOfLines={1}
@@ -189,6 +192,24 @@ export default function HomeScreen() {
                   <Text className="font-title text-title-md text-on-surface">{t(label)}</Text>
                 </Pressable>
               </Link>
+            ))}
+            {/* Task 4.1 test switches: no store account yet, so Pro and the limit are set by hand. */}
+            {(
+              [
+                ['dev.proOn', () => setPro(true)],
+                ['dev.proOff', () => setPro(false)],
+                ['dev.leave1', () => devSetLeft(1)],
+              ] as const
+            ).map(([label, action]) => (
+              <Pressable
+                key={label}
+                onPress={() => {
+                  action();
+                  ToastAndroid.show(t(label), ToastAndroid.SHORT);
+                }}
+                className="min-h-12 justify-center rounded-xl border border-outline-variant bg-surface px-gutter-lg">
+                <Text className="font-title text-title-md text-on-surface">{t(label)}</Text>
+              </Pressable>
             ))}
           </View>
         )}

@@ -1,8 +1,155 @@
+// Ported from design/theme-1-original/.../paywall/code.html. Prices follow D8 ($9.99 lifetime,
+// $14.99/year; the mockup's $24.99 is outdated). Opened from Pro decks and when the free daily delete
+// limit is reached (?reason=limit). Buying needs RevenueCat, which waits for the Play developer account.
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ScreenPlaceholder } from '@/components/ScreenPlaceholder';
+import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
+import { Text } from '@/components/Text';
+import { isPro, PLAN_PRICES, purchase, restorePurchases, type ProPlan, type PurchaseResult } from '@/services/pro';
+
+const BENEFITS = ['paywall.unlimited', 'paywall.smartDecks', 'paywall.noAds', 'paywall.widget'] as const;
 
 export default function PaywallScreen() {
   const { t } = useTranslation();
-  return <ScreenPlaceholder title={t('screens.paywall')} />;
+  const { reason } = useLocalSearchParams<{ reason?: string }>();
+  const [plan, setPlan] = useState<ProPlan>('lifetime');
+  const [busy, setBusy] = useState(false);
+  const pro = isPro();
+
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  const report = (result: PurchaseResult) => {
+    if (result === 'purchased') close();
+    else if (result === 'unavailable') Alert.alert(t('paywall.soonTitle'), t('paywall.soonBody'));
+    else if (result === 'failed') Alert.alert(t('paywall.failedTitle'), t('paywall.failedBody'));
+  };
+
+  const run = async (action: () => Promise<PurchaseResult>) => {
+    setBusy(true);
+    const result = await action();
+    setBusy(false);
+    report(result);
+  };
+
+  return (
+    <SafeAreaView className="flex-1 bg-background">
+      <ScrollView contentContainerClassName="min-h-full justify-between gap-6 px-page-margin py-6">
+        <View className="flex-row justify-end">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('paywall.close')}
+            onPress={close}
+            className="h-12 w-12 items-center justify-center rounded-full border border-outline-variant/60 bg-surface shadow-sm active:scale-95">
+            <Icon name="close" color="on-surface" />
+          </Pressable>
+        </View>
+
+        <View className="flex-1 justify-center gap-6">
+          <View className="items-center gap-2">
+            <View className="h-16 w-16 items-center justify-center rounded-full bg-unsure shadow-md">
+              <Icon name="workspace_premium" color="on-unsure" size={34} />
+            </View>
+            <Text className="text-center font-display text-display-lg-mobile text-on-background">
+              {t('paywall.title')}
+            </Text>
+            <Text className="text-center font-body text-body-md text-on-surface-variant">
+              {t(pro ? 'paywall.youArePro' : reason === 'limit' ? 'paywall.limitBody' : 'paywall.body')}
+            </Text>
+          </View>
+
+          <View className="gap-3 rounded-xl border border-outline-variant/50 bg-surface p-5 shadow-md">
+            {BENEFITS.map((key) => (
+              <View key={key} className="flex-row items-center gap-3">
+                <Icon name="check_circle" color="primary" />
+                <Text className="flex-1 font-title text-title-md text-on-surface">{t(key)}</Text>
+              </View>
+            ))}
+          </View>
+
+          {!pro && (
+            <View accessibilityRole="radiogroup" className="gap-3">
+              <PlanCard
+                selected={plan === 'lifetime'}
+                onPress={() => setPlan('lifetime')}
+                title={t('paywall.lifetime')}
+                subtitle={t('paywall.lifetimeBody')}
+                price={PLAN_PRICES.lifetime}
+                badge={t('paywall.bestValue')}
+              />
+              <PlanCard
+                selected={plan === 'yearly'}
+                onPress={() => setPlan('yearly')}
+                title={t('paywall.yearly')}
+                subtitle={t('paywall.yearlyBody')}
+                price={t('paywall.perYear', { price: PLAN_PRICES.yearly })}
+              />
+            </View>
+          )}
+        </View>
+
+        <View className="gap-3 pb-2">
+          {!pro && (
+            <Button
+              label={t(plan === 'lifetime' ? 'paywall.continueLifetime' : 'paywall.continueYearly')}
+              disabled={busy}
+              onPress={() => void run(() => purchase(plan))}
+            />
+          )}
+          <View className="flex-row items-center justify-center gap-6">
+            <Pressable
+              disabled={busy}
+              onPress={() => void run(restorePurchases)}
+              className="min-h-12 justify-center px-2">
+              <Text className="font-label text-label-sm text-on-surface-variant">{t('paywall.restore')}</Text>
+            </Pressable>
+            <Pressable onPress={close} className="min-h-12 justify-center px-2">
+              <Text className="font-label text-label-sm text-on-surface-variant">{t('paywall.notNow')}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function PlanCard({
+  selected,
+  onPress,
+  title,
+  subtitle,
+  price,
+  badge,
+}: {
+  selected: boolean;
+  onPress: () => void;
+  title: string;
+  subtitle: string;
+  price: string;
+  badge?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      className={`min-h-12 flex-row items-center justify-between gap-3 rounded-xl bg-surface p-5 ${
+        selected ? 'border-2 border-keep shadow-md' : 'border border-outline-variant shadow-sm'
+      }`}>
+      {!!badge && (
+        <View className="absolute -top-3 start-5 rounded-full bg-keep px-3 py-0.5 shadow-sm">
+          <Text className="font-label text-label-sm text-on-keep">{badge}</Text>
+        </View>
+      )}
+      <View className="flex-1 gap-0.5">
+        <Text className="font-title text-title-lg text-on-surface">{title}</Text>
+        <Text className="font-body text-body-md text-on-surface-variant">{subtitle}</Text>
+      </View>
+      <Text className="font-headline text-headline-md text-on-surface">{price}</Text>
+    </Pressable>
+  );
 }

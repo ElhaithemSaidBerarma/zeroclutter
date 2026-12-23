@@ -7,7 +7,10 @@
 - Free limit: 150 deletes per day (counter in settings, resets at local midnight). When reached: show paywall with option to watch a rewarded ad (+150).
 - Owner creates the products in Play Console and RevenueCat; you give exact step-by-step instructions.
 
+Status (2026-12-23): paywall, daily limit, offline Pro flag and dev switches are built. **Blocked:** the owner has no Google Play developer account yet ($25), so RevenueCat / react-native-purchases are not added. Connect them before launch (publishing needs the account anyway); only `src/services/pro.ts` changes.
+
 Done when:
+- [x] Paywall ported; 150 deletes/day counted on real deletes, reset at local midnight; limit opens the paywall
 - [ ] A test purchase with a Play license tester unlocks Pro, and Restore works after reinstall.
 
 ## 4.2 Rewarded ads
