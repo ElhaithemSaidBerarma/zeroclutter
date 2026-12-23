@@ -37,7 +37,8 @@
     "testCard": "Carte {{n}}",
     "allDone": "Les 100 cartes sont faites",
     "swipeMonth": "Glisser : ce mois-ci",
-    "firstCard": "Première carte en {{ms}} ms"
+    "firstCard": "Première carte en {{ms}} ms",
+    "swipeUnsure": "Glisser : paquet « pas sûr »"
   },
   "errors": {
     "databaseTitle": "Impossible d'ouvrir vos données"

@@ -1,6 +1,6 @@
-import { and, count, eq, gte, lt } from 'drizzle-orm';
+import { and, count, desc, eq, gte, lt } from 'drizzle-orm';
 
-import type { DeckRange } from '@/services/media';
+import type { DeckRange, Photo } from '@/services/media';
 
 import { db } from '../client';
 import { decisions, items, pendingDeletes, type Item } from '../schema';
@@ -33,4 +33,20 @@ export function countDecidedInRange(source: Item['source'], range: DeckRange): n
 /** Items waiting in the bin. */
 export function binCount(): number {
   return db.select({ n: count() }).from(pendingDeletes).where(eq(pendingDeletes.status, 'queued')).get()?.n ?? 0;
+}
+
+/** Photos marked "unsure", newest first: the Unsure deck (task 1.4). */
+export function unsurePhotos(): Photo[] {
+  const rows = db
+    .select({ platformId: items.platformId, path: items.path, createdAt: items.createdAt, width: items.width, height: items.height })
+    .from(items)
+    .innerJoin(decisions, eq(decisions.itemId, items.id))
+    .where(and(eq(items.source, 'photo'), eq(decisions.decision, 'unsure')))
+    .orderBy(desc(items.createdAt))
+    .all();
+  return rows.flatMap((r) =>
+    r.platformId && r.path
+      ? [{ platformId: r.platformId, uri: r.path, createdAt: r.createdAt?.getTime() ?? 0, width: r.width ?? 0, height: r.height ?? 0 }]
+      : [],
+  );
 }

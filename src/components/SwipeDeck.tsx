@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { I18nManager, Pressable, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
@@ -27,6 +27,11 @@ const VISIBLE = 3; // never render more than 3 cards (plus ones still flying off
 
 type Fly = (decision: SwipeDecision) => void;
 
+export type SwipeDeckHandle = {
+  /** Bring the last decided card back on top, flying in from where it left (task 1.4). */
+  undo: (decision: SwipeDecision) => void;
+};
+
 type SwipeDeckProps<T> = {
   items: readonly T[];
   getKey: (item: T) => string | number;
@@ -37,20 +42,25 @@ type SwipeDeckProps<T> = {
   leftHanded?: boolean;
   /** Shown when every card is decided. */
   empty?: ReactNode;
+  ref?: Ref<SwipeDeckHandle>;
 };
 
 /**
  * Tinder-style card stack (task 1.2). Right = keep, left = delete, up = unsure (swapped left/right when
  * left-handed). All motion runs on the UI thread; React only learns about a decision once.
  */
-export function SwipeDeck<T>({ items, getKey, renderCard, onDecision, onTap, leftHanded = false, empty }: SwipeDeckProps<T>) {
+export function SwipeDeck<T>({ items, getKey, renderCard, onDecision, onTap, leftHanded = false, empty, ref }: SwipeDeckProps<T>) {
   const [index, setIndex] = useState(0);
+  // Mirrors `index` so quick swipes/undos in a row never read a stale value.
+  const indexRef = useRef(0);
+  const [returning, setReturning] = useState<{ key: string | number; decision: SwipeDecision; id: number } | null>(null);
   const [leaving, setLeaving] = useState<T[]>([]);
   const topFly = useRef<Fly | null>(null);
 
   const decide = useCallback(
     (item: T, decision: SwipeDecision) => {
-      setIndex((i) => i + 1);
+      indexRef.current += 1;
+      setIndex(indexRef.current);
       setLeaving((list) => [...list, item]);
       decisionHaptic();
       onDecision(item, decision);
@@ -58,6 +68,23 @@ export function SwipeDeck<T>({ items, getKey, renderCard, onDecision, onTap, lef
     [onDecision],
   );
   const gone = useCallback((item: T) => setLeaving((list) => list.filter((x) => x !== item)), []);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      undo: (decision) => {
+        const i = indexRef.current;
+        if (i === 0) return;
+        const item = items[i - 1];
+        indexRef.current = i - 1;
+        setIndex(i - 1);
+        // If it is still flying off, the same component turns around; otherwise it mounts off-screen.
+        setLeaving((list) => list.filter((x) => x !== item));
+        setReturning((r) => ({ key: getKey(item), decision, id: (r?.id ?? 0) + 1 }));
+      },
+    }),
+    [items, getKey],
+  );
 
   const visible = items.slice(index, index + VISIBLE);
   const done = index >= items.length;
@@ -72,7 +99,8 @@ export function SwipeDeck<T>({ items, getKey, renderCard, onDecision, onTap, lef
           onDecide={(d) => decide(item, d)}
           onGone={() => gone(item)}
           onTap={onTap ? () => onTap(item) : undefined}
-          register={depth === 0 ? (fly) => (topFly.current = fly) : undefined}>
+          register={depth === 0 ? (fly) => (topFly.current = fly) : undefined}
+          enter={depth === 0 && returning?.key === getKey(item) ? returning : undefined}>
           {renderCard(item)}
         </SwipeCard>
       ))
@@ -120,16 +148,24 @@ type SwipeCardProps = {
   onGone: () => void;
   onTap?: () => void;
   register?: (fly: Fly) => void;
+  /** Set when this card comes back through undo: where it flies in from. */
+  enter?: { decision: SwipeDecision; id: number };
   children: ReactNode;
 };
 
-function SwipeCard({ depth, leftHanded, onDecide, onGone, onTap, register, children }: SwipeCardProps) {
+function SwipeCard({ depth, leftHanded, onDecide, onGone, onTap, register, enter, children }: SwipeCardProps) {
   const { t } = useTranslation();
   const { width, height } = useWindowDimensions();
   const isTop = depth === 0;
 
-  const tx = useSharedValue(0);
-  const ty = useSharedValue(0);
+  // Off-screen spot for a decision: where a card flies to, and where an undone card comes back from.
+  const offscreen = (decision: SwipeDecision) =>
+    decision === 'unsure'
+      ? { x: 0, y: -height * 1.2 }
+      : { x: ((decision === 'keep') !== leftHanded ? 1 : -1) * width * 1.5, y: 0 };
+  const start = enter ? offscreen(enter.decision) : { x: 0, y: 0 };
+  const tx = useSharedValue(start.x);
+  const ty = useSharedValue(start.y);
   // 0 = in front, 1 = peeking behind. Cards 2 and 3 sit in the same spot, so only one edge peeks.
   const pos = useSharedValue(Math.min(Math.max(depth, 0), 1));
   const decided = useSharedValue(false);
@@ -166,6 +202,15 @@ function SwipeCard({ depth, leftHanded, onDecide, onGone, onTap, register, child
     },
     [decided, decideJS, goneJS, height, leftHanded, tx, ty, width],
   );
+
+  useEffect(() => {
+    if (!enter) return;
+    decided.value = false;
+    tx.value = withSpring(0, SPRING);
+    ty.value = withSpring(0, SPRING);
+    // Run once per undo (enter.id), not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enter?.id]);
 
   useEffect(() => {
     if (register) register((decision) => scheduleOnUI(fly, decision, 0, 0));

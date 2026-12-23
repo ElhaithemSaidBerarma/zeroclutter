@@ -13,6 +13,7 @@ const DEV_LINKS = [
   ['/permission', 'screens.permission'],
   [{ pathname: '/swipe/[deckId]', params: { deckId: 'all' } }, 'screens.swipe'],
   [{ pathname: '/swipe/[deckId]', params: { deckId: `month:${monthKey(Date.now())}` } }, 'dev.swipeMonth'],
+  [{ pathname: '/swipe/[deckId]', params: { deckId: 'unsure' } }, 'dev.swipeUnsure'],
   ['/success', 'screens.success'],
   ['/stats', 'screens.stats'],
   ['/paywall', 'screens.paywall'],

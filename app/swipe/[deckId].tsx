@@ -7,9 +7,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Image } from '@/components/Image';
-import { SwipeDeck, type SwipeDecision } from '@/components/SwipeDeck';
+import { SwipeDeck, type SwipeDeckHandle, type SwipeDecision } from '@/components/SwipeDeck';
 import { Text } from '@/components/Text';
-import { binCount, countDecidedInRange, decidedPlatformIds } from '@/db/queries/decks';
+import { getDecision, recordDecision, undoDecision } from '@/db/queries/decisions';
+import { binCount, countDecidedInRange, decidedPlatformIds, unsurePhotos } from '@/db/queries/decks';
+import { upsertItem } from '@/db/queries/items';
 import { isLeftHanded } from '@/db/queries/settings';
 import { deckRange, fileSize, getMediaAccess, loadPhotoPage, type Photo } from '@/services/media';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -20,12 +22,16 @@ const PREFETCH_LEFT = 30;
 
 type Status = 'loading' | 'ready' | 'error';
 
-// Port of swipe_photo (theme-1-original). Deck ids: 'all' and 'month:YYYY-MM' (task 1.3).
+/** One swipe of this session, for undo. `previous` is the decision it replaced (Unsure deck), if any. */
+type UndoEntry = { itemId: number; decision: SwipeDecision; previous: SwipeDecision | null };
+
+// Port of swipe_photo (theme-1-original). Deck ids: 'all', 'month:YYYY-MM' (task 1.3) and 'unsure' (1.4).
 export default function SwipeScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { deckId = 'all' } = useLocalSearchParams<{ deckId: string }>();
-  const range = useMemo(() => deckRange(deckId), [deckId]);
+  const isUnsureDeck = deckId === 'unsure';
+  const range = useMemo(() => (isUnsureDeck ? null : deckRange(deckId)), [deckId, isUnsureDeck]);
 
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [status, setStatus] = useState<Status>('loading');
@@ -34,7 +40,9 @@ export default function SwipeScreen() {
   const [preview, setPreview] = useState<Photo | null>(null);
   const [firstCardMs, setFirstCardMs] = useState<number | null>(null);
   const [leftHanded] = useState(isLeftHanded);
-  const [bin] = useState(binCount); // live count comes with decisions (task 1.4)
+  const [bin, setBin] = useState(binCount);
+  const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
+  const deck = useRef<SwipeDeckHandle>(null);
 
   const paging = useRef({ after: undefined as string | undefined, hasNext: true, busy: false });
   const decided = useRef<Set<string>>(new Set());
@@ -73,26 +81,58 @@ export default function SwipeScreen() {
         router.replace('/permission');
         return;
       }
-      if (range) {
-        decided.current = decidedPlatformIds('photo');
-        decidedBefore.current = countDecidedInRange('photo', range);
+      if (isUnsureDeck) {
+        const list = unsurePhotos();
+        paging.current.hasNext = false;
+        setPhotos(list);
+        setTotal(list.length);
+        setStatus('ready');
+      } else {
+        if (range) {
+          decided.current = decidedPlatformIds('photo');
+          decidedBefore.current = countDecidedInRange('photo', range);
+        }
+        await loadMore();
       }
-      await loadMore();
       if (!cancelled) setFirstCardMs(Date.now() - started);
     })();
     return () => {
       cancelled = true;
     };
-  }, [range, loadMore]);
+  }, [range, loadMore, isUnsureDeck]);
 
   useEffect(() => {
     if (status === 'ready' && photos.length - reviewed < PREFETCH_LEFT) loadMore();
   }, [status, photos.length, reviewed, loadMore]);
 
-  const onDecision = useCallback((_photo: Photo, _decision: SwipeDecision) => {
-    // Saving the decision (and the bin) is task 1.4.
+  // Saved right away, so closing the app loses nothing. A delete only queues the photo in the bin.
+  const onDecision = useCallback((photo: Photo, decision: SwipeDecision) => {
+    const itemId = upsertItem({
+      source: 'photo',
+      platformId: photo.platformId,
+      path: photo.uri,
+      sizeBytes: fileSize(photo.uri) ?? 0,
+      createdAt: new Date(photo.createdAt),
+      width: photo.width,
+      height: photo.height,
+    });
+    const previous = getDecision(itemId);
+    recordDecision(itemId, decision);
+    setUndoStack((stack) => [...stack, { itemId, decision, previous }]);
+    setBin(binCount());
     setReviewed((n) => n + 1);
   }, []);
+
+  const undo = () => {
+    const last = undoStack.at(-1);
+    if (!last) return;
+    if (last.previous) recordDecision(last.itemId, last.previous);
+    else undoDecision(last.itemId);
+    setUndoStack((stack) => stack.slice(0, -1));
+    setBin(binCount());
+    setReviewed((n) => n - 1);
+    deck.current?.undo(last.decision);
+  };
 
   const retry = () => {
     setStatus('loading');
@@ -105,12 +145,14 @@ export default function SwipeScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background px-page-margin py-5">
       <View className="mb-4 flex-row items-center justify-between gap-2">
-        {/* Undo works from task 1.4. */}
         <Pressable
-          disabled
+          disabled={undoStack.length === 0}
+          onPress={undo}
           accessibilityRole="button"
           accessibilityLabel={t('swipe.undo')}
-          className="h-12 w-12 items-center justify-center rounded-full border border-outline-variant/60 bg-surface opacity-40 shadow-sm">
+          className={`h-12 w-12 items-center justify-center rounded-full border border-outline-variant/60 bg-surface shadow-sm active:scale-95 ${
+            undoStack.length === 0 ? 'opacity-40' : ''
+          }`}>
           <Icon name="undo" color="on-surface" size={24} mirrorInRTL />
         </Pressable>
         <View className="rounded-full border border-outline-variant/60 bg-surface px-4 py-2 shadow-sm">
@@ -152,6 +194,7 @@ export default function SwipeScreen() {
 
       {status === 'ready' && (
         <SwipeDeck
+          ref={deck}
           items={photos}
           getKey={(p) => p.platformId}
           leftHanded={leftHanded}

@@ -37,7 +37,8 @@
     "testCard": "Card {{n}}",
     "allDone": "All 100 cards done",
     "swipeMonth": "Swipe: this month",
-    "firstCard": "First card in {{ms}} ms"
+    "firstCard": "First card in {{ms}} ms",
+    "swipeUnsure": "Swipe: unsure deck"
   },
   "errors": {
     "databaseTitle": "Couldn't open your data"

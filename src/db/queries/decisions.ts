@@ -31,3 +31,8 @@ export function undoDecision(itemId: number): void {
     tx.delete(pendingDeletes).where(eq(pendingDeletes.itemId, itemId)).run();
   });
 }
+
+/** The current decision for an item, or null if it was never decided. */
+export function getDecision(itemId: number): DecisionValue | null {
+  return db.select({ d: decisions.decision }).from(decisions).where(eq(decisions.itemId, itemId)).get()?.d ?? null;
+}
