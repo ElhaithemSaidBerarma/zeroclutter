@@ -5,7 +5,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, Pressable, ScrollView, View } from 'react-native';
+import { BackHandler, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -15,9 +15,18 @@ import { InfinityLoader } from '@/components/InfinityLoader';
 import { Text } from '@/components/Text';
 import { Treemap, type TreemapBlock } from '@/components/Treemap';
 import { HOME_ROUTE } from '@/constants/routes';
-import { extOf, fileTypeOf, folderDeckId } from '@/services/decks';
+import { extOf, fileTypeOf, folderDeckId, monthLabel } from '@/services/decks';
 import { listFiles } from '@/services/files';
-import { storageInfo } from '@/services/media';
+import { getMediaAccess, storageInfo } from '@/services/media';
+import { sizeOf } from '@/services/sizeCache';
+import {
+  biggestItems,
+  buildMediaTree,
+  cachedMediaTree,
+  MEDIA_ROOT,
+  mediaTreeAge,
+  type MediaNode,
+} from '@/services/storageMapMedia';
 import {
   cachedTree,
   canScan,
@@ -31,7 +40,7 @@ import {
   type ScanState,
 } from '@/services/storageMap';
 import type { ColorToken } from '@/theme/tokens';
-import { formatBytes } from '@/utils/format';
+import { formatBytes, formatDate } from '@/utils/format';
 
 import type { ScannedFile } from '../../modules/file-scanner';
 
@@ -42,6 +51,8 @@ const PALETTE: { color: ColorToken; text: ColorToken }[] = [
   { color: 'lavender', text: 'on-lavender' },
   { color: 'delete', text: 'on-delete' },
 ];
+/** iPhone shows the photo library only (task 3.4). */
+const IOS = Platform.OS === 'ios';
 const APPS_ID = '#apps';
 const HERE_ID = '#here';
 const RESCAN_AFTER_MS = 24 * 3600_000;
@@ -52,9 +63,9 @@ const OTHERS_ID = '#others';
 
 export default function MapScreen() {
   const { t } = useTranslation();
-  const [tree, setTree] = useState<FolderNode | null>(cachedTree);
+  const [tree, setTree] = useState<FolderNode | null>(() => (IOS ? cachedMediaTree() : cachedTree()));
   const [scan, setScan] = useState<ScanState>({ running: false, files: 0 });
-  const [path, setPathState] = useState<string>(storageRoot);
+  const [path, setPathState] = useState<string>(() => (IOS ? MEDIA_ROOT : storageRoot()));
   const [selected, setSelected] = useState<string | null>(null);
   const [showOthers, setShowOthers] = useState(false); // inside the "Others" block of the current folder
   const setPath = (next: string) => {
@@ -62,7 +73,7 @@ export default function MapScreen() {
     setShowOthers(false);
   };
   const [storage, setStorage] = useState(storageInfo);
-  const [allowed, setAllowed] = useState(canScan);
+  const [allowed, setAllowed] = useState(() => (IOS ? cachedMediaTree() !== null : canScan()));
 
   // Live progress; when a scan ends, read the new sizes.
   useEffect(
@@ -78,6 +89,26 @@ export default function MapScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      if (IOS) {
+        // iPhone (task 3.4): photo library only, rebuilt at most once an hour.
+        let alive = true;
+        getMediaAccess().then(async (access) => {
+          const ok = access === 'all' || access === 'limited';
+          if (!alive) return;
+          setAllowed(ok);
+          const age = mediaTreeAge();
+          if (!ok || (age && Date.now() - age < 3600_000)) return;
+          setScan({ running: true, files: 0 });
+          const fresh = await buildMediaTree((done) => alive && setScan({ running: true, files: done }));
+          if (alive) {
+            setTree(fresh);
+            setScan({ running: false, files: fresh.fileCount });
+          }
+        });
+        return () => {
+          alive = false;
+        };
+      }
       const ok = canScan();
       setAllowed(ok);
       setStorage(storageInfo());
@@ -87,7 +118,24 @@ export default function MapScreen() {
     }, []),
   );
 
-  const root = storageRoot();
+  const rebuildMedia = async () => {
+    setScan({ running: true, files: 0 });
+    const fresh = await buildMediaTree((done) => setScan({ running: true, files: done }));
+    setTree(fresh);
+    setScan({ running: false, files: fresh.fileCount });
+  };
+
+  const root = IOS ? MEDIA_ROOT : storageRoot();
+  /** iPhone groups are keys (photos, 2026-12); folders show their real name. */
+  const nameOf = useCallback(
+    (node: { name: string }) =>
+      !IOS
+        ? node.name
+        : /^\d{4}-\d{2}$/.test(node.name)
+          ? monthLabel(node.name)
+          : t(`map.ios.${node.name as 'photos' | 'videos' | 'screenshots'}`),
+    [t],
+  );
   const current = findNode(tree, path) ?? tree;
   const isRoot = !current || current.path === root;
 
@@ -95,7 +143,7 @@ export default function MapScreen() {
     if (!current) return [];
     const folder = (child: FolderNode, i: number): TreemapBlock => ({
       id: child.path,
-      label: child.name,
+      label: nameOf(child),
       bytes: child.bytes,
       color: PALETTE[i % PALETTE.length].color,
       textColor: PALETTE[i % PALETTE.length].text,
@@ -119,7 +167,7 @@ export default function MapScreen() {
         color: 'surface-container',
         textColor: 'on-surface',
       });
-    if (isRoot) {
+    if (isRoot && !IOS) {
       const apps = storage.used - current.bytes;
       if (apps > 0)
         list.push({
@@ -131,7 +179,7 @@ export default function MapScreen() {
         });
     }
     return list;
-  }, [current, isRoot, showOthers, storage.used, t]);
+  }, [current, isRoot, nameOf, showOthers, storage.used, t]);
 
   const open = async (block: TreemapBlock) => {
     if (block.id === OTHERS_ID) {
@@ -148,7 +196,7 @@ export default function MapScreen() {
     if (node.children.length > 0) {
       setPath(node.path);
       setSelected(null);
-    } else if (needsDeeperScan(node)) {
+    } else if (!IOS && needsDeeperScan(node)) {
       setSelected(node.path);
       await scanFolder(node.path, 2);
       const fresh = cachedTree();
@@ -167,8 +215,8 @@ export default function MapScreen() {
   const crumbs = useMemo(() => {
     if (!current || isRoot) return [] as { path: string; name: string }[];
     const parts = current.path.slice(root.length + 1).split('/');
-    return parts.map((name, i) => ({ name, path: `${root}/${parts.slice(0, i + 1).join('/')}` }));
-  }, [current, isRoot, root]);
+    return parts.map((name, i) => ({ name: nameOf({ name }), path: `${root}/${parts.slice(0, i + 1).join('/')}` }));
+  }, [current, isRoot, nameOf, root]);
 
   const goUp = () => {
     if (showOthers) {
@@ -260,14 +308,16 @@ export default function MapScreen() {
             <View className="flex-row items-center justify-between gap-2">
               <Text className="flex-1 font-body text-body-md text-on-surface-variant">
                 {t('map.usedOf', { used: formatBytes(storage.used), total: formatBytes(storage.total) })}
-                {allowed && !scan.running && lastScanAt() ? ` · ${scannedAgo(t, lastScanAt()!)}` : ''}
+                {allowed && !scan.running && (IOS ? mediaTreeAge() : lastScanAt())
+                  ? ` · ${scannedAgo(t, (IOS ? mediaTreeAge() : lastScanAt())!)}`
+                  : ''}
                 {allowed && scan.running && tree ? ` · ${t('map.updating')}` : ''}
               </Text>
               {allowed && !scan.running && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('map.rescan')}
-                  onPress={() => void scanFolder()}
+                  onPress={() => (IOS ? void rebuildMedia() : void scanFolder())}
                   className="h-10 w-10 items-center justify-center rounded-full active:bg-surface-container">
                   <Icon name="refresh" color="on-surface-variant" size={20} />
                 </Pressable>
@@ -286,7 +336,7 @@ export default function MapScreen() {
                 <Icon name="grid_view" color="on-unsure-container" size={30} />
               </View>
               <Text className="text-center font-title text-title-md text-on-surface">{t('map.needAccess')}</Text>
-              <Button label={t('map.allow')} onPress={() => router.push('/files-access')} />
+              <Button label={t('map.allow')} onPress={() => router.push(IOS ? '/permission' : '/files-access')} />
             </View>
           ) : !tree ? (
             <View style={{ height: MAP_HEIGHT }} className="items-center justify-center gap-4">
@@ -303,12 +353,19 @@ export default function MapScreen() {
           )}
         </View>
 
+        {IOS && (
+          <Text className="px-page-margin text-center font-label text-label-sm text-on-surface-variant">
+            {t('map.iosNote')}
+          </Text>
+        )}
+
         {allowed && tree && (
           <Sheet
             node={sheetNode}
             special={sheetSpecial}
             appsBytes={storage.used - (tree?.bytes ?? 0)}
             hereBytes={current?.ownBytes ?? 0}
+            nameOf={nameOf}
           />
         )}
       </ScrollView>
@@ -331,21 +388,34 @@ function Sheet({
   special,
   appsBytes,
   hereBytes,
+  nameOf,
 }: {
   node: FolderNode | null;
   special: string | null;
   appsBytes: number;
   hereBytes: number;
+  nameOf: (node: { name: string }) => string;
 }) {
   const { t } = useTranslation();
-  const [files, setFiles] = useState<ScannedFile[] | null>(null);
+  const [files, setFiles] = useState<RowFile[] | null>(null);
   const nodePath = node?.path;
 
   useEffect(() => {
     setFiles(null);
     if (!nodePath) return;
     let alive = true;
-    listFiles([nodePath], { limit: 4 }).then((r) => alive && setFiles(r.files));
+    if (IOS && node) {
+      // iPhone: the node carries its photos/videos; thumbnails come from the library.
+      setFiles(
+        biggestItems(node as MediaNode).map((item) => ({
+          name: formatDate(item.createdAt),
+          path: item.platformId,
+          size: sizeOf(item),
+          thumb: item.uri,
+          video: item.kind === 'video',
+        })),
+      );
+    } else listFiles([nodePath], { limit: 4 }).then((r) => alive && setFiles(r.files));
     return () => {
       alive = false;
     };
@@ -357,7 +427,7 @@ function Sheet({
       : special === HERE_ID
         ? `${t('map.filesHere')} · ${formatBytes(hereBytes)}`
         : node
-          ? `${node.name} · ${formatBytes(node.bytes)}`
+          ? `${nameOf(node)} · ${formatBytes(node.bytes)}`
           : null;
 
   return (
@@ -394,12 +464,17 @@ function Sheet({
                   files.map((f, i) => <FileRow key={f.path} file={f} last={i === files.length - 1} />)
                 )}
               </View>
-              <Button
-                label={t('map.swipeFolder')}
-                onPress={() =>
-                  router.push({ pathname: '/swipe/[deckId]', params: { deckId: folderDeckId(node.path) } })
-                }
-              />
+              {(!IOS || (node as MediaNode).deckId) && (
+                <Button
+                  label={t('map.swipeFolder')}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/swipe/[deckId]',
+                      params: { deckId: IOS ? (node as MediaNode).deckId! : folderDeckId(node.path) },
+                    })
+                  }
+                />
+              )}
             </>
           )}
         </>
@@ -419,18 +494,21 @@ const ROW_ICON: Record<string, { icon: IconName; color: ColorToken }> = {
 const IMAGE_ROW = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'bmp']);
 const VIDEO_ROW = new Set(['mp4', 'mkv', 'mov', '3gp', 'webm', 'avi', 'm4v']);
 
-function FileRow({ file, last }: { file: ScannedFile; last: boolean }) {
+type RowFile = Pick<ScannedFile, 'name' | 'path' | 'size'> & { thumb?: string; video?: boolean };
+
+function FileRow({ file, last }: { file: RowFile; last: boolean }) {
   const ext = extOf(file.name);
-  const style = VIDEO_ROW.has(ext)
-    ? { icon: 'videocam' as IconName, color: 'sky' as ColorToken }
-    : ROW_ICON[fileTypeOf(ext)];
+  const style =
+    file.video || VIDEO_ROW.has(ext)
+      ? { icon: 'videocam' as IconName, color: 'sky' as ColorToken }
+      : ROW_ICON[fileTypeOf(ext)];
   return (
     <View
       className={`flex-row items-center justify-between gap-3 py-2.5 ${last ? '' : 'border-b border-outline-variant/50'}`}>
       <View className="flex-1 flex-row items-center gap-3">
-        {IMAGE_ROW.has(ext) ? (
+        {file.thumb || IMAGE_ROW.has(ext) ? (
           <Image
-            source={{ uri: `file://${file.path}` }}
+            source={{ uri: file.thumb ?? `file://${file.path}` }}
             contentFit="cover"
             style={{ width: 40, height: 40, borderRadius: 8 }}
           />

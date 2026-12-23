@@ -1,8 +1,8 @@
 // Photo/video library access. Screens call this, never expo-media-library directly.
 import { File, Paths } from 'expo-file-system';
 import { getPermissionsAsync, requestPermissionsAsync, type PermissionResponse } from 'expo-media-library';
-import { getAlbumsAsync, getAssetsAsync, MediaType, SortBy } from 'expo-media-library/legacy';
-import { Linking } from 'react-native';
+import { getAlbumsAsync, getAssetInfoAsync, getAssetsAsync, MediaType, SortBy } from 'expo-media-library/legacy';
+import { Linking, Platform } from 'react-native';
 
 export type MediaAccess = 'all' | 'limited' | 'denied' | 'undetermined';
 
@@ -138,7 +138,8 @@ export async function loadAllMedia(kinds: MediaKind[], options: { range?: DeckRa
 
 /** Ids of albums whose title matches, e.g. /screenshot/i (a phone can have several). */
 export async function findAlbumIds(pattern: RegExp): Promise<string[]> {
-  const albums = await getAlbumsAsync();
+  // iPhone keeps Screenshots as a "smart album", only listed when asked for (task 3.4).
+  const albums = await getAlbumsAsync({ includeSmartAlbums: Platform.OS === 'ios' });
   return albums.filter((a) => pattern.test(a.title)).map((a) => a.id);
 }
 
@@ -153,7 +154,11 @@ export function fileSize(uri: string): number | null {
 
 /** Number of photos or videos in a deck window (one cheap query, no pages). */
 export async function countMedia(kind: MediaKind, range: DeckRange): Promise<number> {
-  const page = await getAssetsAsync({ first: 1, mediaType: kind === 'video' ? MediaType.video : MediaType.photo, ...range });
+  const page = await getAssetsAsync({
+    first: 1,
+    mediaType: kind === 'video' ? MediaType.video : MediaType.photo,
+    ...range,
+  });
   return page.totalCount;
 }
 
@@ -162,4 +167,18 @@ export function storageInfo(): { total: number; available: number; used: number 
   const total = Paths.totalDiskSpace;
   const available = Paths.availableDiskSpace;
   return { total, available, used: Math.max(total - available, 0) };
+}
+
+/**
+ * Size of a media item on any platform. Android: one stat of the file path. iPhone: uris are ph://, so
+ * the file is located first (slower; callers cache the result).
+ */
+export async function mediaSize(item: { platformId: string; uri: string }): Promise<number> {
+  if (Platform.OS !== 'ios') return fileSize(item.uri) ?? 0;
+  try {
+    const info = await getAssetInfoAsync(item.platformId, { shouldDownloadFromNetwork: false });
+    return info.localUri ? (fileSize(info.localUri) ?? 0) : 0;
+  } catch {
+    return 0;
+  }
 }

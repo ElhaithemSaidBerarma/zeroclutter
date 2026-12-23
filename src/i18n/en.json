@@ -251,6 +251,12 @@
     "backHome": "Back to Home",
     "up": "Up one folder",
     "others": "Others ({{count}})",
-    "othersCrumb": "Others"
+    "othersCrumb": "Others",
+    "iosNote": "iPhone only lets apps see your photo library, so the map shows photos, videos and screenshots.",
+    "ios": {
+      "photos": "Photos",
+      "videos": "Videos",
+      "screenshots": "Screenshots"
+    }
   }
 }

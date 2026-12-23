@@ -251,6 +251,12 @@
     "backHome": "Retour à l’accueil",
     "up": "Dossier parent",
     "others": "Autres ({{count}})",
-    "othersCrumb": "Autres"
+    "othersCrumb": "Autres",
+    "iosNote": "L’iPhone ne laisse voir que la photothèque : la carte montre photos, vidéos et captures.",
+    "ios": {
+      "photos": "Photos",
+      "videos": "Vidéos",
+      "screenshots": "Captures d’écran"
+    }
   }
 }
