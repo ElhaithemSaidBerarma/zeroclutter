@@ -11,7 +11,7 @@ Current task = the first unticked one.
 - [x] 0.5 Navigation shell
 
 ## Phase 1: Core photo swipe (docs/tasks/phase-1-core-swipe.md)
-- [ ] 1.1 Onboarding and permission screens
+- [x] 1.1 Onboarding and permission screens
 - [ ] 1.2 SwipeDeck component
 - [ ] 1.3 Photo swipe screen
 - [ ] 1.4 Decisions and undo
@@ -48,3 +48,4 @@ Current task = the first unticked one.
 - 2026-12-21 · 0.3 · i18next en/fr/ar, phone language default; Arabic = RTL via I18nManager + app restart behind a rounded ConfirmDialog; Arabic fonts per role; shared Text fixes Arabic line height
 - 2026-12-21 · 0.4 · drizzle schema 10 tables, migrations run on start (packed by scripts/build-migrations.js, `npm run db:generate`), query helpers; launch counter verified on phone across restarts
 - 2026-12-22 · 0.5 · 5 tabs (Home, Decks, Map, Garden, Bin) per Original's 5-tab nav; Stats opens from Home; all routes open on phone (placeholders)
+- 2026-12-23 · 1.1 · Onboarding (3 slides, Original) + permission + our 'access off' state; first-launch flag; slide 3 got a Flow illustration (owner request); cards fit screen height

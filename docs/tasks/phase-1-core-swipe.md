@@ -9,8 +9,8 @@ Goal: a user can swipe through their photos, queue deletions, undo, and confirm 
 - Permission: request photo + video access with expo-media-library. Handle "limited access" (Android 14+, iOS) and "denied" (explain + button to open settings).
 
 Done when:
-- [ ] Fresh install shows onboarding once; a second launch goes straight to Home.
-- [ ] Denying permission shows a helpful screen, not a crash.
+- [x] Fresh install shows onboarding once; a second launch goes straight to Home.
+- [x] Denying permission shows a helpful screen, not a crash.
 
 ## 1.2 SwipeDeck component
 
