@@ -58,7 +58,8 @@ export default function PaywallScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <ScrollView contentContainerClassName="min-h-full justify-between gap-6 px-page-margin py-6">
+      {/* Owner, 2026-12-24: buttons stay pinned at the bottom; only the content above scrolls on small screens. */}
+      <ScrollView className="flex-1" contentContainerClassName="flex-grow gap-4 px-page-margin pb-4 pt-4">
         <View className="flex-row justify-end">
           <Pressable
             accessibilityRole="button"
@@ -69,7 +70,7 @@ export default function PaywallScreen() {
           </Pressable>
         </View>
 
-        <View className="flex-1 justify-center gap-6">
+        <View className="flex-1 justify-center gap-5">
           <View className="items-center gap-2">
             <View className="h-16 w-16 items-center justify-center rounded-full bg-unsure shadow-md">
               <Icon name="workspace_premium" color="on-unsure" size={34} />
@@ -82,7 +83,7 @@ export default function PaywallScreen() {
             </Text>
           </View>
 
-          <View className="gap-3 rounded-xl border border-outline-variant/50 bg-surface p-5 shadow-md">
+          <View className="gap-2.5 rounded-xl border border-outline-variant/50 bg-surface p-4 shadow-md">
             {BENEFITS.map((key) => (
               <View key={key} className="flex-row items-center gap-3">
                 <Icon name="check_circle" color="primary" />
@@ -111,38 +112,38 @@ export default function PaywallScreen() {
             </View>
           )}
         </View>
-
-        <View className="gap-3 pb-2">
-          {!pro && (
-            <Button
-              label={t(plan === 'lifetime' ? 'paywall.continueLifetime' : 'paywall.continueYearly')}
-              disabled={busy}
-              onPress={() => void run(() => purchase(plan))}
-            />
-          )}
-          {/* Task 4.2: only when the free limit is reached, only after a tap, never for Pro. */}
-          {!pro && reason === 'limit' && adsAvailable() && (
-            <Button
-              variant="secondary"
-              label={t('paywall.watchAd')}
-              disabled={busy}
-              trailing={<Icon name="play_circle" color="on-surface" size={18} />}
-              onPress={() => void watchAd()}
-            />
-          )}
-          <View className="flex-row items-center justify-center gap-6">
-            <Pressable
-              disabled={busy}
-              onPress={() => void run(restorePurchases)}
-              className="min-h-12 justify-center px-2">
-              <Text className="font-label text-label-sm text-on-surface-variant">{t('paywall.restore')}</Text>
-            </Pressable>
-            <Pressable onPress={close} className="min-h-12 justify-center px-2">
-              <Text className="font-label text-label-sm text-on-surface-variant">{t('paywall.notNow')}</Text>
-            </Pressable>
-          </View>
-        </View>
       </ScrollView>
+
+      <View className="gap-2 border-t border-outline-variant/40 bg-background px-page-margin pb-2 pt-3">
+        {!pro && (
+          <Button
+            label={t(plan === 'lifetime' ? 'paywall.continueLifetime' : 'paywall.continueYearly')}
+            disabled={busy}
+            onPress={() => void run(() => purchase(plan))}
+          />
+        )}
+        {/* Task 4.2: only when the free limit is reached, only after a tap, never for Pro. */}
+        {!pro && reason === 'limit' && adsAvailable() && (
+          <Button
+            variant="secondary"
+            label={t('paywall.watchAd')}
+            disabled={busy}
+            trailing={<Icon name="play_circle" color="on-surface" size={18} />}
+            onPress={() => void watchAd()}
+          />
+        )}
+        <View className="flex-row items-center justify-center gap-6">
+          <Pressable
+            disabled={busy}
+            onPress={() => void run(restorePurchases)}
+            className="min-h-12 justify-center px-2">
+            <Text className="font-label text-label-sm text-on-surface-variant">{t('paywall.restore')}</Text>
+          </Pressable>
+          <Pressable onPress={close} className="min-h-12 justify-center px-2">
+            <Text className="font-label text-label-sm text-on-surface-variant">{t('paywall.notNow')}</Text>
+          </Pressable>
+        </View>
+      </View>
     </SafeAreaView>
   );
 }
