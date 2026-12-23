@@ -16,6 +16,10 @@ const withBuildMemory: ConfigPlugin = (config) =>
     return c;
   });
 
+// AdMob app ids (task 4.2). Google's public TEST ids until the owner has an AdMob account; swap here.
+const ADMOB_ANDROID_APP_ID = 'ca-app-pub-3940256099942544~3347511713';
+const ADMOB_IOS_APP_ID = 'ca-app-pub-3940256099942544~1458002511';
+
 // Decision D13: the app name lives here (and in i18n key `app.name`). Rename in one place.
 // The app reads it at runtime via expo-constants (Constants.expoConfig.name).
 // Name under the icon on the phone (launchers cut long names at ~12 characters).
@@ -31,65 +35,67 @@ const EAS_PROJECT_ID = '6daef560-6ad5-4995-af38-dc54ded77915';
 
 export default ({ config }: ConfigContext): ExpoConfig =>
   withBuildMemory({
-  ...config,
-  name: APP_NAME,
-  slug: APP_SLUG,
-  scheme: APP_SCHEME,
-  version: '0.1.0',
-  orientation: 'portrait',
-  icon: './assets/images/icon.png',
-  userInterfaceStyle: 'light',
-  ios: {
-    bundleIdentifier: APP_ID,
-    supportsTablet: false,
-  },
-  android: {
-    package: APP_ID,
-    adaptiveIcon: {
-      backgroundColor: '#FFFFFF',
-      foregroundImage: './assets/images/android-icon-foreground.png',
-      backgroundImage: './assets/images/android-icon-background.png',
-      monochromeImage: './assets/images/android-icon-monochrome.png',
+    ...config,
+    name: APP_NAME,
+    slug: APP_SLUG,
+    scheme: APP_SCHEME,
+    version: '0.1.0',
+    orientation: 'portrait',
+    icon: './assets/images/icon.png',
+    userInterfaceStyle: 'light',
+    ios: {
+      bundleIdentifier: APP_ID,
+      supportsTablet: false,
     },
-    predictiveBackGestureEnabled: false,
-  },
-  web: {
-    favicon: './assets/images/favicon.png',
-  },
-  plugins: [
-    'expo-router',
-    'expo-dev-client',
-    // Audio deck previews only play sound: no microphone, no background playback (task 3.2).
-    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
-    [
-      'expo-splash-screen',
-      {
+    android: {
+      package: APP_ID,
+      adaptiveIcon: {
         backgroundColor: '#FFFFFF',
-        image: './assets/images/splash-icon.png',
-        imageWidth: 76,
+        foregroundImage: './assets/images/android-icon-foreground.png',
+        backgroundImage: './assets/images/android-icon-background.png',
+        monochromeImage: './assets/images/android-icon-monochrome.png',
       },
+      predictiveBackGestureEnabled: false,
+    },
+    web: {
+      favicon: './assets/images/favicon.png',
+    },
+    plugins: [
+      'expo-router',
+      'expo-dev-client',
+      // Audio deck previews only play sound: no microphone, no background playback (task 3.2).
+      ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
+      // Rewarded ads only (task 4.2), test ids for now.
+      ['react-native-google-mobile-ads', { androidAppId: ADMOB_ANDROID_APP_ID, iosAppId: ADMOB_IOS_APP_ID }],
+      [
+        'expo-splash-screen',
+        {
+          backgroundColor: '#FFFFFF',
+          image: './assets/images/splash-icon.png',
+          imageWidth: 76,
+        },
+      ],
+      [
+        'expo-media-library',
+        {
+          photosPermission: `Allow ${APP_NAME} to show your photos and videos so you can sort them. Nothing leaves your phone.`,
+          savePhotosPermission: `Allow ${APP_NAME} to move photos and videos you choose to delete into Recently Deleted.`,
+          isAccessMediaLocationEnabled: false,
+          granularPermissions: ['photo', 'video'],
+        },
+      ],
+      'expo-video',
+      'expo-image',
+      'expo-sqlite',
+      'expo-localization',
+      'expo-font',
     ],
-    [
-      'expo-media-library',
-      {
-        photosPermission: `Allow ${APP_NAME} to show your photos and videos so you can sort them. Nothing leaves your phone.`,
-        savePhotosPermission: `Allow ${APP_NAME} to move photos and videos you choose to delete into Recently Deleted.`,
-        isAccessMediaLocationEnabled: false,
-        granularPermissions: ['photo', 'video'],
-      },
-    ],
-    'expo-video',
-    'expo-image',
-    'expo-sqlite',
-    'expo-localization',
-    'expo-font',
-  ],
-  owner: 'alfredsama23',
-  extra: {
-    eas: { projectId: EAS_PROJECT_ID },
-  },
-  experiments: {
-    typedRoutes: true,
-    reactCompiler: true,
-  },
-});
+    owner: 'alfredsama23',
+    extra: {
+      eas: { projectId: EAS_PROJECT_ID },
+    },
+    experiments: {
+      typedRoutes: true,
+      reactCompiler: true,
+    },
+  });

@@ -314,6 +314,10 @@
     "failedTitle": "Échec de l’achat",
     "failedBody": "Rien n’a été facturé. Réessayez.",
     "dailyLimit": "Limite du jour atteinte · Passer Pro",
-    "deleteLeft": "Supprimer {{count}} aujourd’hui (limite du jour)"
+    "deleteLeft": "Supprimer {{count}} aujourd’hui (limite du jour)",
+    "watchAd": "Regarder une pub : +150 suppressions aujourd’hui",
+    "adThanks": "+150 suppressions ajoutées pour aujourd’hui",
+    "adFailedTitle": "Pas de pub pour le moment",
+    "adFailedBody": "Vérifiez votre connexion et réessayez dans un instant."
   }
 }

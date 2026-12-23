@@ -4,13 +4,22 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, ToastAndroid, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
-import { isPro, PLAN_PRICES, purchase, restorePurchases, type ProPlan, type PurchaseResult } from '@/services/pro';
+import { adsAvailable, showRewardedAd } from '@/services/ads';
+import {
+  grantAdBonus,
+  isPro,
+  PLAN_PRICES,
+  purchase,
+  restorePurchases,
+  type ProPlan,
+  type PurchaseResult,
+} from '@/services/pro';
 
 const BENEFITS = ['paywall.unlimited', 'paywall.smartDecks', 'paywall.noAds', 'paywall.widget'] as const;
 
@@ -34,6 +43,17 @@ export default function PaywallScreen() {
     const result = await action();
     setBusy(false);
     report(result);
+  };
+
+  const watchAd = async () => {
+    setBusy(true);
+    const result = await showRewardedAd();
+    setBusy(false);
+    if (result === 'rewarded') {
+      grantAdBonus();
+      ToastAndroid.show(t('paywall.adThanks'), ToastAndroid.LONG);
+      close();
+    } else if (result === 'failed') Alert.alert(t('paywall.adFailedTitle'), t('paywall.adFailedBody'));
   };
 
   return (
@@ -98,6 +118,16 @@ export default function PaywallScreen() {
               label={t(plan === 'lifetime' ? 'paywall.continueLifetime' : 'paywall.continueYearly')}
               disabled={busy}
               onPress={() => void run(() => purchase(plan))}
+            />
+          )}
+          {/* Task 4.2: only when the free limit is reached, only after a tap, never for Pro. */}
+          {!pro && reason === 'limit' && adsAvailable() && (
+            <Button
+              variant="secondary"
+              label={t('paywall.watchAd')}
+              disabled={busy}
+              trailing={<Icon name="play_circle" color="on-surface" size={18} />}
+              onPress={() => void watchAd()}
             />
           )}
           <View className="flex-row items-center justify-center gap-6">

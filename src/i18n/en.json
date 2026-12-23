@@ -314,6 +314,10 @@
     "failedTitle": "Purchase failed",
     "failedBody": "Nothing was charged. Please try again.",
     "dailyLimit": "Daily limit reached · Go Pro",
-    "deleteLeft": "Delete {{count}} today (daily limit)"
+    "deleteLeft": "Delete {{count}} today (daily limit)",
+    "watchAd": "Watch an ad: +150 deletes today",
+    "adThanks": "+150 deletes added for today",
+    "adFailedTitle": "No ad right now",
+    "adFailedBody": "Check your internet and try again in a moment."
   }
 }
