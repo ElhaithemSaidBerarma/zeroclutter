@@ -6,7 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { BehaviorRows, KeptRows, LookRows } from '@/components/settings/SettingRows';
+import { BehaviorRows, KeptRows, LookRows, NotifyRows } from '@/components/settings/SettingRows';
 import { Text } from '@/components/Text';
 
 export default function SettingsScreen() {
@@ -29,6 +29,10 @@ export default function SettingsScreen() {
         <Text className="font-label text-label-sm uppercase text-on-surface-variant">{t('settings.cleaning')}</Text>
         <BehaviorRows />
         <KeptRows />
+        <Text className="font-label text-label-sm uppercase text-on-surface-variant">
+          {t('settings.notifications')}
+        </Text>
+        <NotifyRows />
       </ScrollView>
     </SafeAreaView>
   );

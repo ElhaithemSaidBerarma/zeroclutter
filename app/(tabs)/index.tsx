@@ -16,6 +16,7 @@ import { countMedia, deckRange, getMediaAccess, monthKey, storageInfo } from '@/
 import { devSetLeft, setPro } from '@/services/pro';
 import { loadGarden } from '@/services/garden';
 import { devAgeKeeps } from '@/db/queries/kept';
+import { devTestNotification } from '@/services/notifications';
 import { formatBytes } from '@/utils/format';
 
 // Links to unfinished or test screens. Only in development builds (__DEV__), never for testers.
@@ -206,6 +207,7 @@ export default function HomeScreen() {
                 ['dev.proOff', () => setPro(false)],
                 ['dev.leave1', () => devSetLeft(1)],
                 ['dev.ageKeeps', () => devAgeKeeps(62)],
+                ['dev.testNotif', () => void devTestNotification()],
               ] as const
             ).map(([label, action]) => (
               <Pressable

@@ -75,6 +75,9 @@ const ICONS = {
   pan_tool: { android: 'pan_tool', ios: 'hand.raised' },
   vibration: { android: 'vibration', ios: 'iphone.radiowaves.left.and.right' },
   tune: { android: 'tune', ios: 'slider.horizontal.3' },
+  notifications: { android: 'notifications', ios: 'bell' },
+  schedule: { android: 'schedule', ios: 'clock' },
+  mood: { android: 'mood', ios: 'face.smiling' },
   local_fire_department: { android: 'local_fire_department', ios: 'flame' },
 } as const;
 

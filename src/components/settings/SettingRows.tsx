@@ -2,7 +2,7 @@
 // and applied at once. The full Settings port (task 4.5) adds its other rows around these.
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Switch, View } from 'react-native';
+import { Alert, Pressable, Switch, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { LanguagePicker } from '@/components/LanguagePicker';
@@ -22,7 +22,17 @@ import {
   setSkipTrash,
 } from '@/db/queries/settings';
 import { useThemeStore } from '@/store/theme';
+import {
+  getNotifyTime,
+  getTone,
+  isNotifyOn,
+  notificationsAvailable,
+  setNotifyOn,
+  setNotifyTime,
+  setTone,
+} from '@/services/notifications';
 import { CARD_ORDERS } from '@/utils/cardOrder';
+import { TIME_OPTIONS, TONES, type Tone } from '@/utils/notifyPlan';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ColorMode, ThemeId } from '@/theme/tokens';
 
@@ -228,6 +238,74 @@ export function KeptRows() {
           options={KEEP_RESURFACE_OPTIONS.map((m) => ({ value: String(m), label: t(`kept.after.m${m}`) }))}
         />
       </Row>
+    </SettingsCard>
+  );
+}
+
+/** Task 4.4: Zitouna's reminders. Off until the user says yes (D11: opt-in). */
+export function NotifyRows() {
+  const { t } = useTranslation();
+  const [on, setOn] = useState(isNotifyOn);
+  const [time, setTime] = useState(getNotifyTime);
+  const [tone, setToneState] = useState(getTone);
+  const available = notificationsAvailable();
+  return (
+    <SettingsCard>
+      <Row
+        icon="notifications"
+        title={t('notify.title')}
+        subtitle={available ? t('notify.body') : t('notify.unavailable')}>
+        <Toggle
+          value={on}
+          label={t('notify.title')}
+          onChange={async (v) => {
+            if (!available) return;
+            const result = await setNotifyOn(v);
+            setOn(result);
+            if (v && !result) Alert.alert(t('notify.title'), t('notify.denied'));
+          }}
+        />
+      </Row>
+      {on && (
+        <>
+          <Divider />
+          <Row icon="schedule" title={t('notify.time')} stacked>
+            <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
+              {TIME_OPTIONS.map((o) => {
+                const active = o === time;
+                return (
+                  <Pressable
+                    key={o}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => {
+                      setNotifyTime(o);
+                      setTime(o);
+                    }}
+                    className={`min-h-10 justify-center rounded-full border px-4 ${
+                      active ? 'border-keep bg-keep' : 'border-outline-variant bg-surface'
+                    }`}>
+                    <Text className={`font-label text-label-lg ${active ? 'text-on-keep' : 'text-on-surface-variant'}`}>
+                      {o}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Row>
+          <Divider />
+          <Row icon="mood" title={t('notify.tone')} stacked>
+            <Segmented<Tone>
+              value={tone}
+              onChange={(v) => {
+                setTone(v);
+                setToneState(v);
+              }}
+              options={TONES.map((v) => ({ value: v, label: t(`notify.${v}`) }))}
+            />
+          </Row>
+        </>
+      )}
     </SettingsCard>
   );
 }

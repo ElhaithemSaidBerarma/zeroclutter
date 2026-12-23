@@ -1,0 +1,15 @@
+{
+  "title": "Zitouna",
+  "nudge": {
+    "gentle": ["Zitouna a soif. 50 swipes et c'est bon pour aujourd'hui."],
+    "cheeky": ["Ta galerie a appelé. Elle veut faire un régime."],
+    "savage": ["Zitouna t'attend. Zitouna attend toujours."]
+  },
+  "risk": {
+    "gentle": ["Ta série de {{days}} jours se termine à minuit. Quelques swipes suffisent."],
+    "savage": ["Minuit approche, et ta série de {{days}} jours aussi. Zitouna n'ose pas regarder."]
+  },
+  "wilt": {
+    "savage": ["Les feuilles de Zitouna tombent. Elle croyait en toi."]
+  }
+}

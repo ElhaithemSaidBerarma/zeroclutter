@@ -47,7 +47,8 @@
     "proOn": "Pro : activer (test)",
     "proOff": "Pro : désactiver (test)",
     "leave1": "Limite : laisser 1 suppression aujourd’hui",
-    "ageKeeps": "Gardés : vieillir tous de 2 mois"
+    "ageKeeps": "Gardés : vieillir tous de 2 mois",
+    "testNotif": "Notification dans 10 s (test)"
   },
   "errors": {
     "databaseTitle": "Impossible d'ouvrir vos données"
@@ -289,7 +290,8 @@
   "settings": {
     "back": "Retour",
     "look": "Apparence",
-    "cleaning": "Nettoyage"
+    "cleaning": "Nettoyage",
+    "notifications": "Notifications"
   },
   "paywall": {
     "title": "ZeroClutter Pro",
@@ -386,5 +388,21 @@
     "freezeAdded": "+1 gel de série",
     "grove": "Votre oliveraie",
     "groveEmpty": "Faites grandir Zitouna jusqu’à l’étape 7 pour planter votre premier arbre ici."
+  },
+  "notify": {
+    "channel": "Rappels de Zitouna",
+    "askTitle": "Zitouna peut te faire un rappel ?",
+    "askBody": "Beau ménage ! Zitouna peut t’envoyer un petit rappel par jour pour que ta série continue. Jamais la nuit, et tu peux le couper dans les Réglages.",
+    "askYes": "Oui, rappelle-moi",
+    "askNo": "Pas maintenant",
+    "title": "Rappels",
+    "body": "Un par jour maximum, jamais de 22:00 à 09:00",
+    "time": "Heure du rappel",
+    "tone": "Ton",
+    "gentle": "Doux",
+    "cheeky": "Taquin",
+    "savage": "Sans pitié",
+    "denied": "Les notifications sont bloquées pour ZeroClutter. Autorise-les dans les réglages du téléphone.",
+    "unavailable": "Nécessite la nouvelle version de l’app."
   }
 }

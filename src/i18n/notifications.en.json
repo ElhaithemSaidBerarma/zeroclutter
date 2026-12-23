@@ -1,0 +1,18 @@
+{
+  "title": "Zitouna",
+  "nudge": {
+    "gentle": ["Zitouna is thirsty. 50 swipes and she's good for today.", "Two minutes of swiping = one happy olive tree."],
+    "cheeky": ["Your gallery called. It wants to lose some weight.", "Swipe left on your blurry selfies. They know what they did."],
+    "savage": ["Zitouna is waiting. Zitouna is always waiting."]
+  },
+  "risk": {
+    "gentle": ["Your {{days}}-day streak ends at midnight. A few swipes saves it."],
+    "cheeky": ["{{days}} days of cleaning, gone at midnight? Not on our watch."],
+    "savage": ["Midnight is coming for your {{days}}-day streak. Zitouna can't look."]
+  },
+  "wilt": {
+    "gentle": ["Zitouna's leaves are drooping a little. Come say hi?"],
+    "cheeky": ["Zitouna is doing her sad tree face. Only you can fix it."],
+    "savage": ["Zitouna's leaves are falling. She believed in you."]
+  }
+}

@@ -47,7 +47,8 @@
     "proOn": "Pro: turn on (test)",
     "proOff": "Pro: turn off (test)",
     "leave1": "Free limit: leave 1 delete today",
-    "ageKeeps": "Kept: make all keeps 2 months old"
+    "ageKeeps": "Kept: make all keeps 2 months old",
+    "testNotif": "Notification in 10 s (test)"
   },
   "errors": {
     "databaseTitle": "Couldn't open your data"
@@ -289,7 +290,8 @@
   "settings": {
     "back": "Back",
     "look": "Look",
-    "cleaning": "Cleaning"
+    "cleaning": "Cleaning",
+    "notifications": "Notifications"
   },
   "paywall": {
     "title": "ZeroClutter Pro",
@@ -386,5 +388,21 @@
     "freezeAdded": "+1 streak freeze",
     "grove": "Your grove",
     "groveEmpty": "Grow Zitouna to stage 7 to plant your first tree here."
+  },
+  "notify": {
+    "channel": "Reminders from Zitouna",
+    "askTitle": "Want Zitouna to remind you?",
+    "askBody": "Nice clean! Zitouna can send you one short reminder a day so your streak keeps growing. Never at night, and you can turn it off in Settings.",
+    "askYes": "Yes, remind me",
+    "askNo": "Not now",
+    "title": "Reminders",
+    "body": "One a day at most, never 22:00 to 09:00",
+    "time": "Reminder time",
+    "tone": "Tone",
+    "gentle": "Gentle",
+    "cheeky": "Cheeky",
+    "savage": "Savage",
+    "denied": "Notifications are blocked for ZeroClutter. Allow them in your phone settings.",
+    "unavailable": "Needs the new app build."
   }
 }

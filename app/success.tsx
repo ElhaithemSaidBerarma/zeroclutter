@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,6 +8,7 @@ import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { HOME_ROUTE } from '@/constants/routes';
+import { askAfterFirstClean } from '@/services/notifications';
 import type { ColorToken } from '@/theme/tokens';
 import { formatBytes } from '@/utils/format';
 
@@ -23,6 +25,11 @@ const CONFETTI = [
 
 // Port of success (theme-1-original). "Share my result" comes in Phase 4.
 export default function SuccessScreen() {
+  // Task 4.4: the reminder question comes only after a first successful clean, once.
+  useEffect(() => {
+    const timer = setTimeout(askAfterFirstClean, 1200);
+    return () => clearTimeout(timer);
+  }, []);
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ bytes?: string; photos?: string; videos?: string; files?: string }>();
   const num = (v?: string) => Number(v) || 0;
@@ -30,7 +37,12 @@ export default function SuccessScreen() {
   const videos = num(params.videos);
   const files = num(params.files);
 
-  const stats: { icon: IconName; color: ColorToken; value: number; label: 'success.photos' | 'success.videos' | 'success.files' }[] = [
+  const stats: {
+    icon: IconName;
+    color: ColorToken;
+    value: number;
+    label: 'success.photos' | 'success.videos' | 'success.files';
+  }[] = [
     { icon: 'photo', color: 'primary', value: photos, label: 'success.photos' },
     { icon: 'videocam', color: 'delete', value: videos, label: 'success.videos' },
     { icon: 'description', color: 'unsure', value: files, label: 'success.files' },

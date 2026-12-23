@@ -8,13 +8,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Text } from '@/components/Text';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations';
 import { incrementSetting } from '@/db/queries/settings';
+import { listenToNotifications, rescheduleNotifications } from '@/services/notifications';
 
 import { FONT_FILES } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -31,12 +32,29 @@ function DatabaseError({ message }: { message: string }) {
   );
 }
 
+/** Task 4.4: rebuild Zitouna's reminders on open and on leaving (today's swipes cancel today's nudge). */
+function NotificationBridge() {
+  useEffect(() => {
+    const stop = listenToNotifications();
+    void rescheduleNotifications();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' || state === 'background') void rescheduleNotifications();
+    });
+    return () => {
+      stop();
+      sub.remove();
+    };
+  }, []);
+  return null;
+}
+
 function ThemedStack() {
   const { scheme } = useTheme();
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }} />
+      <NotificationBridge />
     </>
   );
 }
