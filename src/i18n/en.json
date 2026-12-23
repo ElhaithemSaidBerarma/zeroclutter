@@ -224,6 +224,7 @@
     "zipCount": "{{count}} files inside",
     "zipMore": "+{{count}} more",
     "play": "Play",
-    "pause": "Pause"
+    "pause": "Pause",
+    "seek": "Seek"
   }
 }

@@ -142,3 +142,63 @@ export function textPreview(path: string, maxChars = 700): string | null {
     return null;
   }
 }
+
+// ---- Previews, cached so the next cards are ready before they reach the top ----
+
+const PDF_EXT = new Set(['pdf']);
+const APK_EXT = new Set(['apk']);
+const ARCHIVE_EXT = new Set(['zip', 'jar', 'rar', '7z', 'tar', 'gz', 'tgz', 'xz']);
+const TEXT_EXT = new Set(['txt', 'csv', 'md', 'log', 'json', 'xml', 'srt', 'ini', 'html']);
+
+export type FilePreview =
+  | { kind: 'pdf'; uri: string; pages: number }
+  | ({ kind: 'apk' } & ApkInfo)
+  | { kind: 'archive'; count: number; names: string[] }
+  | { kind: 'text'; text: string };
+
+const previews = new Map<string, FilePreview | null>();
+const loading = new Map<string, Promise<FilePreview | null>>();
+
+/** Preview already made for this file (instant), or undefined. */
+export const cachedPreview = (path: string) => previews.get(path);
+
+async function makePreview(path: string, ext: string): Promise<FilePreview | null> {
+  if (PDF_EXT.has(ext)) {
+    const r = await pdfThumbnail(path);
+    return r && { kind: 'pdf', ...r };
+  }
+  if (APK_EXT.has(ext)) {
+    const r = await apkInfo(path);
+    return r && { kind: 'apk', ...r };
+  }
+  if (ARCHIVE_EXT.has(ext)) {
+    const native = FileScanner;
+    let r: { count: number; names: string[] } | null = null;
+    if (typeof native?.archivePreview === 'function') r = await native.archivePreview(path).catch(() => null);
+    else if (ext === 'zip' || ext === 'jar') r = await zipPreview(path);
+    return r && { kind: 'archive', ...r };
+  }
+  if (TEXT_EXT.has(ext)) {
+    const text = textPreview(path);
+    return text ? { kind: 'text', text } : null;
+  }
+  return null;
+}
+
+/** Makes (once) and remembers the preview of a file. */
+export function loadPreview(path: string, ext: string): Promise<FilePreview | null> {
+  if (previews.has(path)) return Promise.resolve(previews.get(path) ?? null);
+  let job = loading.get(path);
+  if (!job) {
+    job = makePreview(path, ext)
+      .catch(() => null)
+      .then((result) => {
+        if (previews.size > 300) previews.delete(previews.keys().next().value!);
+        previews.set(path, result);
+        loading.delete(path);
+        return result;
+      });
+    loading.set(path, job);
+  }
+  return job;
+}

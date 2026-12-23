@@ -18,7 +18,7 @@ import { isLeftHanded } from '@/db/queries/settings';
 import { FileCard } from '@/components/swipe/FileCard';
 import { VideoCard } from '@/components/swipe/VideoCard';
 import { FILE_TYPES, createDeckLoader, isFilesDeck } from '@/services/decks';
-import { hasAllFilesAccess } from '@/services/files';
+import { hasAllFilesAccess, loadPreview } from '@/services/files';
 import { getMediaAccess, type MediaItem } from '@/services/media';
 import { saveSizes, sizeOf } from '@/services/sizeCache';
 import { formatBytes, formatDate } from '@/utils/format';
@@ -115,6 +115,12 @@ export default function SwipeScreen() {
       setTimeout(saveSizes, 800); // keep sizes read while swiping, after the back animation
     };
   }, [deckId, loader, loadMore]);
+
+  // File previews (PDF page, APK icon, archive list) for the next cards, so they show at once.
+  useEffect(() => {
+    for (const item of photos.slice(reviewed, reviewed + 5))
+      if (item.file) void loadPreview(item.platformId, item.file.ext);
+  }, [photos, reviewed]);
 
   useEffect(() => {
     if (status === 'ready' && photos.length - reviewed < PREFETCH_LEFT) loadMore();

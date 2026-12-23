@@ -13,3 +13,10 @@ android {
     versionName "0.1.0"
   }
 }
+
+// Archive previews (owner asked for RAR/7z/TAR, 2026-12-23): list entries without extracting.
+dependencies {
+  implementation 'com.github.junrar:junrar:7.5.5'
+  implementation 'org.apache.commons:commons-compress:1.27.1'
+  implementation 'org.tukaani:xz:1.10'
+}

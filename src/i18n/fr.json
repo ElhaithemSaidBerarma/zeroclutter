@@ -224,6 +224,7 @@
     "zipCount": "{{count}} fichiers dedans",
     "zipMore": "+{{count}} autres",
     "play": "Lire",
-    "pause": "Pause"
+    "pause": "Pause",
+    "seek": "Avancer ou reculer"
   }
 }

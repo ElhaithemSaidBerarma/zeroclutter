@@ -65,6 +65,8 @@ type FileScannerModule = {
   apkInfo(path: string): Promise<{ label: string; version: string; packageName: string; installed: boolean; icon: string }>;
   /** File count and first names inside a ZIP. Next native build. */
   zipPreview(path: string): Promise<{ count: number; names: string[] }>;
+  /** File count and first names inside zip/rar/7z/tar archives. Next native build. */
+  archivePreview(path: string): Promise<{ count: number; names: string[] }>;
   addListener(event: 'onScanProgress', listener: (progress: ScanProgress) => void): EventSubscription;
 };
 

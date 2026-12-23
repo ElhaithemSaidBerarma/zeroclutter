@@ -8,7 +8,7 @@ import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
 import { AudioPreview, audioSupported } from '@/components/swipe/AudioPreview';
 import { fileTypeOf, type FileType } from '@/services/decks';
-import { apkInfo, openFile, pdfThumbnail, textPreview, zipPreview, type ApkInfo } from '@/services/files';
+import { cachedPreview, loadPreview, openFile, type FilePreview } from '@/services/files';
 import type { MediaItem } from '@/services/media';
 import { formatBytes } from '@/utils/format';
 
@@ -58,12 +58,8 @@ export const FileCard = memo(function FileCard({ item, isTop, onOpenFailed }: Pr
   return (
     <View className="flex-1 gap-5 rounded-xl border border-outline-variant/50 bg-surface p-5 shadow-xl">
       <View className="flex-1 overflow-hidden rounded-lg border border-outline-variant/60 bg-surface-container p-5">
-        {/* Heavy previews only for the top card; cards behind show the type icon. */}
-        {isTop ? (
-          <Preview type={type} path={path} uri={item.uri} ext={file.ext} style={style} />
-        ) : (
-          <IconPreview ext={file.ext} style={style} />
-        )}
+        {/* Previews are cached and made ahead (see the swipe screen), so cards behind show them too. */}
+        <Preview type={type} path={path} uri={item.uri} ext={file.ext} style={style} isTop={isTop} />
       </View>
 
       <View className="gap-2">
@@ -105,8 +101,6 @@ export const FileCard = memo(function FileCard({ item, isTop, onOpenFailed }: Pr
 
 type Style = (typeof TYPE_STYLE)[FileType];
 
-const TEXT_EXTENSIONS = new Set(['txt', 'csv', 'md', 'log', 'json', 'xml', 'srt', 'ini', 'html']);
-
 function TypePill({ ext, style }: { ext: string; style: Style }) {
   return (
     <View className={`self-start rounded-full px-3 py-1 ${style.pill}`}>
@@ -127,36 +121,38 @@ function IconPreview({ ext, style }: { ext: string; style: Style }) {
   );
 }
 
-/** What the file looks like: PDF page, APK icon, ZIP contents, text lines, audio player, else the icon. */
+/** What the file looks like: PDF page, APK icon, archive contents, text lines, audio player, else the icon. */
 function Preview({
   type,
   path,
   uri,
   ext,
   style,
+  isTop,
 }: {
   type: FileType;
   path: string;
   uri: string;
   ext: string;
   style: Style;
+  isTop: boolean;
 }) {
   const { t } = useTranslation();
-  const [pdf, setPdf] = useState<{ uri: string; pages: number } | null>(null);
-  const [apk, setApk] = useState<ApkInfo | null>(null);
-  const [zip, setZip] = useState<{ count: number; names: string[] } | null>(null);
-  const [text, setText] = useState<string | null>(null);
+  const [preview, setPreview] = useState<FilePreview | null | undefined>(() => cachedPreview(path));
 
   useEffect(() => {
+    if (preview !== undefined) return;
     let alive = true;
-    if (type === 'pdf') pdfThumbnail(path).then((r) => alive && setPdf(r));
-    else if (type === 'apk') apkInfo(path).then((r) => alive && setApk(r));
-    else if (type === 'zip') zipPreview(path).then((r) => alive && setZip(r));
-    else if (TEXT_EXTENSIONS.has(ext)) setText(textPreview(path));
+    loadPreview(path, ext).then((r) => alive && setPreview(r));
     return () => {
       alive = false;
     };
-  }, [type, path, ext]);
+  }, [preview, path, ext]);
+
+  const pdf = preview?.kind === 'pdf' ? preview : null;
+  const apk = preview?.kind === 'apk' ? preview : null;
+  const zip = preview?.kind === 'archive' ? preview : null;
+  const text = preview?.kind === 'text' ? preview.text : null;
 
   if (pdf) {
     return (
@@ -243,7 +239,7 @@ function Preview({
     );
   }
 
-  if (type === 'audio' && audioSupported) {
+  if (type === 'audio' && audioSupported && isTop) {
     return (
       <View className="flex-1 justify-between">
         <TypePill ext={ext} style={style} />

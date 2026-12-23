@@ -317,6 +317,61 @@ class FileScannerModule : Module() {
       mapOf("count" to count, "names" to names)
     }
 
+    /** Any archive (zip, jar, rar, 7z, tar, tar.gz/tgz, tar.xz): file count and the first names. */
+    AsyncFunction("archivePreview") { path: String ->
+      val names = ArrayList<String>()
+      var count = 0
+      val add = { name: String, isDir: Boolean ->
+        if (!isDir) {
+          count += 1
+          if (names.size < 6) names.add(name.replace('\\', '/').substringAfterLast('/'))
+        }
+      }
+      val lower = path.lowercase()
+      when {
+        lower.endsWith(".rar") ->
+          com.github.junrar.Archive(File(path)).use { archive ->
+            for (header in archive.fileHeaders) add(header.fileName, header.isDirectory)
+          }
+        lower.endsWith(".7z") -> {
+          if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) throw IllegalStateException("ERR_UNSUPPORTED")
+          org.apache.commons.compress.archivers.sevenz.SevenZFile.builder().setFile(File(path)).get().use { archive ->
+            for (entry in archive.entries) add(entry.name, entry.isDirectory)
+          }
+        }
+        lower.endsWith(".tar") || lower.endsWith(".tar.gz") || lower.endsWith(".tgz") || lower.endsWith(".tar.xz") || lower.endsWith(".gz") -> {
+          val raw = java.io.BufferedInputStream(java.io.FileInputStream(path))
+          val stream: java.io.InputStream = when {
+            lower.endsWith(".xz") -> org.apache.commons.compress.compressors.xz.XZCompressorInputStream(raw)
+            lower.endsWith(".gz") || lower.endsWith(".tgz") -> java.util.zip.GZIPInputStream(raw)
+            else -> raw
+          }
+          if (lower.endsWith(".gz") && !lower.endsWith(".tar.gz")) {
+            // A single gzipped file: one entry, its name without .gz.
+            stream.close()
+            add(File(path).name.removeSuffix(".gz").removeSuffix(".GZ"), false)
+          } else {
+            org.apache.commons.compress.archivers.tar.TarArchiveInputStream(stream).use { tar ->
+              var entry = tar.nextEntry
+              while (entry != null) {
+                add(entry.name, entry.isDirectory)
+                entry = tar.nextEntry
+              }
+            }
+          }
+        }
+        else ->
+          java.util.zip.ZipFile(path).use { zip ->
+            val entries = zip.entries()
+            while (entries.hasMoreElements()) {
+              val entry = entries.nextElement()
+              add(entry.name, entry.isDirectory)
+            }
+          }
+      }
+      mapOf("count" to count, "names" to names)
+    }
+
     OnActivityResult { _, (requestCode, resultCode, _) ->
       if (requestCode != TRASH_REQUEST_CODE) return@OnActivityResult
       val callback = pendingTrash ?: return@OnActivityResult
