@@ -78,6 +78,14 @@ const ICONS = {
   notifications: { android: 'notifications', ios: 'bell' },
   schedule: { android: 'schedule', ios: 'clock' },
   mood: { android: 'mood', ios: 'face.smiling' },
+  share: { android: 'share', ios: 'square.and.arrow.up' },
+  shield: { android: 'shield', ios: 'shield' },
+  star: { android: 'star', ios: 'star' },
+  info: { android: 'info', ios: 'info.circle' },
+  folder_open: { android: 'folder_open', ios: 'folder' },
+  bolt: { android: 'bolt', ios: 'bolt.fill' },
+  verified: { android: 'verified', ios: 'checkmark.seal' },
+  bedtime: { android: 'bedtime', ios: 'moon.zzz' },
   local_fire_department: { android: 'local_fire_department', ios: 'flame' },
 } as const;
 

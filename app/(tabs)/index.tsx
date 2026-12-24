@@ -106,6 +106,14 @@ export default function HomeScreen() {
               <Icon name="local_fire_department" color="on-unsure-container" size={20} />
               <Text className="font-label text-label-lg text-on-unsure-container">{streak}</Text>
             </Pressable>
+            <Link href="/stats" asChild>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('screens.stats')}
+                className="h-12 w-12 items-center justify-center rounded-full border border-outline-variant/60 bg-surface shadow-sm">
+                <Icon name="bar_chart" color="on-surface" />
+              </Pressable>
+            </Link>
             <Link href="/settings" asChild>
               <Pressable
                 accessibilityRole="button"

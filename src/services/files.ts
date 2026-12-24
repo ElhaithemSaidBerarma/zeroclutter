@@ -2,6 +2,8 @@
 import { Directory, File } from 'expo-file-system';
 import { Platform } from 'react-native';
 
+import { getSkippedFolders } from '@/db/queries/settings';
+
 import { FileScanner, type ScannedFile } from '../../modules/file-scanner';
 
 /** True on builds that have the 3.1 native functions (older dev builds only have trashMedia). */
@@ -12,18 +14,24 @@ export const hasAllFilesAccess = () => (filesSupported() ? FileScanner!.hasAllFi
 /** Opens the system page; the caller re-checks hasAllFilesAccess when the app is active again. */
 export const requestAllFilesAccess = () => (filesSupported() ? FileScanner!.requestAllFilesAccess() : false);
 
-/** Where clutter usually lives. Missing folders are simply skipped by the scanner. */
+/** Folder groups the Files deck scans; each can be turned off in Settings (task 4.5). */
+export const FOLDER_GROUPS = [
+  { id: 'download', dirs: ['Download'] },
+  { id: 'documents', dirs: ['Documents'] },
+  {
+    id: 'whatsapp',
+    dirs: ['Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents', 'WhatsApp/Media/WhatsApp Documents'],
+  },
+  { id: 'telegram', dirs: ['Telegram', 'Android/media/org.telegram.messenger/Telegram'] },
+] as const;
+export type FolderGroupId = (typeof FOLDER_GROUPS)[number]['id'];
+
+/** Where clutter usually lives, minus the groups turned off. Missing folders are simply skipped. */
 export function defaultFileDirs(): string[] {
   if (!filesSupported()) return [];
   const root = FileScanner!.storageRoot();
-  return [
-    `${root}/Download`,
-    `${root}/Documents`,
-    `${root}/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents`,
-    `${root}/WhatsApp/Media/WhatsApp Documents`,
-    `${root}/Telegram`,
-    `${root}/Android/media/org.telegram.messenger/Telegram`,
-  ];
+  const skipped = getSkippedFolders();
+  return FOLDER_GROUPS.filter((g) => !skipped.includes(g.id)).flatMap((g) => g.dirs.map((d) => `${root}/${d}`));
 }
 
 /** Music, recordings and voice notes (Audio deck). */

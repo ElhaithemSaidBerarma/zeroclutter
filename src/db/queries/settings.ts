@@ -43,6 +43,23 @@ const SKIP_TRASH = 'delete.skipTrash';
 export const isSkipTrash = () => getSetting(SKIP_TRASH) === '1';
 export const setSkipTrash = (on: boolean) => setSetting(SKIP_TRASH, on ? '1' : '0');
 
+const CONFIRM_DELETE = 'delete.confirm';
+/** Task 4.5: ask "Delete N items?" in the Bin before the batch delete. On by default. */
+export const isConfirmDelete = () => getSetting(CONFIRM_DELETE) !== '0';
+export const setConfirmDelete = (on: boolean) => setSetting(CONFIRM_DELETE, on ? '1' : '0');
+
+const SKIPPED_FOLDERS = 'files.skippedFolders';
+/** Task 4.5: folder groups the Files deck leaves out (ids from FOLDER_GROUPS in services/files.ts). */
+export function getSkippedFolders(): string[] {
+  try {
+    const list = JSON.parse(getSetting(SKIPPED_FOLDERS) ?? '[]');
+    return Array.isArray(list) ? list.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+export const setSkippedFolders = (ids: string[]) => setSetting(SKIPPED_FOLDERS, JSON.stringify(ids));
+
 // Vibration on each swipe decision; on unless turned off.
 const HAPTICS = 'haptics.enabled';
 export const isHapticsOn = () => getSetting(HAPTICS) !== '0';

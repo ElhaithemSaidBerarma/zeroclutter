@@ -151,7 +151,10 @@
     "confirmDelete": "حذف",
     "deleteForGoodCount": "حذف {{count}} نهائيًا",
     "skipTrashNote": "«تخطي سلة المهملات» مفعّل: تُحذف هذه العناصر نهائيًا وتعود المساحة فورًا.",
-    "confirmFilesForGood": "ستُحذف نهائيًا. لا يمكن التراجع عن ذلك."
+    "confirmFilesForGood": "ستُحذف نهائيًا. لا يمكن التراجع عن ذلك.",
+    "confirmAllTitle": "نحذفو {{count}} عنصر ({{size}})؟",
+    "confirmAllBody": "يروحو لسلة المحذوفات تاع التيليفون، وتقدر ترجعهم لمدة.",
+    "confirmAllForGood": "راح يتحذفو نهائيًا. ما تقدرش ترجعهم."
   },
   "success": {
     "freed": "تم تحرير {{size}}",
@@ -291,7 +294,25 @@
     "back": "رجوع",
     "look": "المظهر",
     "cleaning": "التنظيف",
-    "notifications": "الإشعارات"
+    "notifications": "الإشعارات",
+    "confirmDelete": "التأكيد قبل الحذف",
+    "confirmDeleteBody": "نسقسيك مرة قبل ما السلة تحذف كلش",
+    "folders": "المجلدات لي نفحصوها",
+    "foldersSelected": "{{count}} من {{total}} مختارة (مجموعة الملفات)",
+    "folder": {
+      "download": "التنزيلات",
+      "documents": "المستندات",
+      "whatsapp": "واتساب",
+      "telegram": "تيليغرام"
+    },
+    "quietHours": "ساعات الهدوء",
+    "quietHoursBody": "حتى تذكير في الليل",
+    "about": "حول التطبيق",
+    "privacy": "سياسة الخصوصية",
+    "privacyBody": "كلش يبقى في تيليفونك",
+    "privacySoon": "صفحة الخصوصية تجي مع النشر في المتجر.",
+    "rate": "قيّم التطبيق",
+    "version": "الإصدار"
   },
   "paywall": {
     "title": "ZeroClutter Pro",
@@ -404,5 +425,29 @@
     "savage": "بلا رحمة",
     "denied": "الإشعارات محظورة لـ ZeroClutter. فعّلها من إعدادات الهاتف.",
     "unavailable": "تحتاج النسخة الجديدة من التطبيق."
+  },
+  "stats": {
+    "streak": "سلسلة {{count}} أيام",
+    "totalFreed": "المساحة المحررة كل أسبوع",
+    "last4": "آخر 4 أسابيع",
+    "reviewed": "العناصر لي راجعتها",
+    "keepVsDelete": "محفوظ / محذوف",
+    "kept": "{{count}} محفوظ",
+    "deleted": "{{count}} محذوف",
+    "calendar": "تقويم السلسلة",
+    "badges": "الشارات",
+    "badgeGb": "أول جيغا",
+    "badgeSwipes": "1000 سحبة",
+    "badgeStreak": "سلسلة 7 أيام",
+    "locked": "مقفلة"
+  },
+  "share": {
+    "button": "شارك النتيجة",
+    "failed": "المشاركة ماهيش متوفرة دركا.",
+    "iFreed": "حررت للتو",
+    "items": "{{count}} عنصر نقيتهم بسحبة",
+    "streak": "سلسلة {{count}} أيام",
+    "tagline": "نقّي تيليفونك بسحبة.",
+    "private": "100% في تيليفوني، حتى حاجة ما تترفع."
   }
 }

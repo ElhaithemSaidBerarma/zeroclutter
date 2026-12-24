@@ -1,14 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { ToastAndroid, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
+import { ShareCard, type CardRef } from '@/components/ShareCard';
 import { Text } from '@/components/Text';
 import { HOME_ROUTE } from '@/constants/routes';
+import { loadGarden } from '@/services/garden';
 import { askAfterFirstClean } from '@/services/notifications';
+import { shareAvailable, shareCard } from '@/services/share';
 import type { ColorToken } from '@/theme/tokens';
 import { formatBytes } from '@/utils/format';
 
@@ -23,7 +26,7 @@ const CONFETTI = [
   ['top-36 right-24', 'h-3 w-3 rounded-sm bg-delete -rotate-12'],
 ] as const;
 
-// Port of success (theme-1-original). "Share my result" comes in Phase 4.
+// Port of success (theme-1-original) + "Share my result" story card (task 4.5).
 export default function SuccessScreen() {
   // Task 4.4: the reminder question comes only after a first successful clean, once.
   useEffect(() => {
@@ -31,6 +34,9 @@ export default function SuccessScreen() {
     return () => clearTimeout(timer);
   }, []);
   const { t } = useTranslation();
+  const card = useRef<CardRef>(null);
+  const [sharing, setSharing] = useState(false);
+  const [streak] = useState(() => loadGarden().streak);
   const params = useLocalSearchParams<{ bytes?: string; photos?: string; videos?: string; files?: string }>();
   const num = (v?: string) => Number(v) || 0;
   const photos = num(params.photos);
@@ -80,8 +86,25 @@ export default function SuccessScreen() {
             ))}
           </View>
         </View>
-        <Button label={t('success.keepCleaning')} onPress={() => router.replace(HOME_ROUTE)} />
+        <View className="gap-3">
+          {shareAvailable() && (
+            <Button
+              variant="secondary"
+              label={t('share.button')}
+              disabled={sharing}
+              trailing={<Icon name="share" color="on-surface" size={20} />}
+              onPress={async () => {
+                setSharing(true);
+                const ok = await shareCard(card, t('share.button')).catch(() => false);
+                setSharing(false);
+                if (!ok) ToastAndroid.show(t('share.failed'), ToastAndroid.SHORT);
+              }}
+            />
+          )}
+          <Button label={t('success.keepCleaning')} onPress={() => router.replace(HOME_ROUTE)} />
+        </View>
       </View>
+      <ShareCard ref={card} bytes={num(params.bytes)} items={photos + videos + files} streak={streak} />
     </SafeAreaView>
   );
 }

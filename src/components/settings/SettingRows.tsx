@@ -2,7 +2,9 @@
 // and applied at once. The full Settings port (task 4.5) adds its other rows around these.
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, Switch, View } from 'react-native';
+import Constants from 'expo-constants';
+import * as WebBrowser from 'expo-web-browser';
+import { Alert, Pressable, Switch, ToastAndroid, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { LanguagePicker } from '@/components/LanguagePicker';
@@ -10,6 +12,10 @@ import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import {
   getCardOrder,
+  getSkippedFolders,
+  isConfirmDelete,
+  setConfirmDelete,
+  setSkippedFolders,
   getKeepResurfaceMonths,
   isHapticsOn,
   KEEP_RESURFACE_OPTIONS,
@@ -21,6 +27,9 @@ import {
   setLeftHanded,
   setSkipTrash,
 } from '@/db/queries/settings';
+import { PRIVACY_URL } from '@/constants/links';
+import { FOLDER_GROUPS } from '@/services/files';
+import { rateApp } from '@/services/rate';
 import { useThemeStore } from '@/store/theme';
 import {
   getNotifyTime,
@@ -32,7 +41,7 @@ import {
   setTone,
 } from '@/services/notifications';
 import { CARD_ORDERS } from '@/utils/cardOrder';
-import { TIME_OPTIONS, TONES, type Tone } from '@/utils/notifyPlan';
+import { QUIET_END, QUIET_START, TIME_OPTIONS, TONES, type Tone } from '@/utils/notifyPlan';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ColorMode, ThemeId } from '@/theme/tokens';
 
@@ -173,6 +182,7 @@ export function BehaviorRows() {
   const [left, setLeft] = useSetting(isLeftHanded, setLeftHanded);
   const [haptics, setHaptics] = useSetting(isHapticsOn, setHapticsOn);
   const [skip, setSkip] = useSetting(isSkipTrash, setSkipTrash);
+  const [confirm, setConfirm] = useSetting(isConfirmDelete, setConfirmDelete);
   return (
     <SettingsCard>
       <Row icon="pan_tool" title={t('setup.leftHanded')} subtitle={t('setup.leftHandedBody')}>
@@ -185,6 +195,10 @@ export function BehaviorRows() {
       <Divider />
       <Row icon="delete_forever" title={t('setup.skipTrash')} subtitle={t('setup.skipTrashBody')}>
         <Toggle value={skip} onChange={setSkip} label={t('setup.skipTrash')} />
+      </Row>
+      <Divider />
+      <Row icon="verified" title={t('settings.confirmDelete')} subtitle={t('settings.confirmDeleteBody')}>
+        <Toggle value={confirm} onChange={setConfirm} label={t('settings.confirmDelete')} />
       </Row>
     </SettingsCard>
   );
@@ -305,8 +319,95 @@ export function NotifyRows() {
               options={TONES.map((v) => ({ value: v, label: t(`notify.${v}`) }))}
             />
           </Row>
+          <Divider />
+          {/* D11: fixed quiet hours, shown so the user knows. */}
+          <Row icon="bedtime" title={t('settings.quietHours')} subtitle={t('settings.quietHoursBody')}>
+            <Text className="font-body text-body-md text-on-surface-variant">
+              {`${QUIET_START}:00 – ${String(QUIET_END).padStart(2, '0')}:00`}
+            </Text>
+          </Row>
         </>
       )}
+    </SettingsCard>
+  );
+}
+
+const Chip = ({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) => (
+  <Pressable
+    accessibilityRole="checkbox"
+    accessibilityState={{ checked: active }}
+    onPress={onPress}
+    className={`min-h-10 flex-row items-center gap-1.5 rounded-full border px-4 ${
+      active ? 'border-keep bg-keep' : 'border-outline-variant bg-surface'
+    }`}>
+    {active && <Icon name="check" color="on-keep" size={16} />}
+    <Text className={`font-label text-label-lg ${active ? 'text-on-keep' : 'text-on-surface-variant'}`}>{label}</Text>
+  </Pressable>
+);
+
+/** Task 4.5: which folder groups the Files deck scans. At least one stays on. */
+export function FolderRows() {
+  const { t } = useTranslation();
+  const [skipped, setSkipped] = useState(getSkippedFolders);
+  const on = FOLDER_GROUPS.length - skipped.length;
+  return (
+    <SettingsCard>
+      <Row
+        icon="folder_open"
+        title={t('settings.folders')}
+        subtitle={t('settings.foldersSelected', { count: on, total: FOLDER_GROUPS.length })}
+        stacked>
+        <View className="flex-row flex-wrap gap-2">
+          {FOLDER_GROUPS.map((g) => {
+            const active = !skipped.includes(g.id);
+            return (
+              <Chip
+                key={g.id}
+                label={t(`settings.folder.${g.id}`)}
+                active={active}
+                onPress={() => {
+                  if (active && on <= 1) return; // keep at least one folder
+                  const next = active ? [...skipped, g.id] : skipped.filter((id) => id !== g.id);
+                  setSkippedFolders(next);
+                  setSkipped(next);
+                }}
+              />
+            );
+          })}
+        </View>
+      </Row>
+    </SettingsCard>
+  );
+}
+
+/** Task 4.5: privacy policy, rate app, version. */
+export function AboutRows() {
+  const { t } = useTranslation();
+  const version = Constants.expoConfig?.version ?? '';
+  return (
+    <SettingsCard>
+      <Pressable
+        accessibilityRole="link"
+        className="active:opacity-70"
+        onPress={() =>
+          PRIVACY_URL
+            ? void WebBrowser.openBrowserAsync(PRIVACY_URL)
+            : ToastAndroid.show(t('settings.privacySoon'), ToastAndroid.SHORT)
+        }>
+        <Row icon="shield" title={t('settings.privacy')} subtitle={t('settings.privacyBody')}>
+          <Icon name="chevron_right" color="on-surface-variant" mirrorInRTL />
+        </Row>
+      </Pressable>
+      <Divider />
+      <Pressable accessibilityRole="button" className="active:opacity-70" onPress={() => void rateApp()}>
+        <Row icon="star" title={t('settings.rate')}>
+          <Icon name="chevron_right" color="on-surface-variant" mirrorInRTL />
+        </Row>
+      </Pressable>
+      <Divider />
+      <Row icon="info" title={t('settings.version')}>
+        <Text className="font-body text-body-md text-on-surface-variant">{version}</Text>
+      </Row>
     </SettingsCard>
   );
 }

@@ -54,6 +54,8 @@ Done when:
 - Port `stats.html` and `settings.html`. Settings: language, **theme (Electric Myth / Original)**, light/dark, left-handed swipe, haptics, confirm before delete, folders to scan, notification time, tone, quiet hours, privacy policy link, rate app, version.
 - Share card on the success screen: render a story-size image (react-native-view-shot) and open the share sheet.
 
+Status (2026-12-24): built. Stats screen (app/stats.tsx, Home header button): freed per week (last 4, from sessions), items reviewed, keep vs delete, 7-day calendar (garden marks), badges First GB / 1,000 swipes / 7-day best streak. Settings added: confirm before delete (Bin asks "Delete N items (size)?", default on), folders to scan (Download / Documents / WhatsApp / Telegram chips, at least one stays on), quiet hours shown (fixed 22-09, D11), privacy policy (link comes in 4.6, `src/constants/links.ts`), rate app (in-app review, else Play page; does nothing visible until the app is on Play), version. Share card: success screen "Share my result" → 1080x1920 picture with totals only → share sheet.
+
 Done when:
 - [ ] Every setting is saved and survives a restart.
 

@@ -151,7 +151,10 @@
     "confirmDelete": "Supprimer",
     "deleteForGoodCount": "Supprimer {{count}} définitivement",
     "skipTrashNote": "« Ignorer la corbeille » est activé : ils sont supprimés définitivement et l’espace revient tout de suite.",
-    "confirmFilesForGood": "Ils seront supprimés définitivement. Impossible d’annuler."
+    "confirmFilesForGood": "Ils seront supprimés définitivement. Impossible d’annuler.",
+    "confirmAllTitle": "Supprimer {{count}} éléments ({{size}}) ?",
+    "confirmAllBody": "Ils vont dans la corbeille du téléphone, où tu peux encore les restaurer quelque temps.",
+    "confirmAllForGood": "Ils seront supprimés définitivement. Impossible d’annuler."
   },
   "success": {
     "freed": "{{size}} libérés",
@@ -291,7 +294,25 @@
     "back": "Retour",
     "look": "Apparence",
     "cleaning": "Nettoyage",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "confirmDelete": "Confirmer avant de supprimer",
+    "confirmDeleteBody": "Demander une fois avant que la Corbeille supprime tout",
+    "folders": "Dossiers à analyser",
+    "foldersSelected": "{{count}} sur {{total}} sélectionnés (deck Fichiers)",
+    "folder": {
+      "download": "Téléchargements",
+      "documents": "Documents",
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram"
+    },
+    "quietHours": "Heures calmes",
+    "quietHoursBody": "Aucun rappel la nuit",
+    "about": "À propos",
+    "privacy": "Politique de confidentialité",
+    "privacyBody": "Tout reste sur ton téléphone",
+    "privacySoon": "La page de confidentialité arrive avec la sortie sur le store.",
+    "rate": "Noter l’app",
+    "version": "Version"
   },
   "paywall": {
     "title": "ZeroClutter Pro",
@@ -404,5 +425,29 @@
     "savage": "Sans pitié",
     "denied": "Les notifications sont bloquées pour ZeroClutter. Autorise-les dans les réglages du téléphone.",
     "unavailable": "Nécessite la nouvelle version de l’app."
+  },
+  "stats": {
+    "streak": "Série de {{count}} jours",
+    "totalFreed": "Libéré par semaine",
+    "last4": "4 dernières semaines",
+    "reviewed": "Éléments triés",
+    "keepVsDelete": "Gardés / supprimés",
+    "kept": "{{count}} gardés",
+    "deleted": "{{count}} supprimés",
+    "calendar": "Calendrier de la série",
+    "badges": "Badges",
+    "badgeGb": "Premier Go",
+    "badgeSwipes": "1 000 swipes",
+    "badgeStreak": "Série de 7 jours",
+    "locked": "verrouillé"
+  },
+  "share": {
+    "button": "Partager mon résultat",
+    "failed": "Le partage n’est pas disponible pour le moment.",
+    "iFreed": "Je viens de libérer",
+    "items": "{{count}} éléments triés d’un swipe",
+    "streak": "Série de {{count}} jours",
+    "tagline": "Nettoie ton téléphone d’un swipe.",
+    "private": "100 % sur mon téléphone, rien n’est envoyé."
   }
 }

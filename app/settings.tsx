@@ -1,12 +1,11 @@
-// Settings (task 3.5 rows; the full port of settings.html with notifications, privacy, rate app and
-// version comes in task 4.5).
+// Settings: port of settings.html (task 3.5 rows, 4.4 notifications, 4.5 safety, folders and about).
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { BehaviorRows, KeptRows, LookRows, NotifyRows } from '@/components/settings/SettingRows';
+import { AboutRows, BehaviorRows, FolderRows, KeptRows, LookRows, NotifyRows } from '@/components/settings/SettingRows';
 import { Text } from '@/components/Text';
 
 export default function SettingsScreen() {
@@ -29,10 +28,13 @@ export default function SettingsScreen() {
         <Text className="font-label text-label-sm uppercase text-on-surface-variant">{t('settings.cleaning')}</Text>
         <BehaviorRows />
         <KeptRows />
+        <FolderRows />
         <Text className="font-label text-label-sm uppercase text-on-surface-variant">
           {t('settings.notifications')}
         </Text>
         <NotifyRows />
+        <Text className="font-label text-label-sm uppercase text-on-surface-variant">{t('settings.about')}</Text>
+        <AboutRows />
       </ScrollView>
     </SafeAreaView>
   );

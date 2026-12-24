@@ -10,7 +10,7 @@ import { Icon } from '@/components/Icon';
 import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
 import { getBinItems, markDeleted, restoreFromBin, type BinItem } from '@/db/queries/bin';
-import { isSkipTrash } from '@/db/queries/settings';
+import { isConfirmDelete, isSkipTrash } from '@/db/queries/settings';
 import { deletesLeftToday, recordDeletes } from '@/services/pro';
 import { trashItems, type DeleteResult } from '@/services/deleter';
 import { formatBytes } from '@/utils/format';
@@ -56,7 +56,13 @@ export default function BinScreen() {
       left >= binItems.length ? binItems : [...binItems].sort((a, b) => b.sizeBytes - a.sizeBytes).slice(0, left);
     // Files may not have a system dialog (APK, PDF...), so the app asks itself.
     const fileCount = batch.filter((i) => i.source === 'file').length;
-    if (fileCount > 0 && !(await confirmFiles(fileCount, skipTrash))) return;
+    if (fileCount > 0) {
+      if (!(await confirmFiles(fileCount, skipTrash))) return;
+    } else if (isConfirmDelete()) {
+      // Task 4.5 "Confirm before delete" (on by default).
+      const size = formatBytes(batch.reduce((sum, i) => sum + i.sizeBytes, 0));
+      if (!(await confirmAll(batch.length, size, skipTrash))) return;
+    }
     setBusy(true);
     setNotice(null);
     const { result, removed } = await trashItems(batch);
@@ -188,6 +194,20 @@ function DeleteButton({ label, disabled, onPress }: { label: string; disabled: b
       <Text className="font-label text-label-lg text-on-delete">{label}</Text>
     </Pressable>
   );
+}
+
+function confirmAll(count: number, size: string, skipTrash: boolean): Promise<boolean> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      i18n.t('bin.confirmAllTitle', { count, size }),
+      i18n.t(skipTrash ? 'bin.confirmAllForGood' : 'bin.confirmAllBody'),
+      [
+        { text: i18n.t('bin.confirmCancel'), style: 'cancel', onPress: () => resolve(false) },
+        { text: i18n.t('bin.confirmDelete'), style: 'destructive', onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    );
+  });
 }
 
 function confirmFiles(count: number, skipTrash: boolean): Promise<boolean> {

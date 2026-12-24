@@ -151,7 +151,10 @@
     "confirmDelete": "Delete",
     "deleteForGoodCount": "Delete {{count}} for good",
     "skipTrashNote": "“Skip the trash” is on: these are deleted for good and the space comes back right away.",
-    "confirmFilesForGood": "They will be deleted for good. This can’t be undone."
+    "confirmFilesForGood": "They will be deleted for good. This can’t be undone.",
+    "confirmAllTitle": "Delete {{count}} items ({{size}})?",
+    "confirmAllBody": "They go to the phone’s trash, where you can still restore them for a while.",
+    "confirmAllForGood": "They are deleted for good. This can’t be undone."
   },
   "success": {
     "freed": "{{size}} freed",
@@ -291,7 +294,25 @@
     "back": "Back",
     "look": "Look",
     "cleaning": "Cleaning",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "confirmDelete": "Confirm before delete",
+    "confirmDeleteBody": "Ask once before the Bin deletes everything",
+    "folders": "Folders to scan",
+    "foldersSelected": "{{count}} of {{total}} selected (Files deck)",
+    "folder": {
+      "download": "Download",
+      "documents": "Documents",
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram"
+    },
+    "quietHours": "Quiet hours",
+    "quietHoursBody": "No reminders at night",
+    "about": "About",
+    "privacy": "Privacy policy",
+    "privacyBody": "Everything stays on your phone",
+    "privacySoon": "The privacy page comes with the store release.",
+    "rate": "Rate the app",
+    "version": "Version"
   },
   "paywall": {
     "title": "ZeroClutter Pro",
@@ -404,5 +425,29 @@
     "savage": "Savage",
     "denied": "Notifications are blocked for ZeroClutter. Allow them in your phone settings.",
     "unavailable": "Needs the new app build."
+  },
+  "stats": {
+    "streak": "{{count}}-day streak",
+    "totalFreed": "Total freed by week",
+    "last4": "Last 4 weeks",
+    "reviewed": "Items reviewed",
+    "keepVsDelete": "Keep vs delete",
+    "kept": "{{count}} kept",
+    "deleted": "{{count}} deleted",
+    "calendar": "Streak calendar",
+    "badges": "Badges",
+    "badgeGb": "First GB",
+    "badgeSwipes": "1,000 swipes",
+    "badgeStreak": "7-day streak",
+    "locked": "locked"
+  },
+  "share": {
+    "button": "Share my result",
+    "failed": "Sharing isn’t available right now.",
+    "iFreed": "I just freed",
+    "items": "{{count}} items cleaned with a swipe",
+    "streak": "{{count}}-day streak",
+    "tagline": "Swipe your phone clean.",
+    "private": "100% on my phone, nothing uploaded."
   }
 }

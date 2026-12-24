@@ -34,7 +34,7 @@ Current task = the first unticked one.
 - [ ] 4.1 Payments and paywall
 - [ ] 4.2 Rewarded ads
 - [x] 4.3 Zitouna garden
-- [ ] 4.4 Local notifications
+- [x] 4.4 Local notifications
 - [ ] 4.5 Stats, settings, share card
 - [ ] 4.6 Crash reports and store prep
 - [ ] 4.7 Daily limit survives reinstall
@@ -78,3 +78,4 @@ Current task = the first unticked one.
 - 2026-12-24 · 4.3 · Garden built: src/utils/garden.ts engine (11 unit tests, injectable day), state in settings 'garden.state', grove in trees table, swipes counted in recordDecision (first decision only, undo subtracts), MB in markDeleted, Home streak chip. Tree art = stage icons until images exist. 4.2 ad failed on phone ('no ad right now'): dev builds now show the ads library error. Awaiting phone test
 - 2026-12-24 · 4.3 · Phone-tested: 50 swipes waters the tree. 4.2 phone error was "Unable to obtain a JavascriptEngine" (Google ads SDK WebView glitch): showRewardedAd now retries that error up to 3 times, 2 s apart
 - 2026-12-24 · 4.4 · Owner asked for every remaining native library in one go: installed expo-notifications, expo-background-task, react-native-view-shot, expo-sharing, expo-store-review, @sentry/react-native (disableAutoUpload), react-native-purchases; EAS build 78ddb0bc. Notifications built (rules + tests, settings rows, success pre-prompt, tap routing, log). Build 78ddb0bc FINISHED: https://expo.dev/artifacts/eas/4Plp0pcdnqEaGCQxfyU8aZykdRyQTm6u2oYuACv6M2s.apk. Awaiting phone test
+- 2026-12-24 · 4.4 · Owner confirmed (heads-up channel, Arabic 0-9 digits, settings rows fix). 4.5 · Stats screen, settings (confirm delete, folders, quiet hours, privacy, rate, version), share card built. Awaiting phone test
