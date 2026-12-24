@@ -41,6 +41,13 @@ Current task = the first unticked one.
 - [x] 4.8 Kept items screen + show-kept-again timer
 - [x] 4.9 Card order (size / date / random) + Random mix deck
 
+## Parked for later (owner, 2026-12-24)
+Not blocking the next phases. Come back to these when noted:
+- 4.1 purchases: needs the Google Play developer account ($25). Then add RevenueCat products (library already installed), only `src/services/pro.ts` changes. Test purchase + restore after reinstall.
+- 4.2 rewarded ad: re-test on build 78ddb0bc (retry for "Unable to obtain a JavascriptEngine" added). Tick when the test ad gives +150 exactly once. Real AdMob ids need the account.
+- 4.7 daily limit after reinstall: use 150 deletes, uninstall, reinstall, grant All files access: the limit must still be reached.
+- Production Sentry stack traces: SENTRY_AUTH_TOKEN as EAS secret + remove `disableAutoUpload` in app.config.ts before the first store build.
+
 ## Phase 5: Launch (docs/tasks/phase-5-launch.md)
 - [ ] 5.1 Android public launch
 - [ ] 5.2 iPhone launch
