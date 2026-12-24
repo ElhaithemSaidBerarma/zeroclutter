@@ -16,6 +16,10 @@ import { useTheme } from '@/theme/ThemeProvider';
 import type { ColorToken } from '@/theme/tokens';
 import { GOAL_BYTES, GOAL_SWIPES } from '@/utils/garden';
 import { formatDateParts } from '@/utils/format';
+import { ZitounaHero } from '@/components/garden/ZitounaHero';
+import { lastCleanAt } from '@/db/queries/stats';
+import { countMedia } from '@/services/media';
+import { weedsFor } from '@/utils/weeds';
 
 /** Placeholder art per stage (1 seed … 7 full tree). */
 const STAGE_ICON: IconName[] = ['grass', 'spa', 'eco', 'park', 'local_florist', 'nutrition', 'forest'];
@@ -28,9 +32,14 @@ export default function GardenScreen() {
   const [trees, setTrees] = useState<ReturnType<typeof grove>>([]);
   const [busy, setBusy] = useState(false);
 
+  const [newPhotos, setNewPhotos] = useState(0);
   const reload = useCallback(() => {
     setGarden(loadGarden());
     setTrees(grove());
+    // Weeds (task 6.7): photos taken since the Bin was last emptied; none before the first clean.
+    const since = lastCleanAt();
+    if (since) void countMedia('photo', { createdAfter: +since }).then(setNewPhotos, () => setNewPhotos(0));
+    else setNewPhotos(0);
   }, []);
   useFocusEffect(reload);
 
@@ -66,16 +75,14 @@ export default function GardenScreen() {
       <ScrollView contentContainerClassName="gap-5 px-page-margin pb-8 pt-6">
         {/* Hero */}
         <View className="items-center gap-3">
-          <View
-            className={`h-44 w-44 items-center justify-center rounded-full border border-outline-variant/60 shadow-lg ${
-              wilting ? 'bg-delete-container' : 'bg-primary-container'
-            }`}>
-            <Icon
-              name={STAGE_ICON[garden.stage - 1]}
-              color={wilting ? 'on-delete-container' : 'on-primary-container'}
-              size={40 + garden.stage * 12}
-            />
-          </View>
+          <ZitounaHero
+            icon={STAGE_ICON[garden.stage - 1]}
+            iconSize={40 + garden.stage * 12}
+            wilting={wilting}
+            weeds={weedsFor(newPhotos)}
+            newPhotos={newPhotos}
+            onWeeds={() => router.push({ pathname: '/swipe/[deckId]', params: { deckId: 'all' } })}
+          />
           {wilting ? (
             <View className="items-center gap-2">
               <View className="flex-row items-center gap-1.5 rounded-full bg-delete-container px-3.5 py-1.5">
@@ -169,7 +176,14 @@ export default function GardenScreen() {
 
         {/* Grove */}
         <View className="gap-3">
-          <Text className="font-title text-title-lg text-on-background">{t('garden.grove')}</Text>
+          <View className="flex-row items-center justify-between">
+            <Text className="font-title text-title-lg text-on-background">{t('garden.grove')}</Text>
+            {trees.length > 0 && (
+              <Pressable onPress={() => router.push('/grove')} className="min-h-12 justify-center px-2">
+                <Text className="font-label text-label-lg text-primary">{t('garden.seeAll')}</Text>
+              </Pressable>
+            )}
+          </View>
           {trees.length === 0 ? (
             <Text className="font-body text-body-md text-on-surface-variant">{t('garden.groveEmpty')}</Text>
           ) : (

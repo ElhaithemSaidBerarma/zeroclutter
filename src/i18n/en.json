@@ -410,7 +410,13 @@
     "freezes": "Streak freeze · {{count}} left",
     "freezeAdded": "+1 streak freeze",
     "grove": "Your grove",
-    "groveEmpty": "Grow Zitouna to stage 7 to plant your first tree here."
+    "groveEmpty": "Grow Zitouna to stage 7 to plant your first tree here.",
+    "weeds": "{{count}} new photos since your last clean",
+    "seeAll": "See all",
+    "groveTitle": "Your grove",
+    "groveGrown": "{{count}} grown",
+    "groveDried": "{{count}} dried",
+    "groveIntro": "Every Zitouna you raised to stage 7 is planted here. Missed streaks leave a dried tree."
   },
   "notify": {
     "channel": "Reminders from Zitouna",

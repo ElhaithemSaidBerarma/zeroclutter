@@ -1,5 +1,5 @@
 // Stats screen numbers (task 4.5). All local; counts only, never names.
-import { count, eq, gte } from 'drizzle-orm';
+import { count, desc, eq, gte } from 'drizzle-orm';
 
 import { localDay } from '@/utils/dailyLimit';
 import { addDays, weekOf } from '@/utils/garden';
@@ -42,4 +42,11 @@ export function bestStreak(current: number): number {
   const best = Math.max(getNumberSetting(BEST), current);
   setSetting(BEST, String(best));
   return best;
+}
+
+/** When the Bin was last emptied (garden weeds, task 6.7); null before the first clean. */
+export function lastCleanAt(): Date | null {
+  return (
+    db.select({ at: sessions.startedAt }).from(sessions).orderBy(desc(sessions.startedAt)).limit(1).get()?.at ?? null
+  );
 }

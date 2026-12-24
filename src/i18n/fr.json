@@ -410,7 +410,13 @@
     "freezes": "Gel de série · {{count}} restant(s)",
     "freezeAdded": "+1 gel de série",
     "grove": "Votre oliveraie",
-    "groveEmpty": "Faites grandir Zitouna jusqu’à l’étape 7 pour planter votre premier arbre ici."
+    "groveEmpty": "Faites grandir Zitouna jusqu’à l’étape 7 pour planter votre premier arbre ici.",
+    "weeds": "{{count}} nouvelles photos depuis ton dernier nettoyage",
+    "seeAll": "Tout voir",
+    "groveTitle": "Ton bosquet",
+    "groveGrown": "{{count}} grandis",
+    "groveDried": "{{count}} séchés",
+    "groveIntro": "Chaque Zitouna arrivée au stade 7 est plantée ici. Une série perdue laisse un arbre sec."
   },
   "notify": {
     "channel": "Rappels de Zitouna",
