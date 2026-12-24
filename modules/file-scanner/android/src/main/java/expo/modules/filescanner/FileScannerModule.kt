@@ -5,6 +5,7 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
@@ -14,6 +15,7 @@ import android.os.Environment
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.provider.Settings
+import android.util.Size
 import android.webkit.MimeTypeMap
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
@@ -231,6 +233,102 @@ class FileScannerModule : Module() {
       mapOf("items" to items, "total" to total)
     }
 
+    // ---- Smart decks (tasks 6.5 / 6.6) ----
+
+    /**
+     * Every photo in MediaStore with what the duplicates and blurry decks need. One query, no decoding.
+     * `modified` is ms; `screenshot` is true for files in a Screenshots folder.
+     */
+    AsyncFunction("imageIndex") {
+      val projection = arrayOf(
+        MediaStore.MediaColumns._ID,
+        MediaStore.MediaColumns.DATE_MODIFIED,
+        MediaStore.MediaColumns.DATE_TAKEN,
+        MediaStore.MediaColumns.DATE_ADDED,
+        MediaStore.MediaColumns.SIZE,
+        MediaStore.MediaColumns.WIDTH,
+        MediaStore.MediaColumns.HEIGHT,
+        MediaStore.MediaColumns.DATA,
+      )
+      val items = ArrayList<Map<String, Any>>()
+      context.contentResolver
+        .query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, projection, null, null, "${MediaStore.MediaColumns.DATE_ADDED} DESC")
+        ?.use { c ->
+          while (c.moveToNext()) {
+            val taken = c.getLong(2)
+            val path = c.getString(7) ?: ""
+            items.add(
+              mapOf(
+                "id" to c.getLong(0).toString(),
+                "modified" to (c.getLong(1) * 1000).toDouble(),
+                "createdAt" to (if (taken > 0) taken else c.getLong(3) * 1000).toDouble(),
+                "size" to c.getLong(4).toDouble(),
+                "width" to c.getInt(5),
+                "height" to c.getInt(6),
+                "screenshot" to path.lowercase().contains("screenshot"),
+              ),
+            )
+          }
+        }
+      items
+    }
+
+    /**
+     * Decodes each photo once as a small thumbnail and returns a 64-bit difference hash (16 hex chars,
+     * near-identical photos differ by a few bits) and a sharpness score (variance of the Laplacian on a
+     * 128x128 grey copy; low = blurry). Photos that can't be read are left out. Runs off the main thread.
+     */
+    AsyncFunction("imageSignatures") { ids: List<String> ->
+      val out = ArrayList<Map<String, Any>>()
+      for (id in ids) {
+        val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id.toLongOrNull() ?: continue)
+        val bitmap = try { thumbnailOf(uri) } catch (e: Exception) { null } ?: continue
+        try {
+          out.add(mapOf("id" to id, "hash" to dHash(bitmap), "sharpness" to sharpness(bitmap)))
+        } finally {
+          bitmap.recycle()
+        }
+      }
+      out
+    }
+
+    // ---- Faster storage map (task 6.3) ----
+
+    /**
+     * Same result shape as folderSizes, but from MediaStore's index (no disk walk), so it takes about a
+     * second. Files Android doesn't index (hidden folders, .nomedia) are missing: the full walk stays the
+     * accurate rescan.
+     */
+    AsyncFunction("folderSizesFast") { root: String, depth: Int ->
+      val base = root.trimEnd('/')
+      val totals = HashMap<String, LongArray>() // path -> [bytes, count]
+      context.contentResolver
+        .query(
+          MediaStore.Files.getContentUri("external"),
+          arrayOf(MediaStore.MediaColumns.DATA, MediaStore.MediaColumns.SIZE),
+          "${MediaStore.MediaColumns.DATA} LIKE ? AND ${MediaStore.MediaColumns.SIZE} > 0",
+          arrayOf("$base/%"),
+          null,
+        )?.use { c ->
+          while (c.moveToNext()) {
+            val path = c.getString(0) ?: continue
+            if (path.contains("/.") || path.contains("/Android/data") || path.contains("/Android/obb")) continue
+            val size = c.getLong(1)
+            val parts = path.substring(base.length + 1).split('/')
+            // Root plus each parent folder down to `depth` levels gets this file.
+            var dir = base
+            for (level in 0..minOf(depth, parts.size - 1)) {
+              if (level > 0) dir = "$dir/${parts[level - 1]}"
+              val t = totals.getOrPut(dir) { LongArray(2) }
+              t[0] += size
+              t[1] += 1
+            }
+          }
+        }
+      val folders = totals.map { (path, t) -> mapOf("path" to path, "bytes" to t[0].toDouble(), "fileCount" to t[1].toInt()) }
+      mapOf("folders" to folders, "cancelled" to false)
+    }
+
     // ---- File cards (task 3.2) ----
 
     /** Opens the file in the app the user picks (system viewer). Only files Android has indexed. */
@@ -383,6 +481,59 @@ class FileScannerModule : Module() {
   private class ScanProgress {
     var files = 0
     var lastEmit = 0L
+  }
+
+  /** A small decoded copy of a photo: the system thumbnail on Android 10+, a sampled decode before. */
+  private fun thumbnailOf(uri: Uri): Bitmap? {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      return context.contentResolver.loadThumbnail(uri, Size(256, 256), null)
+    }
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    var sample = 1
+    while (bounds.outWidth / (sample * 2) >= 256 && bounds.outHeight / (sample * 2) >= 256) sample *= 2
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    return context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+  }
+
+  private fun grey(pixel: Int): Int = (Color.red(pixel) * 299 + Color.green(pixel) * 587 + Color.blue(pixel) * 114) / 1000
+
+  /** Difference hash: 9x8 grey copy, one bit per "left pixel brighter than right". */
+  private fun dHash(source: Bitmap): String {
+    val small = Bitmap.createScaledBitmap(source, 9, 8, true)
+    var bits = 0L
+    for (y in 0 until 8) {
+      for (x in 0 until 8) {
+        bits = bits shl 1
+        if (grey(small.getPixel(x, y)) > grey(small.getPixel(x + 1, y))) bits = bits or 1L
+      }
+    }
+    if (small != source) small.recycle()
+    return String.format("%016x", bits)
+  }
+
+  /** Variance of the 4-neighbour Laplacian on a 128x128 grey copy. */
+  private fun sharpness(source: Bitmap): Double {
+    val n = 128
+    val small = Bitmap.createScaledBitmap(source, n, n, true)
+    val pixels = IntArray(n * n)
+    small.getPixels(pixels, 0, n, 0, 0, n, n)
+    if (small != source) small.recycle()
+    val g = IntArray(n * n) { grey(pixels[it]) }
+    var sum = 0.0
+    var sumSq = 0.0
+    var count = 0
+    for (y in 1 until n - 1) {
+      for (x in 1 until n - 1) {
+        val i = y * n + x
+        val lap = (g[i - 1] + g[i + 1] + g[i - n] + g[i + n] - 4 * g[i]).toDouble()
+        sum += lap
+        sumSq += lap * lap
+        count++
+      }
+    }
+    val mean = sum / count
+    return sumSq / count - mean * mean
   }
 
   /** Folder size walk for folderSizes. Returns bytes and file count of `dir`. */

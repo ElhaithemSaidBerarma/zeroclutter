@@ -34,6 +34,19 @@ export type SizedMedia = {
   durationS: number | null;
 };
 
+export type ImageIndexEntry = {
+  id: string;
+  /** ms */
+  modified: number;
+  createdAt: number;
+  size: number;
+  width: number;
+  height: number;
+  screenshot: boolean;
+};
+
+export type ImageSignature = { id: string; hash: string; sharpness: number };
+
 type FileScannerModule = {
   /** Android 11+: one system dialog to move these MediaStore ids to the trash. true = allowed, false = cancelled. */
   trashMedia(imageIds: string[], videoIds: string[]): Promise<boolean>;
@@ -67,6 +80,12 @@ type FileScannerModule = {
   zipPreview(path: string): Promise<{ count: number; names: string[] }>;
   /** File count and first names inside zip/rar/7z/tar archives. Next native build. */
   archivePreview(path: string): Promise<{ count: number; names: string[] }>;
+  /** Task 6.5/6.6: every photo with dates, size and a screenshot flag. Next native build. */
+  imageIndex(): Promise<ImageIndexEntry[]>;
+  /** Task 6.5/6.6: dHash (16 hex) + sharpness for these MediaStore ids. Next native build. */
+  imageSignatures(ids: string[]): Promise<ImageSignature[]>;
+  /** Task 6.3: folderSizes from MediaStore's index, about a second. Next native build. */
+  folderSizesFast(root: string, depth: number): Promise<{ folders: FolderSize[]; cancelled: boolean }>;
   addListener(event: 'onScanProgress', listener: (progress: ScanProgress) => void): EventSubscription;
 };
 
