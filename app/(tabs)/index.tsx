@@ -19,6 +19,7 @@ import { devAgeKeeps } from '@/db/queries/kept';
 import { sendTestCrash } from '@/services/crash';
 import { devTestNotification } from '@/services/notifications';
 import { formatBytes, formatDateParts } from '@/utils/format';
+import { deckOpen, deckPress } from '@/services/deckNav';
 
 // Links to unfinished or test screens. Only in development builds (__DEV__), never for testers.
 const DEV_LINKS = [
@@ -245,24 +246,14 @@ function StorageTile({ label, value }: { label: string; value: string }) {
 
 function HomeDeckCard({ deck, stats }: { deck: DeckDef; stats?: DeckStats }) {
   const { t } = useTranslation();
-  const onPress =
-    deck.kind === 'pro'
-      ? () => router.push('/paywall' as Href)
-      : deck.kind === 'media' || deck.kind === 'unsure' || deck.kind === 'files'
-        ? () =>
-            router.push({
-              pathname: '/swipe/[deckId]',
-              params: { deckId: deck.id },
-            })
-        : undefined;
-  const subtitle =
-    deck.kind === 'soon' || deck.kind === 'pro'
-      ? t('decks.soon')
-      : stats
-        ? formatBytes(stats.bytes)
-        : deck.kind === 'files' && !hasAllFilesAccess()
-          ? t('decks.allowFiles')
-          : t('decks.counting');
+  const onPress = deckPress(deck);
+  const subtitle = !deckOpen(deck)
+    ? t('decks.soon')
+    : stats
+      ? formatBytes(stats.bytes)
+      : deck.kind === 'files' && !hasAllFilesAccess()
+        ? t('decks.allowFiles')
+        : t('decks.counting');
   return (
     <Pressable
       disabled={!onPress}

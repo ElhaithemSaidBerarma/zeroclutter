@@ -450,5 +450,16 @@
     "streak": "{{count}}-day streak",
     "tagline": "Swipe your phone clean.",
     "private": "100% on my phone, nothing uploaded."
+  },
+  "dupes": {
+    "intro": "Photos that look almost the same, taken close together. Keep the best one, the others go to the Bin (nothing is deleted yet).",
+    "checking": "Checking photos… {{done}} of {{total}}",
+    "none": "No look-alike photos found.",
+    "groupInfo": "{{count}} look-alike photos",
+    "choose": "Keep this one",
+    "keep": "Keep",
+    "best": "Best",
+    "keepOne": "Keep 1, bin {{count}} ({{size}})",
+    "binned": "{{count}} moved to the Bin"
   }
 }

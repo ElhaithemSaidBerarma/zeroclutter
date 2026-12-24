@@ -123,6 +123,23 @@ export const notificationLog = sqliteTable('notification_log', {
   opened: integer('opened', { mode: 'boolean' }).notNull().default(false),
 });
 
+/** Tasks 6.5 / 6.6: one row per photo with its look-alike hash and sharpness, for the Duplicates and Blurry decks. */
+export const photoScores = sqliteTable(
+  'photo_scores',
+  {
+    platformId: text('platform_id').primaryKey(), // MediaStore id
+    modifiedAt: integer('modified_at').notNull(), // ms; re-hash when it changes
+    createdAt: integer('created_at').notNull(), // ms
+    sizeBytes: integer('size_bytes').notNull().default(0),
+    width: integer('width').notNull().default(0),
+    height: integer('height').notNull().default(0),
+    screenshot: integer('screenshot', { mode: 'boolean' }).notNull().default(false),
+    hash: text('hash'), // 16 hex chars, null until scored
+    sharpness: real('sharpness'),
+  },
+  (t) => [index('photo_scores_sharpness').on(t.sharpness), index('photo_scores_created').on(t.createdAt)],
+);
+
 export type Item = typeof items.$inferSelect;
 export type NewItem = typeof items.$inferInsert;
 export type Decision = typeof decisions.$inferSelect;

@@ -18,6 +18,9 @@ import {
   type MonthDeck,
 } from '@/services/decks';
 import { formatBytes } from '@/utils/format';
+import { deckOpen, deckPress } from '@/services/deckNav';
+import { startScoring } from '@/services/photoScores';
+import { isPro } from '@/services/pro';
 
 const PAYWALL = '/paywall' as Href;
 
@@ -35,6 +38,7 @@ export default function DecksScreen() {
     useCallback(() => {
       setStats(cachedDeckStats());
       setMonths(cachedMonths());
+      if (isPro()) void startScoring(); // Duplicates / Blurry decks (tasks 6.5 / 6.6)
       return refreshDeckStats((nextStats, nextMonths) => {
         setStats(nextStats);
         if (nextMonths) setMonths(nextMonths);
@@ -83,7 +87,9 @@ export default function DecksScreen() {
                   }`}>
                   <Icon name="calendar_month" color="primary" />
                   <Text className="flex-1 font-title text-title-md text-on-surface">{monthLabel(m.key)}</Text>
-                  <Text className="font-body text-body-md text-on-surface-variant">{t('decks.monthCount', { count: m.count })}</Text>
+                  <Text className="font-body text-body-md text-on-surface-variant">
+                    {t('decks.monthCount', { count: m.count })}
+                  </Text>
                   <Icon name="arrow_forward" color="on-surface-variant" size={20} mirrorInRTL />
                 </Pressable>
               ))}
@@ -95,23 +101,18 @@ export default function DecksScreen() {
   );
 }
 
-function useDeckPress(deck: DeckDef) {
-  if (deck.kind === 'pro') return () => router.push(PAYWALL);
-  if (deck.kind === 'soon') return undefined;
-  // Files: the swipe screen sends to the access explanation first when needed.
-  return () => openDeck(deck.id);
-}
+// Files: the swipe screen sends to the access explanation first when needed. Pro decks: tasks 6.5 / 6.6.
+const useDeckPress = (deck: DeckDef) => deckPress(deck);
 
 function Subtitle({ deck, stats }: { deck: DeckDef; stats?: DeckStats }) {
   const { t } = useTranslation();
-  const text =
-    deck.kind === 'soon' || deck.kind === 'pro'
-      ? t('decks.soon')
-      : stats
-        ? t('decks.itemsSize', { count: stats.count, size: formatBytes(stats.bytes) })
-        : deck.kind === 'files' && !hasAllFilesAccess()
-          ? t('decks.allowFiles')
-          : t('decks.counting');
+  const text = !deckOpen(deck)
+    ? t('decks.soon')
+    : stats
+      ? t('decks.itemsSize', { count: stats.count, size: formatBytes(stats.bytes) })
+      : deck.kind === 'files' && !hasAllFilesAccess()
+        ? t('decks.allowFiles')
+        : t('decks.counting');
   return <Text className="font-body text-body-md text-on-surface-variant">{text}</Text>;
 }
 
@@ -144,7 +145,11 @@ function DeckCard({ deck, stats }: { deck: DeckDef; stats?: DeckStats }) {
         {deck.kind === 'pro' && <ProBadge />}
       </View>
       <View className="gap-0.5">
-        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="font-title text-title-md text-on-surface">
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          className="font-title text-title-md text-on-surface">
           {t(deck.label)}
         </Text>
         <Subtitle deck={deck} stats={stats} />

@@ -450,5 +450,16 @@
     "streak": "Série de {{count}} jours",
     "tagline": "Nettoie ton téléphone d’un swipe.",
     "private": "100 % sur mon téléphone, rien n’est envoyé."
+  },
+  "dupes": {
+    "intro": "Des photos presque identiques, prises au même moment. Garde la meilleure, les autres vont dans la Corbeille (rien n’est encore supprimé).",
+    "checking": "Analyse des photos… {{done}} sur {{total}}",
+    "none": "Aucune photo en double trouvée.",
+    "groupInfo": "{{count}} photos qui se ressemblent",
+    "choose": "Garder celle-ci",
+    "keep": "Garder",
+    "best": "Meilleure",
+    "keepOne": "Garder 1, jeter {{count}} ({{size}})",
+    "binned": "{{count}} dans la Corbeille"
   }
 }

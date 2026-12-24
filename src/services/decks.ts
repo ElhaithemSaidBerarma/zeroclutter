@@ -11,6 +11,7 @@ import { getCardOrder, getSetting, setSetting } from '@/db/queries/settings';
 import type { ColorToken } from '@/theme/tokens';
 import { orderItems, type CardOrder } from '@/utils/cardOrder';
 
+import { blurryItems, duplicateGroups } from './photoScores';
 import { isSizeKnown, rememberSize, saveSizes, sizeOf } from './sizeCache';
 import {
   deckRange,
@@ -47,6 +48,8 @@ export type DeckDef = {
   bar: string;
   kind: DeckKind;
   wide?: boolean;
+  /** Pro deck that is built (tasks 6.5 / 6.6): opens for Pro users, others see the paywall. */
+  ready?: boolean;
 };
 
 /** Order of the Decks screen grid (design: decks, plus All photos and Unsure). */
@@ -113,6 +116,7 @@ export const BUILT_IN_DECKS: DeckDef[] = [
     iconColor: 'on-surface',
     bar: 'bg-unsure',
     kind: 'pro',
+    ready: true,
   },
   {
     id: 'blurry',
@@ -122,6 +126,7 @@ export const BUILT_IN_DECKS: DeckDef[] = [
     iconColor: 'on-surface',
     bar: 'bg-unsure',
     kind: 'pro',
+    ready: true,
   },
   {
     id: 'audio',
@@ -317,7 +322,7 @@ export type DeckLoader = {
   decidedBefore: number;
 };
 
-function decidedSet(): Set<string> {
+export function decidedSet(): Set<string> {
   const set = decidedPlatformIds('photo');
   for (const id of decidedPlatformIds('video')) set.add(id);
   for (const id of decidedPlatformIds('file')) set.add(id);
@@ -345,7 +350,8 @@ export function createDeckLoader(deckId: string): DeckLoader | null {
     return loader;
   }
 
-  const order: CardOrder = deckId === 'random' ? 'random' : getCardOrder();
+  // Random is always shuffled; Blurry stays blurriest first.
+  const order: CardOrder = deckId === 'random' ? 'random' : deckId === 'blurry' ? 'default' : getCardOrder();
   const wholeLoader = (getAll: () => Promise<MediaItem[]>): DeckLoader => {
     let queue: MediaItem[] | null = null;
     const loader: DeckLoader = {
@@ -367,6 +373,23 @@ export function createDeckLoader(deckId: string): DeckLoader | null {
     };
     return loader;
   };
+
+  if (deckId === 'blurry') {
+    return wholeLoader(async () =>
+      blurryItems().map((p) => {
+        rememberSize(p.platformId, p.sizeBytes);
+        return {
+          kind: 'photo' as const,
+          platformId: p.platformId,
+          uri: p.uri,
+          createdAt: p.createdAt,
+          width: p.width,
+          height: p.height,
+          durationS: null,
+        };
+      }),
+    );
+  }
 
   if (
     deckId === 'screenshots' ||
@@ -452,6 +475,19 @@ async function statsFor(deck: DeckDef, allPhotos: MediaItem[]): Promise<DeckStat
     return { count: list.length, bytes: await sumSizes(list), reviewed: 0 };
   }
   if (deck.kind === 'files' && !hasAllFilesAccess()) return null;
+  if (deck.id === 'blurry') {
+    const decided = decidedSet();
+    const list = blurryItems().filter((p) => !decided.has(p.platformId));
+    return { count: list.length, bytes: list.reduce((s, p) => s + p.sizeBytes, 0), reviewed: 0 };
+  }
+  if (deck.id === 'duplicates') {
+    const groups = duplicateGroups(decidedSet());
+    return {
+      count: groups.reduce((s, g) => s + g.photos.length, 0),
+      bytes: groups.reduce((s, g) => s + g.bytesToFree, 0),
+      reviewed: 0,
+    };
+  }
   if (deck.kind !== 'media' && deck.kind !== 'files') return null;
   const all = deck.id === 'all' ? allPhotos : ((await loadWholeDeck(deck.id)) ?? []);
   const decided = decidedSet();
