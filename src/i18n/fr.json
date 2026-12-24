@@ -49,7 +49,8 @@
     "leave1": "Limite : laisser 1 suppression aujourd’hui",
     "ageKeeps": "Gardés : vieillir tous de 2 mois",
     "testNotif": "Notification dans 10 s (test)",
-    "testCrash": "Envoyer un crash test à Sentry"
+    "testCrash": "Envoyer un crash test à Sentry",
+    "testSmart": "Lancer la vérification"
   },
   "errors": {
     "databaseTitle": "Impossible d'ouvrir vos données"

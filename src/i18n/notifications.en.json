@@ -1,8 +1,14 @@
 {
   "title": "Zitouna",
   "nudge": {
-    "gentle": ["Zitouna is thirsty. 50 swipes and she's good for today.", "Two minutes of swiping = one happy olive tree."],
-    "cheeky": ["Your gallery called. It wants to lose some weight.", "Swipe left on your blurry selfies. They know what they did."],
+    "gentle": [
+      "Zitouna is thirsty. 50 swipes and she's good for today.",
+      "Two minutes of swiping = one happy olive tree."
+    ],
+    "cheeky": [
+      "Your gallery called. It wants to lose some weight.",
+      "Swipe left on your blurry selfies. They know what they did."
+    ],
     "savage": ["Zitouna is waiting. Zitouna is always waiting."]
   },
   "risk": {
@@ -14,5 +20,12 @@
     "gentle": ["Zitouna's leaves are drooping a little. Come say hi?"],
     "cheeky": ["Zitouna is doing her sad tree face. Only you can fix it."],
     "savage": ["Zitouna's leaves are falling. She believed in you."]
+  },
+  "smart": {
+    "junk": ["You took {{n}} screenshots this week. Zitouna has questions."],
+    "bigFile": ["One video is taking {{size}}. Keep it or let it go?"],
+    "storage": ["Your phone is {{n}}% full. One more cat video and... okay, let’s clean."],
+    "weekly": ["This week you freed {{size}}. Zitouna is proud (she’d hug you, but branches)."],
+    "grown": ["Zitouna grew olives! Come plant her in your grove."]
   }
 }

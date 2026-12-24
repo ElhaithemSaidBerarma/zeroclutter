@@ -16,7 +16,9 @@ import { db } from '@/db/client';
 import migrations from '@/db/migrations';
 import { incrementSetting } from '@/db/queries/settings';
 import { initCrashReports } from '@/services/crash';
-import { listenToNotifications, rescheduleNotifications } from '@/services/notifications';
+import { isNotifyOn, listenToNotifications, rescheduleNotifications } from '@/services/notifications';
+import { checkSmart } from '@/services/smartNotify';
+import { syncBackgroundTask } from '@/tasks/background';
 
 import { FONT_FILES } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -38,7 +40,11 @@ function DatabaseError({ message }: { message: string }) {
 function NotificationBridge() {
   useEffect(() => {
     const stop = listenToNotifications();
-    void rescheduleNotifications();
+    // Task 6.8: look for a smart message first, and keep the background check registered.
+    void checkSmart()
+      .catch(() => null)
+      .then(() => rescheduleNotifications());
+    void syncBackgroundTask(isNotifyOn()).catch(() => undefined);
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active' || state === 'background') void rescheduleNotifications();
     });

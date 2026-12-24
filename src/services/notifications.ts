@@ -11,7 +11,9 @@ import { getSetting, setSetting } from '@/db/queries/settings';
 import ar from '@/i18n/notifications.ar.json';
 import en from '@/i18n/notifications.en.json';
 import fr from '@/i18n/notifications.fr.json';
+import { formatBytes } from '@/utils/format';
 import { WILT_AFTER } from '@/utils/garden';
+import type { SmartType } from '@/utils/smartNotify';
 import {
   DEFAULT_TIME,
   ignoredInARow,
@@ -24,7 +26,9 @@ import {
   type Tone,
 } from '@/utils/notifyPlan';
 
+import { syncBackgroundTask } from '../tasks/background';
 import { loadGarden } from './garden';
+import { pendingSmart, smartShown } from './smartNotify';
 
 type N = typeof import('expo-notifications');
 
@@ -36,7 +40,17 @@ const Notif: N | null =
 // importance after creating it, so this is a new channel id and the old default one is deleted.
 const CHANNEL = 'zitouna-high';
 const OLD_CHANNELS = ['zitouna'];
-const POOLS: Record<string, Pools & { title: string }> = { en, fr, ar };
+type LangPools = Pools & { title: string; smart: Record<SmartType, string[]> };
+const POOLS: Record<string, LangPools> = { en, fr, ar };
+
+// Task 6.8: where a smart message opens.
+const SMART_URL: Record<SmartType, Href> = {
+  grown: '/garden',
+  storage: '/map',
+  junk: { pathname: '/swipe/[deckId]', params: { deckId: 'screenshots' } },
+  bigFile: { pathname: '/swipe/[deckId]', params: { deckId: 'big-videos' } },
+  weekly: '/stats',
+};
 
 const K = {
   enabled: 'notify.enabled',
@@ -77,6 +91,7 @@ export async function setNotifyOn(on: boolean): Promise<boolean> {
     }
   }
   setSetting(K.enabled, on ? '1' : '0');
+  await syncBackgroundTask(on).catch(() => undefined); // task 6.8
   await rescheduleNotifications();
   return on;
 }
@@ -106,7 +121,10 @@ const urlFor = (type: NotifyType): Href => (type === 'nudge' ? '/swipe/all' : '/
 function logShown(now: number) {
   const scheduled = readJson<Scheduled[]>(K.scheduled, []);
   const shown = scheduled.filter((s) => s.at <= now);
-  for (const s of shown) logSent(s.type, new Date(s.at));
+  for (const s of shown) {
+    logSent(s.type, new Date(s.at));
+    if (s.key.startsWith('smart.')) smartShown(s.key.split('.')[1] as SmartType);
+  }
   if (shown.length)
     setSetting(
       K.recent,
@@ -156,7 +174,24 @@ async function reschedule() {
   const pools = POOLS[i18n.language] ?? POOLS.en;
   let recent = readJson<string[]>(K.recent, []);
   const scheduled: Scheduled[] = [];
+  // Task 6.8: a smart message takes the first plain nudge slot (still one notification that day).
+  let smart = pendingSmart();
   for (const p of plan) {
+    if (smart && p.type === 'nudge') {
+      const text = pools.smart[smart.type]?.[0];
+      if (text) {
+        const body = text
+          .replace('{{n}}', String(smart.n ?? ''))
+          .replace('{{size}}', smart.size ? formatBytes(smart.size) : '');
+        const id = await Notif.scheduleNotificationAsync({
+          content: { title: pools.title, body, data: { url: SMART_URL[smart.type], type: p.type, at: +p.at } },
+          trigger: { type: Notif.SchedulableTriggerInputTypes.DATE, date: p.at, channelId: CHANNEL },
+        });
+        scheduled.push({ id, type: p.type, at: +p.at, key: `smart.${smart.type}` });
+        smart = null;
+        continue;
+      }
+    }
     const msg = pickMessage(pools, p.type, getTone(), recent);
     if (!msg) continue;
     recent = pushRecent(recent, [msg.key]); // also keeps the next days from repeating each other
@@ -202,7 +237,7 @@ export function listenToNotifications(): () => void {
     const id = response.notification.request.identifier;
     if (handled.has(id)) return;
     handled.add(id);
-    const data = response.notification.request.content.data as { url?: string; type?: string; at?: number };
+    const data = response.notification.request.content.data as { url?: Href; type?: string; at?: number };
     if (data?.type && data.at) {
       // Still in the plan (app opened by the tap): log it opened now so the next rebuild doesn't log it
       // again as ignored.

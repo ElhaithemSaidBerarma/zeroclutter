@@ -1,0 +1,84 @@
+// Smart notifications (task 6.8): gathers counts on the phone (never names), picks one message with
+// chooseSmart and stores it. The next planned daily reminder uses it instead of a normal nudge, so D11's
+// one-a-day rule still holds. Runs from the background task and when the app opens.
+import { Paths } from 'expo-file-system';
+
+import { getSetting, setSetting } from '@/db/queries/settings';
+import { getStats } from '@/db/queries/stats';
+import { grove } from '@/db/queries/streak';
+import { localDay } from '@/utils/dailyLimit';
+import { chooseSmart, type SmartType } from '@/utils/smartNotify';
+
+import { FileScanner } from '../../modules/file-scanner';
+import { decidedSet } from './decks';
+
+const KEY = 'notify.smart';
+const LAST = 'notify.smartLast';
+const GROVE_SEEN = 'notify.groveSeen';
+
+export type SmartPick = { type: SmartType; n?: number; size?: number; day: string };
+
+const read = <T>(key: string, fallback: T): T => {
+  try {
+    return JSON.parse(getSetting(key) ?? '') as T;
+  } catch {
+    return fallback;
+  }
+};
+
+export const pendingSmart = () => read<SmartPick | null>(KEY, null);
+
+/** Called when the smart message was shown: clear it and remember the day for the weekly limit. */
+export function smartShown(type: SmartType) {
+  setSetting(KEY, 'null');
+  setSetting(LAST, JSON.stringify({ ...read<Record<string, string>>(LAST, {}), [type]: localDay() }));
+}
+
+export async function checkSmart(now = new Date()): Promise<SmartPick | null> {
+  const today = localDay(now);
+  const groveSize = grove().length;
+  const seen = Number(getSetting(GROVE_SEEN) ?? groveSize);
+  setSetting(GROVE_SEEN, String(groveSize));
+
+  let screenshots = 0;
+  let biggestVideo = 0;
+  if (typeof FileScanner?.imageIndex === 'function') {
+    const weekAgo = now.getTime() - 7 * 86_400_000;
+    screenshots = (await FileScanner.imageIndex()).filter((p) => p.screenshot && p.createdAt > weekAgo).length;
+  }
+  if (typeof FileScanner?.listMediaBySize === 'function') {
+    const decided = decidedSet();
+    const page = await FileScanner.listMediaBySize('video', 0, 20);
+    biggestVideo = page.items.find((v) => !decided.has(v.id))?.size ?? 0;
+  }
+  let used = 0;
+  try {
+    used = 1 - Paths.availableDiskSpace / Paths.totalDiskSpace;
+  } catch {
+    used = 0;
+  }
+  const weekBytes = getStats().weeks.at(-1)?.bytes ?? 0;
+
+  const pick = chooseSmart({
+    today,
+    weekday: now.getDay(),
+    treeGrownSince: groveSize > seen,
+    storageUsedShare: Number.isFinite(used) ? used : 0,
+    newScreenshots7d: screenshots,
+    biggestUndecidedVideo: biggestVideo,
+    freedThisWeek: weekBytes,
+    lastUsed: read(LAST, {}),
+  });
+  const result = pick ? { ...pick, day: today } : pendingSmart();
+  setSetting(KEY, JSON.stringify(result));
+  return result;
+}
+
+/** Dev button: runs the background task now and tells what it found (Android test worker). */
+export async function devTestSmart() {
+  const { runBackgroundTaskNow } = await import('@/tasks/background');
+  const ran = await runBackgroundTaskNow().catch(() => false);
+  const pick = await checkSmart();
+  const { ToastAndroid } = await import('react-native');
+  ToastAndroid.show(`task ${ran ? 'ran' : 'unavailable'} · smart: ${pick ? pick.type : 'none'}`, ToastAndroid.LONG);
+}

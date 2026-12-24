@@ -11,5 +11,12 @@
   },
   "wilt": {
     "savage": ["Les feuilles de Zitouna tombent. Elle croyait en toi."]
+  },
+  "smart": {
+    "junk": ["{{n}} captures d’écran cette semaine ? On en parle ?"],
+    "bigFile": ["Une seule vidéo prend {{size}}. On la garde ou on la laisse partir ?"],
+    "storage": ["Ton téléphone est plein à {{n}} %. Zitouna aussi a besoin d’air."],
+    "weekly": ["Cette semaine tu as libéré {{size}}. Zitouna est fière de toi."],
+    "grown": ["Zitouna a donné des olives ! Viens la planter dans ton bosquet."]
   }
 }

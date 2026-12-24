@@ -18,6 +18,7 @@ import { loadGarden } from '@/services/garden';
 import { devAgeKeeps } from '@/db/queries/kept';
 import { sendTestCrash } from '@/services/crash';
 import { devTestNotification } from '@/services/notifications';
+import { devTestSmart } from '@/services/smartNotify';
 import { formatBytes, formatDateParts } from '@/utils/format';
 import { deckOpen, deckPress } from '@/services/deckNav';
 
@@ -215,6 +216,7 @@ export default function HomeScreen() {
                 ['dev.leave1', () => devSetLeft(1)],
                 ['dev.ageKeeps', () => devAgeKeeps(62)],
                 ['dev.testNotif', () => void devTestNotification()],
+                ['dev.testSmart', () => void devTestSmart()],
                 ['dev.testCrash', () => sendTestCrash()],
               ] as const
             ).map(([label, action]) => (
