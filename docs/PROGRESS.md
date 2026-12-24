@@ -52,6 +52,16 @@ Not blocking the next phases. Come back to these when noted:
 - [ ] 5.1 Android public launch
 - [ ] 5.2 iPhone launch
 
+## Phase 6: After launch, started early (docs/tasks/phase-6-later.md, owner approved 2026-12-24)
+- [ ] 6.1 Tree art for Zitouna
+- [ ] 6.2 Store graphics
+- [ ] 6.3 Faster storage map
+- [ ] 6.4 Bug-hunt pass
+- [ ] 6.5 Duplicates deck
+- [ ] 6.6 Blurry deck
+- [ ] 6.7 Garden v2
+- [ ] 6.8 Smart notifications
+
 ## Log
 <!-- one line per finished task: date, task, short note -->
 - 2026-12-21 · 0.1 · Expo SDK 58 + NativeWind 4, EAS dev build (cloud), app renamed ZeroClutter (com.madebyinfinite.zeroclutter), Original set as primary theme; tested on owner's phone via tunnel (`npx expo start --dev-client --tunnel`)
