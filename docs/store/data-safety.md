@@ -33,4 +33,4 @@ definition of "collected" means sent off the device, and they never are.
 ## Before submitting
 - Put the real AdMob app id and rewarded unit id in `app.config.ts` and `src/services/ads.ts` (test ids now).
 - Paste the Sentry DSN in `src/services/crash.ts`.
-- Host `privacy-policy.html` and set `PRIVACY_URL` in `src/constants/links.ts`.
+- Host `docs/privacy/index.html` and set `PRIVACY_URL` in `src/constants/links.ts`.

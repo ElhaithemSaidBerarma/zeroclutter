@@ -1,39 +1,100 @@
-# SwipeClean starter kit
+<p align="center">
+  <img src="assets/images/icon.png" width="96" alt="ZeroClutter icon">
+</p>
 
-This folder is the starting point of the app. It holds no app code yet: it holds the instructions, plan and tasks that your AI coder (Claude Code, DeepSeek...) reads, so it builds the app the way the plan says.
+<h1 align="center">ZeroClutter – Swipe Cleaner</h1>
 
-## What's inside
+<p align="center">
+  Clean your phone like you swipe through cards: right to keep, left to delete, up if you're not sure.<br>
+  Photos, videos and files. 100% on the phone, nothing uploaded.
+</p>
 
-| Path | What it is |
-| --- | --- |
-| `CLAUDE.md` | Rules the AI follows every time (stack, design porting, delete safety, privacy) |
-| `AGENTS.md` | Same rules, pointer for other AI tools |
-| `docs/PLAN.md` | The full development plan |
-| `docs/DECISIONS.md` | Locked choices. Edit this file if you change your mind about something |
-| `docs/PROGRESS.md` | Task checklist. The AI ticks tasks here |
-| `docs/tasks/` | One file per phase, each task with a "Done when" list |
-| `docs/NOTIFICATIONS_COPY.md` | All of Zitouna's notification messages, EN / FR / AR |
-| `design/` | Put your two Stitch themes here (see `design/README.md`) |
-| `prompts/` | Ready prompts to paste into your AI coder |
-| `.claude/commands/` | Shortcuts for Claude Code: `/next-task`, `/port-screen`, `/check-task` |
+<p align="center">
+  <img src="assets/images/onboarding-swipe.webp" width="220" alt="Swipe to clean">
+  <img src="assets/images/permission.webp" width="220" alt="Photo access">
+  <img src="assets/images/onboarding-privacy.webp" width="220" alt="Private and offline">
+</p>
 
-## Steps
+## What it does
 
-1. **Unzip** this folder where you keep your projects. Rename it if you want (e.g. `nadif-app`).
-2. **Add your designs:**
-   - Original theme → `design/theme-1-original/`
-   - Electric Myth theme → `design/theme-2-electric-myth/`
-   - Put each screen's HTML there, named like the list in `design/README.md` (home.html, swipe-photo.html...). Add `DESIGN.md` if Stitch gave you one. Put images in `design/assets/`.
-3. **Check `docs/DECISIONS.md`**, especially which theme is the main one (default: Electric Myth).
-4. **Install on your computer** (once): Node.js LTS, Git, Android Studio (for the emulator) or a real Android phone with USB debugging, and `npm install -g eas-cli`.
-5. **Open the folder** in your IDE and start Claude Code (or your AI coder) inside it.
-6. **Paste `prompts/START.md`** as the first message. The AI will scaffold the Expo app here and do task 0.1.
-7. After that, for each task, type `/next-task` in Claude Code (or paste `prompts/NEXT_TASK.md` in other tools). Test on your phone, then go on.
-8. Use Git: commit after every finished task (`git add -A && git commit -m "task 1.3 done"`), so you can go back if the AI breaks something.
+- **Swipe decks**: photos by month, screenshots, big videos, WhatsApp media, downloads, documents, APKs,
+  archives, audio, a random mix and an "unsure" pile. Card order by date, size or random.
+- **Safe deleting**: a swipe only queues an item. Everything is deleted in one confirmed batch from the
+  Bin, and goes to the phone's trash where Android allows it. Undo, restore, and a "kept" list that can
+  resurface old keeps after a chosen time.
+- **Storage map**: a treemap of every folder of shared storage (Android) or of the photo library by month
+  and type (iPhone), with drill-down and the biggest files first.
+- **Zitouna garden**: an olive tree that grows with a daily goal (50 swipes or 100 MB freed), streaks,
+  weekly streak freezes, wilting after missed days and a grove of grown trees.
+- **Reminders**: local notifications in three tones (gentle, cheeky, savage), at most one a day, quiet
+  hours 22:00-09:00, and automatic back-off when ignored.
+- **Stats and sharing**: space freed per week, keep vs delete, streak calendar, badges, and a story-size
+  share card that holds totals only.
+- **Free + Pro**: 150 deletes a day (a rewarded ad gives 150 more, and the limit survives a reinstall),
+  Pro removes the limit. Paywall built; purchases wait for the Play Console account.
+- **Three languages**: English, French and Arabic (right-to-left, Algerian Darija tone, digits 0-9).
+- **Two themes**, light and dark, left-handed mode, haptics.
 
-## Accounts you will need (not now, when the tasks ask)
+## Privacy by design
 
-- Expo account (free): for cloud builds. Task 0.1.
-- Google Play developer account ($25): before the closed test. Task 1.6.
-- RevenueCat and AdMob (free): task 4.1.
-- Apple Developer ($99/year): only for the iPhone launch. Task 5.2.
+No account, no backend, no analytics. Photo and file data never leave the device. The only network calls
+are AdMob (only when the user taps "watch an ad", non-personalized), RevenueCat (purchases) and Sentry
+crash reports, which are scrubbed of every file path, file name and device name before sending
+([`src/utils/scrub.ts`](src/utils/scrub.ts), unit tested). Privacy policy:
+[docs/privacy](https://elhaithemsaidberarma.github.io/zeroclutter/privacy/).
+
+## Tech
+
+| Area | Choice |
+|---|---|
+| App | Expo SDK 58, React Native 0.88 (New Architecture), React 19 with React Compiler, TypeScript strict |
+| Navigation | Expo Router (typed routes) |
+| UI | NativeWind 4 (Tailwind), Reanimated 4, Gesture Handler, design tokens ported from Stitch mockups |
+| Data | SQLite with drizzle-orm (migrations), zustand |
+| Media and files | expo-media-library, a custom Kotlin Expo module (`modules/file-scanner`): file listing, folder sizes, trash, PDF/APK/ZIP/RAR/7z previews |
+| i18n | i18next, EN / FR / AR with RTL |
+| Notifications | expo-notifications (local only) |
+| Ads, payments, crashes | react-native-google-mobile-ads, react-native-purchases, @sentry/react-native |
+| Builds | EAS Build (Android dev client) |
+
+Pure logic (garden rules, notification planning, daily limit, card order, scrubbing) lives in
+`src/utils/` and is covered by unit tests: `npm test`.
+
+## Project structure
+
+```
+app/                 screens (Expo Router): tabs Home, Decks, Map, Bin, Garden + swipe, settings, stats...
+src/components/      UI pieces (swipe card, treemap, settings rows, share card...)
+src/services/        media, files, decks, deleting, garden, notifications, ads, Pro, crash reports
+src/db/              drizzle schema, migrations and queries
+src/utils/           pure, unit-tested logic
+src/i18n/            translations (+ notification messages)
+modules/file-scanner native Kotlin module
+design/              original Stitch mockups (two themes), the source of every screen
+docs/                plan, decisions, progress log, phase tasks, store preparation, privacy page
+```
+
+## Run it
+
+```bash
+npm install
+npx expo start --dev-client      # needs a development build on the phone:
+npx eas-cli build --profile development --platform android
+npm test                         # unit tests
+npx tsc --noEmit                 # type check
+```
+
+## How it was built
+
+Planned and built task by task from a written plan (`docs/PLAN.md`, `docs/tasks/`), with every decision
+recorded in `docs/DECISIONS.md` and every step logged in `docs/PROGRESS.md`. Screens are ported 1:1 from
+Stitch HTML mockups in `design/`.
+
+## Status
+
+Phases 0-4 built, each tested on a real Android phone as it was made. Before the Play Store release: Google Play developer
+account, real AdMob ids and RevenueCat products (see `docs/store/`).
+
+---
+
+Made by **MadebyInfinite**. Contact: ZeroClutter@madebyinfinite.com

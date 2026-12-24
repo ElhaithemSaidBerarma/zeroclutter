@@ -26,7 +26,7 @@ const ADMOB_IOS_APP_ID = 'ca-app-pub-3940256099942544~1458002511';
 // Name under the icon on the phone (launchers cut long names at ~12 characters).
 const APP_NAME = 'ZeroClutter';
 // Full title for the Play Store / App Store listing.
-export const STORE_TITLE = 'ZeroClutter: Swipe Photo Cleaner';
+export const STORE_TITLE = 'ZeroClutter – Swipe Cleaner'; // 27 chars, Play max 30 (owner, 2026-12-24)
 // Internal Expo project slug, linked to the EAS project. Not shown to users; leave as is.
 const APP_SLUG = 'swipeclean';
 const APP_SCHEME = 'zeroclutter';

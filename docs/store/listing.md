@@ -2,12 +2,10 @@
 
 Limits: title 30 characters, short description 80, full description 4,000.
 
-> **Title problem:** the store title in `app.config.ts` (`STORE_TITLE`, decision D13),
-> "ZeroClutter: Swipe Photo Cleaner", is **32 characters**. Play allows 30. Options:
-> "ZeroClutter: Photo Cleaner" (26) or "ZeroClutter – Swipe Cleaner" (27). Pick one and I'll update D13.
+Store title (owner, 2026-12-24): **ZeroClutter – Swipe Cleaner** (27 characters). Keep the same title in every language.
 
 ## English
-**Title:** ZeroClutter: Photo Cleaner
+**Title:** ZeroClutter – Swipe Cleaner
 
 **Short description:** Swipe to clean your phone. Free up space in minutes, 100% private and offline.
 
@@ -36,7 +34,7 @@ GROW ZITOUNA, YOUR OLIVE TREE
 Free: 150 deletes a day (watch a short ad for 150 more). Pro removes the limit with a one-time or yearly purchase.
 
 ## Français
-**Titre :** ZeroClutter : Nettoyeur photo
+**Titre :** ZeroClutter – Swipe Cleaner
 
 **Description courte :** Nettoie ton téléphone d'un swipe. Libère de l'espace, 100 % privé et hors ligne.
 
@@ -54,7 +52,7 @@ ZeroClutter rend le ménage rapide, et même amusant.
 Gratuit : 150 suppressions par jour (une courte pub pour 150 de plus). Pro enlève la limite.
 
 ## العربية
-**العنوان:** ZeroClutter: منظف الصور
+**العنوان:** ZeroClutter – Swipe Cleaner
 
 **وصف قصير:** نقّي تيليفونك بسحبة. حرّر المساحة في دقائق، خصوصية 100% وبلا إنترنت.
 
