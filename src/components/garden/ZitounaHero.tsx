@@ -15,23 +15,22 @@ import Animated, {
   ZoomIn,
 } from 'react-native-reanimated';
 
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
+import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
 import { weedSpot } from '@/utils/weeds';
 
-const SIZE = 176;
+const SIZE = 208;
 const WEED = 34;
 
 export function ZitounaHero({
-  icon,
-  iconSize,
+  art,
   wilting,
   weeds,
   newPhotos,
   onWeeds,
 }: {
-  icon: IconName;
-  iconSize: number;
+  art: number;
   wilting: boolean;
   weeds: number;
   newPhotos: number;
@@ -53,18 +52,20 @@ export function ZitounaHero({
   }, [reduceMotion, wilting, sway]);
 
   const swayStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${sway.value * 3}deg` }, { translateY: -Math.abs(sway.value) * 1.5 }],
+    transform: [{ rotate: `${sway.value * 1.5}deg` }],
   }));
 
   return (
     <View className="items-center gap-2">
       <View style={{ width: SIZE, height: SIZE }}>
         <View
-          className={`h-full w-full items-center justify-center rounded-full border border-outline-variant/60 shadow-lg ${
-            wilting ? 'bg-delete-container' : 'bg-primary-container'
-          }`}>
-          <Animated.View style={swayStyle}>
-            <Icon name={icon} color={wilting ? 'on-delete-container' : 'on-primary-container'} size={iconSize} />
+          className={`h-full w-full items-center justify-center overflow-hidden rounded-full shadow-lg ${
+            wilting ? 'border-4 border-delete' : 'border border-outline-variant/60'
+          }`}
+          style={{ backgroundColor: '#FAF8F4' }}>
+          {/* Sway from the base of the trunk, like wind. */}
+          <Animated.View style={[{ width: SIZE, height: SIZE, transformOrigin: 'bottom' }, swayStyle]}>
+            <Image source={art} style={{ width: SIZE, height: SIZE }} contentFit="cover" />
           </Animated.View>
         </View>
         {Array.from({ length: weeds }, (_, i) => (

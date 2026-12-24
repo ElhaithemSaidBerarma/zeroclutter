@@ -20,9 +20,10 @@ import { ZitounaHero } from '@/components/garden/ZitounaHero';
 import { lastCleanAt } from '@/db/queries/stats';
 import { countMedia } from '@/services/media';
 import { weedsFor } from '@/utils/weeds';
+import { Image } from '@/components/Image';
+import { TREE_DRIED, TREE_STAGES, TREE_WILTED } from '@/constants/treeArt';
 
 /** Placeholder art per stage (1 seed … 7 full tree). */
-const STAGE_ICON: IconName[] = ['grass', 'spa', 'eco', 'park', 'local_florist', 'nutrition', 'forest'];
 const WATER_DECK = 'all';
 
 export default function GardenScreen() {
@@ -76,8 +77,7 @@ export default function GardenScreen() {
         {/* Hero */}
         <View className="items-center gap-3">
           <ZitounaHero
-            icon={STAGE_ICON[garden.stage - 1]}
-            iconSize={40 + garden.stage * 12}
+            art={wilting ? TREE_WILTED : TREE_STAGES[garden.stage - 1]}
             wilting={wilting}
             weeds={weedsFor(newPhotos)}
             newPhotos={newPhotos}
@@ -190,15 +190,11 @@ export default function GardenScreen() {
                 <View
                   key={tree.id}
                   className="w-24 items-center gap-2 rounded-xl border border-outline-variant/50 bg-surface p-3 shadow-sm">
-                  <View
-                    className={`h-10 w-10 items-center justify-center rounded-full ${
-                      tree.status === 'grown' ? 'bg-primary-container' : 'bg-surface-container'
-                    }`}>
-                    <Icon
-                      name={tree.status === 'grown' ? 'park' : 'deceased'}
-                      color={tree.status === 'grown' ? 'on-primary-container' : 'on-surface-variant'}
-                    />
-                  </View>
+                  <Image
+                    source={tree.status === 'grown' ? TREE_STAGES[6] : TREE_DRIED}
+                    style={{ width: 56, height: 56, borderRadius: 28 }}
+                    contentFit="cover"
+                  />
                   <Text className="font-label text-label-sm text-on-surface-variant">{shortDate(tree.endedAt)}</Text>
                 </View>
               ))}

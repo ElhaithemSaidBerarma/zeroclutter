@@ -11,6 +11,8 @@ import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { grove } from '@/db/queries/streak';
 import { formatDateParts } from '@/utils/format';
+import { Image } from '@/components/Image';
+import { TREE_DRIED, TREE_STAGES } from '@/constants/treeArt';
 
 export default function GroveScreen() {
   const { t } = useTranslation();
@@ -62,16 +64,11 @@ export default function GroveScreen() {
             <Animated.View
               entering={reduceMotion ? undefined : FadeInUp.delay(Math.min(index, 12) * 40)}
               className="flex-1 items-center gap-2 rounded-xl border border-outline-variant/50 bg-surface p-3 shadow-sm">
-              <View
-                className={`h-12 w-12 items-center justify-center rounded-full ${
-                  ok ? 'bg-primary-container' : 'bg-surface-container'
-                }`}>
-                <Icon
-                  name={ok ? 'park' : 'deceased'}
-                  color={ok ? 'on-primary-container' : 'on-surface-variant'}
-                  size={28}
-                />
-              </View>
+              <Image
+                source={ok ? TREE_STAGES[6] : TREE_DRIED}
+                style={{ width: 72, height: 72, borderRadius: 36 }}
+                contentFit="cover"
+              />
               <Text className="font-label text-label-sm text-on-surface-variant">
                 {item.endedAt ? formatDateParts(item.endedAt, { day: '2-digit', month: 'short', year: '2-digit' }) : ''}
               </Text>
