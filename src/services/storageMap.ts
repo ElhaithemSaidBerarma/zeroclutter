@@ -19,7 +19,8 @@ export type FolderNode = {
   ownBytes: number;
 };
 
-export type ScanState = { running: boolean; files: number; error?: boolean };
+/** quick: a fast first map from Android's index is saved (task 6.3); the full walk is still running. */
+export type ScanState = { running: boolean; files: number; error?: boolean; quick?: boolean };
 
 const SCAN_DEPTH = 3;
 const SCANNED_AT_KEY = 'map.scannedAt';
@@ -103,25 +104,22 @@ export async function scanFolder(folder?: string, depth = SCAN_DEPTH): Promise<v
   const root = storageRoot();
   const target = folder ?? root;
   emit({ running: true, files: 0 });
-  const sub = FileScanner!.addListener('onScanProgress', (p) => emit({ running: true, files: p.files }));
+  let quick = false;
+  const sub = FileScanner!.addListener('onScanProgress', (p) => emit({ running: true, files: p.files, quick }));
   try {
+    // Task 6.3: an instant first map from Android's media index, then the exact walk replaces it.
+    if (typeof FileScanner!.folderSizesFast === 'function') {
+      const fast = await FileScanner!.folderSizesFast(target, depth).catch(() => null);
+      if (fast && fast.folders.length) {
+        saveRows(target, fast.folders);
+        quick = true;
+        emit({ running: true, files: state.files, quick });
+      }
+    }
     const result = await FileScanner!.folderSizes(target, depth);
     if (result.cancelled) return;
     const now = new Date();
-    db.transaction((tx) => {
-      tx.delete(folderSizes)
-        .where(like(folderSizes.path, `${target}/%`))
-        .run();
-      for (const f of result.folders) {
-        tx.insert(folderSizes)
-          .values({ path: f.path, bytes: f.bytes, fileCount: f.fileCount, scannedAt: now })
-          .onConflictDoUpdate({
-            target: folderSizes.path,
-            set: { bytes: f.bytes, fileCount: f.fileCount, scannedAt: now },
-          })
-          .run();
-      }
-    });
+    saveRows(target, result.folders, now);
     if (target === root) setSetting(SCANNED_AT_KEY, String(now.getTime()));
     emit({ running: false, files: state.files });
   } catch {
@@ -130,6 +128,23 @@ export async function scanFolder(folder?: string, depth = SCAN_DEPTH): Promise<v
     sub.remove();
     if (state.running) emit({ running: false, files: state.files });
   }
+}
+
+function saveRows(target: string, folders: { path: string; bytes: number; fileCount: number }[], now = new Date()) {
+  db.transaction((tx) => {
+    tx.delete(folderSizes)
+      .where(like(folderSizes.path, `${target}/%`))
+      .run();
+    for (const f of folders) {
+      tx.insert(folderSizes)
+        .values({ path: f.path, bytes: f.bytes, fileCount: f.fileCount, scannedAt: now })
+        .onConflictDoUpdate({
+          target: folderSizes.path,
+          set: { bytes: f.bytes, fileCount: f.fileCount, scannedAt: now },
+        })
+        .run();
+    }
+  });
 }
 
 export function cancelScan(): void {

@@ -80,7 +80,8 @@ export default function MapScreen() {
     () =>
       subscribeScan((next) => {
         setScan((prev) => {
-          if (prev.running && !next.running) setTree(cachedTree());
+          // Also when the fast first map (task 6.3) lands, while the exact scan keeps going.
+          if ((prev.running && !next.running) || (next.quick && !prev.quick)) setTree(cachedTree());
           return next;
         });
       }),
