@@ -51,7 +51,8 @@ function Row({
 }) {
   return (
     <View className={`gap-3 px-4 py-3.5 ${stacked ? '' : 'flex-row items-center'}`}>
-      <View className="flex-1 flex-row items-center gap-3">
+      {/* flex-1 only side by side: in a stacked row it let the title shrink to nothing (squished rows). */}
+      <View className={`flex-row items-center gap-3 ${stacked ? '' : 'flex-1'}`}>
         <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-container">
           <Icon name={icon} color="on-primary-container" size={20} />
         </View>

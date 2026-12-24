@@ -32,7 +32,10 @@ type N = typeof import('expo-notifications');
 const Notif: N | null =
   requireOptionalNativeModule('ExpoNotificationScheduler') !== null ? (require('expo-notifications') as N) : null;
 
-const CHANNEL = 'zitouna';
+// High importance so it pops up on screen (owner, 2026-12-24). Android never lets an app raise a channel's
+// importance after creating it, so this is a new channel id and the old default one is deleted.
+const CHANNEL = 'zitouna-high';
+const OLD_CHANNELS = ['zitouna'];
 const POOLS: Record<string, Pools & { title: string }> = { en, fr, ar };
 
 const K = {
@@ -90,9 +93,10 @@ const readJson = <T>(key: string, fallback: T): T => {
 
 async function ensureChannel() {
   if (!Notif || Platform.OS !== 'android') return;
+  for (const old of OLD_CHANNELS) await Notif.deleteNotificationChannelAsync(old);
   await Notif.setNotificationChannelAsync(CHANNEL, {
     name: i18n.t('notify.channel'),
-    importance: Notif.AndroidImportance.DEFAULT,
+    importance: Notif.AndroidImportance.HIGH,
   });
 }
 

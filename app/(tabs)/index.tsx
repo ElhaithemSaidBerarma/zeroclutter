@@ -17,7 +17,7 @@ import { devSetLeft, setPro } from '@/services/pro';
 import { loadGarden } from '@/services/garden';
 import { devAgeKeeps } from '@/db/queries/kept';
 import { devTestNotification } from '@/services/notifications';
-import { formatBytes } from '@/utils/format';
+import { formatBytes, formatDateParts } from '@/utils/format';
 
 // Links to unfinished or test screens. Only in development builds (__DEV__), never for testers.
 const DEV_LINKS = [
@@ -39,10 +39,7 @@ async function findContinueDeck(): Promise<ContinueDeck> {
   const monthRange = deckRange(monthId) ?? {};
   const monthLeft = (await countMedia('photo', monthRange)) - countDecidedInRange('photo', monthRange);
   if (monthLeft > 0) {
-    const title = new Date(now).toLocaleDateString(i18n.language, {
-      month: 'long',
-      year: 'numeric',
-    });
+    const title = formatDateParts(new Date(now), { month: 'long', year: 'numeric' });
     return { deckId: monthId, title, left: monthLeft };
   }
   const allLeft = (await countMedia('photo', {})) - countDecidedInRange('photo', {});

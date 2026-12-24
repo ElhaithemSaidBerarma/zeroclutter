@@ -15,13 +15,14 @@ import { grantFreeze, loadGarden, rescueWithFreeze, type DayMark, type Garden } 
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ColorToken } from '@/theme/tokens';
 import { GOAL_BYTES, GOAL_SWIPES } from '@/utils/garden';
+import { formatDateParts } from '@/utils/format';
 
 /** Placeholder art per stage (1 seed … 7 full tree). */
 const STAGE_ICON: IconName[] = ['grass', 'spa', 'eco', 'park', 'local_florist', 'nutrition', 'forest'];
 const WATER_DECK = 'all';
 
 export default function GardenScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [garden, setGarden] = useState<Garden | null>(null);
   const [trees, setTrees] = useState<ReturnType<typeof grove>>([]);
@@ -56,10 +57,9 @@ export default function GardenScreen() {
 
   const dayLetter = (day: string) => {
     const [y, m, d] = day.split('-').map(Number);
-    return new Intl.DateTimeFormat(i18n.language, { weekday: 'narrow' }).format(new Date(y, m - 1, d));
+    return formatDateParts(new Date(y, m - 1, d), { weekday: 'narrow' });
   };
-  const shortDate = (at: Date | null) =>
-    at ? new Intl.DateTimeFormat(i18n.language, { month: 'short', day: '2-digit' }).format(at) : '';
+  const shortDate = (at: Date | null) => (at ? formatDateParts(at, { month: 'short', day: '2-digit' }) : '');
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>

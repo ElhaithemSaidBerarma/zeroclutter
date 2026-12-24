@@ -1,7 +1,6 @@
 // Deck engine (task 2.2). A deck = a filter + a sort over the phone's media. Built-in decks live here in
 // code; the `decks` table stays for custom decks later. Screens use createDeckLoader / refreshDeckStats.
 import { Image } from 'expo-image';
-import i18n from 'i18next';
 
 import { FileScanner } from '../../modules/file-scanner';
 import { audioDirs, defaultFileDirs, hasAllFilesAccess, listFiles } from './files';
@@ -24,6 +23,7 @@ import {
   type MediaItem,
   type MediaKind,
 } from './media';
+import { formatDateParts } from '@/utils/format';
 
 export type DeckKind = 'media' | 'unsure' | 'files' | 'soon' | 'pro';
 
@@ -524,5 +524,5 @@ async function runRefresh(): Promise<void> {
 /** "December 2026" for a 'YYYY-MM' key, in the current language. */
 export function monthLabel(key: string): string {
   const [year, month] = key.split('-').map(Number);
-  return new Date(year, month - 1, 1).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' });
+  return formatDateParts(new Date(year, month - 1, 1), { month: 'long', year: 'numeric' });
 }
