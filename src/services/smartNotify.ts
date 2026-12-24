@@ -87,10 +87,16 @@ export async function checkSmart(now = new Date()): Promise<SmartPick | null> {
 /** Dev button: runs the background task now and tells what it found (Android test worker). */
 export async function devTestSmart() {
   const { runBackgroundTaskNow } = await import('@/tasks/background');
-  const ran = await runBackgroundTaskNow().catch(() => false);
+  // Android only runs the task once the app is in the background; this just checks it is registered.
+  const { isBackgroundTaskOn } = await import('@/tasks/background');
+  void runBackgroundTaskNow().catch(() => undefined);
+  const registered = await isBackgroundTaskOn();
   const pick = await checkSmart();
   const { ToastAndroid } = await import('react-native');
-  ToastAndroid.show(`task ${ran ? 'ran' : 'unavailable'} · smart: ${pick ? pick.type : 'none'}`, ToastAndroid.LONG);
+  ToastAndroid.show(
+    `background check ${registered ? 'on' : 'off (turn reminders on)'} · smart: ${pick ? pick.type : 'none'}`,
+    ToastAndroid.LONG,
+  );
   // Show the picked text in 10 s so it can be read (in the app's language).
   if (pick) {
     const { devShowSmart } = await import('./notifications');

@@ -38,5 +38,7 @@ export async function syncBackgroundTask(on: boolean) {
   if (!on && registered) await BT.unregisterTaskAsync(BACKGROUND_TASK);
 }
 
+export const isBackgroundTaskOn = async () => (TM ? TM.isTaskRegisteredAsync(BACKGROUND_TASK) : false);
+
 /** Dev switch: runs the task now (Android test worker). */
 export const runBackgroundTaskNow = () => BT?.triggerTaskWorkerForTestingAsync() ?? Promise.resolve(false);

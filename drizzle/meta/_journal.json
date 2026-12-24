@@ -15,6 +15,13 @@
       "when": 1798084721049,
       "tag": "0001_deep_sabra",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798087275041,
+      "tag": "0002_gigantic_jackal",
+      "breakpoints": true
     }
   ]
 }

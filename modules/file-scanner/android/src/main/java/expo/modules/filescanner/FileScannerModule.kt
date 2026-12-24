@@ -292,6 +292,32 @@ class FileScannerModule : Module() {
       out
     }
 
+    /**
+     * Version 2 (owner test 2026-12-24): 4 photos at a time, and a 16x16 grey copy ("grey", 512 hex chars) so
+     * look-alikes can be confirmed shape to shape (plain logos on white fooled the hash alone).
+     */
+    AsyncFunction("imageSignatures2") { ids: List<String> ->
+      val pool = java.util.concurrent.Executors.newFixedThreadPool(4)
+      try {
+        val jobs = ids.map { id ->
+          pool.submit<Map<String, Any>?> {
+            val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id.toLongOrNull() ?: return@submit null)
+            val bitmap = try { thumbnailOf(uri) } catch (e: Exception) { null } ?: return@submit null
+            try {
+              mapOf("id" to id, "hash" to dHash(bitmap), "sharpness" to sharpness(bitmap), "grey" to grey16(bitmap))
+            } catch (e: Exception) {
+              null
+            } finally {
+              bitmap.recycle()
+            }
+          }
+        }
+        jobs.mapNotNull { try { it.get() } catch (e: Exception) { null } }
+      } finally {
+        pool.shutdown()
+      }
+    }
+
     // ---- Faster storage map (task 6.3) ----
 
     /**
@@ -510,6 +536,18 @@ class FileScannerModule : Module() {
     }
     if (small != source) small.recycle()
     return String.format("%016x", bits)
+  }
+
+  /** 16x16 grey copy as 512 hex chars (one byte per pixel). */
+  private fun grey16(source: Bitmap): String {
+    val n = 16
+    val small = Bitmap.createScaledBitmap(source, n, n, true)
+    val pixels = IntArray(n * n)
+    small.getPixels(pixels, 0, n, 0, 0, n, n)
+    if (small != source) small.recycle()
+    val sb = StringBuilder(n * n * 2)
+    for (p in pixels) sb.append(String.format("%02x", grey(p)))
+    return sb.toString()
   }
 
   /** Variance of the 4-neighbour Laplacian on a 128x128 grey copy. */

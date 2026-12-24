@@ -178,11 +178,9 @@ export default function GardenScreen() {
         <View className="gap-3">
           <View className="flex-row items-center justify-between">
             <Text className="font-title text-title-lg text-on-background">{t('garden.grove')}</Text>
-            {trees.length > 0 && (
-              <Pressable onPress={() => router.push('/grove')} className="min-h-12 justify-center px-2">
-                <Text className="font-label text-label-lg text-primary">{t('garden.seeAll')}</Text>
-              </Pressable>
-            )}
+            <Pressable onPress={() => router.push('/grove')} className="min-h-12 justify-center px-2">
+              <Text className="font-label text-label-lg text-primary">{t('garden.seeAll')}</Text>
+            </Pressable>
           </View>
           {trees.length === 0 ? (
             <Text className="font-body text-body-md text-on-surface-variant">{t('garden.groveEmpty')}</Text>

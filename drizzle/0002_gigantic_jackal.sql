@@ -1,0 +1,1 @@
+ALTER TABLE `photo_scores` ADD `grey` text;

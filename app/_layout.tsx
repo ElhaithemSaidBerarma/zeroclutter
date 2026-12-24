@@ -19,6 +19,8 @@ import { initCrashReports } from '@/services/crash';
 import { isNotifyOn, listenToNotifications, rescheduleNotifications } from '@/services/notifications';
 import { checkSmartIfDue } from '@/services/smartNotify';
 import { syncBackgroundTask } from '@/tasks/background';
+import { startScoring } from '@/services/photoScores';
+import { isPro } from '@/services/pro';
 
 import { FONT_FILES } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -45,12 +47,17 @@ function NotificationBridge() {
       .catch(() => null)
       .then(() => rescheduleNotifications());
     void syncBackgroundTask(isNotifyOn()).catch(() => undefined);
+    // Pro: score photos quietly after start-up, so Duplicates / Blurry are ready when opened.
+    const scoring = setTimeout(() => {
+      if (isPro()) void startScoring();
+    }, 8000);
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active' || state === 'background') void rescheduleNotifications();
     });
     return () => {
       stop();
       sub.remove();
+      clearTimeout(scoring);
     };
   }, []);
   return null;

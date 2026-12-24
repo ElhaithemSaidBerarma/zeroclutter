@@ -1,5 +1,5 @@
 // photo_scores (tasks 6.5 / 6.6): look-alike hash + sharpness per photo, filled in batches.
-import { and, count, desc, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
 
 import { db } from '../client';
 import { photoScores } from '../schema';
@@ -40,6 +40,7 @@ export function syncPhotoIndex(photos: IndexedPhoto[]) {
         screenshot: p.screenshot,
         hash: null,
         sharpness: null,
+        grey: null,
       };
       tx.insert(photoScores).values(row).onConflictDoUpdate({ target: photoScores.platformId, set: row }).run();
     }
@@ -52,34 +53,50 @@ export function syncPhotoIndex(photos: IndexedPhoto[]) {
   });
 }
 
-/** Photos not scored yet, newest first. */
-export const unscoredIds = (limit: number) =>
+/**
+ * Photos not scored yet, newest first. withGrey: the native build makes grey copies, so photos scored by the
+ * first build (hash but no grey copy) are scored again once.
+ */
+export const unscoredIds = (limit: number, withGrey = false) =>
   db
     .select({ id: photoScores.platformId })
     .from(photoScores)
-    .where(isNull(photoScores.hash))
+    .where(
+      withGrey
+        ? or(isNull(photoScores.hash), and(isNull(photoScores.grey), ne(photoScores.hash, '')))
+        : isNull(photoScores.hash),
+    )
     .orderBy(desc(photoScores.createdAt))
     .limit(limit)
     .all()
     .map((r) => r.id);
 
 /** Saves scores; ids that couldn't be read get an empty hash so they aren't tried again. */
-export function saveScores(ids: string[], scores: { id: string; hash: string; sharpness: number }[]) {
+export function saveScores(ids: string[], scores: { id: string; hash: string; sharpness: number; grey?: string }[]) {
   const byId = new Map(scores.map((s) => [s.id, s]));
   db.transaction((tx) => {
     for (const id of ids) {
       const s = byId.get(id);
       tx.update(photoScores)
-        .set({ hash: s?.hash ?? '', sharpness: s?.sharpness ?? null })
+        .set({ hash: s?.hash ?? '', sharpness: s?.sharpness ?? null, grey: s?.grey ?? null })
         .where(eq(photoScores.platformId, id))
         .run();
     }
   });
 }
 
-export function scoreProgress() {
+export function scoreProgress(withGrey = false) {
   const total = db.select({ n: count() }).from(photoScores).get()?.n ?? 0;
-  const left = db.select({ n: count() }).from(photoScores).where(isNull(photoScores.hash)).get()?.n ?? 0;
+  const left =
+    db
+      .select({ n: count() })
+      .from(photoScores)
+      .where(
+        withGrey
+          ? or(isNull(photoScores.hash), and(isNull(photoScores.grey), ne(photoScores.hash, '')))
+          : isNull(photoScores.hash),
+      )
+      .get()?.n ?? 0;
   return { total, done: total - left };
 }
 
@@ -89,4 +106,27 @@ export const scoredPhotos = () =>
     .select()
     .from(photoScores)
     .where(and(isNotNull(photoScores.hash), ne(photoScores.hash, '')))
+    .all();
+
+const blurryWhere = (below: number) =>
+  and(
+    isNotNull(photoScores.sharpness),
+    ne(photoScores.hash, ''),
+    eq(photoScores.screenshot, false),
+    lt(photoScores.sharpness, below),
+  );
+
+/** Blurry photos straight from the table, blurriest first (fast: no grouping, no full list in JS). */
+export const blurryRows = (below: number) =>
+  db
+    .select({
+      platformId: photoScores.platformId,
+      createdAt: photoScores.createdAt,
+      sizeBytes: photoScores.sizeBytes,
+      width: photoScores.width,
+      height: photoScores.height,
+    })
+    .from(photoScores)
+    .where(blurryWhere(below))
+    .orderBy(asc(photoScores.sharpness))
     .all();

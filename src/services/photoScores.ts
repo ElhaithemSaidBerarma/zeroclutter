@@ -1,7 +1,14 @@
 // Scores photos for the Duplicates and Blurry decks (tasks 6.5 / 6.6). Runs in small batches while the
 // app is open, newest photos first, and picks up where it stopped. Everything stays on the phone.
-import { saveScores, scoredPhotos, scoreProgress, syncPhotoIndex, unscoredIds } from '@/db/queries/photoScores';
-import { blurryPhotos, groupDuplicates, pickBest } from '@/utils/duplicates';
+import {
+  blurryRows,
+  saveScores,
+  scoredPhotos,
+  scoreProgress,
+  syncPhotoIndex,
+  unscoredIds,
+} from '@/db/queries/photoScores';
+import { BLURRY_BELOW, groupDuplicates, pickBest } from '@/utils/duplicates';
 
 import { FileScanner } from '../../modules/file-scanner';
 
@@ -10,6 +17,8 @@ const BATCH = 100;
 /** True on builds that have the 6.5 native functions. */
 export const scoringSupported = () =>
   typeof FileScanner?.imageSignatures === 'function' && typeof FileScanner?.imageIndex === 'function';
+/** Newer builds: 4 photos at a time + grey copies that confirm look-alikes (owner test 2026-12-24). */
+const v2 = () => typeof FileScanner?.imageSignatures2 === 'function';
 
 type Progress = { done: number; total: number; running: boolean };
 const listeners = new Set<(p: Progress) => void>();
@@ -18,12 +27,12 @@ let stopAsked = false;
 
 export function onScoreProgress(listener: (p: Progress) => void): () => void {
   listeners.add(listener);
-  listener({ ...scoreProgress(), running: running !== null });
+  listener({ ...scoreProgress(v2()), running: running !== null });
   return () => listeners.delete(listener);
 }
 
 const emit = () => {
-  const p = { ...scoreProgress(), running: running !== null };
+  const p = { ...scoreProgress(v2()), running: running !== null };
   listeners.forEach((l) => l(p));
 };
 
@@ -46,12 +55,14 @@ async function run() {
   syncPhotoIndex(await FileScanner!.imageIndex());
   emit();
   while (!stopAsked) {
-    const ids = unscoredIds(BATCH);
+    const ids = unscoredIds(BATCH, v2());
     if (!ids.length) break;
     // A short pause between batches keeps taps and animations smooth.
     await new Promise<void>((r) => setTimeout(r, 150));
     // A failed call (not a single unreadable photo) leaves the batch for the next run.
-    const scores = await FileScanner!.imageSignatures(ids).catch(() => null);
+    const scores = await (v2() ? FileScanner!.imageSignatures2!(ids) : FileScanner!.imageSignatures(ids)).catch(
+      () => null,
+    );
     if (!scores) break;
     saveScores(ids, scores);
     emit();
@@ -78,13 +89,7 @@ export function duplicateGroups(decided: Set<string>): DuplicateGroup[] {
   });
 }
 
-/** Blurry photos, blurriest first. */
-export function blurryItems(): ScoredItem[] {
-  const photos = scoredPhotos().map((p) => ({
-    ...withUri(p),
-    id: p.platformId,
-    hash: p.hash ?? '',
-    sharpness: p.sharpness ?? -1,
-  }));
-  return blurryPhotos(photos);
+/** Blurry photos, blurriest first (screenshots left out), read straight from the table. */
+export function blurryItems() {
+  return blurryRows(BLURRY_BELOW).map((p) => ({ ...p, uri: `content://media/external/images/media/${p.platformId}` }));
 }

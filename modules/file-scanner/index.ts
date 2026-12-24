@@ -45,7 +45,7 @@ export type ImageIndexEntry = {
   screenshot: boolean;
 };
 
-export type ImageSignature = { id: string; hash: string; sharpness: number };
+export type ImageSignature = { id: string; hash: string; sharpness: number; grey?: string };
 
 type FileScannerModule = {
   /** Android 11+: one system dialog to move these MediaStore ids to the trash. true = allowed, false = cancelled. */
@@ -75,7 +75,9 @@ type FileScannerModule = {
   /** First page as a cached PNG + page count. Next native build. */
   pdfThumbnail(path: string, width: number): Promise<{ uri: string; pages: number }>;
   /** APK name, version, icon PNG and whether it is already installed. Next native build. */
-  apkInfo(path: string): Promise<{ label: string; version: string; packageName: string; installed: boolean; icon: string }>;
+  apkInfo(
+    path: string,
+  ): Promise<{ label: string; version: string; packageName: string; installed: boolean; icon: string }>;
   /** File count and first names inside a ZIP. Next native build. */
   zipPreview(path: string): Promise<{ count: number; names: string[] }>;
   /** File count and first names inside zip/rar/7z/tar archives. Next native build. */
@@ -84,6 +86,8 @@ type FileScannerModule = {
   imageIndex(): Promise<ImageIndexEntry[]>;
   /** Task 6.5/6.6: dHash (16 hex) + sharpness for these MediaStore ids. Next native build. */
   imageSignatures(ids: string[]): Promise<ImageSignature[]>;
+  /** 4 at a time + 16x16 grey copy (next native build after 138721f5). */
+  imageSignatures2?(ids: string[]): Promise<ImageSignature[]>;
   /** Task 6.3: folderSizes from MediaStore's index, about a second. Next native build. */
   folderSizesFast(root: string, depth: number): Promise<{ folders: FolderSize[]; cancelled: boolean }>;
   addListener(event: 'onScanProgress', listener: (progress: ScanProgress) => void): EventSubscription;

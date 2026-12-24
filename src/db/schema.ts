@@ -136,6 +136,7 @@ export const photoScores = sqliteTable(
     screenshot: integer('screenshot', { mode: 'boolean' }).notNull().default(false),
     hash: text('hash'), // 16 hex chars, null until scored
     sharpness: real('sharpness'),
+    grey: text('grey'), // 16x16 grey copy, 512 hex chars (signature v2)
   },
   (t) => [index('photo_scores_sharpness').on(t.sharpness), index('photo_scores_created').on(t.createdAt)],
 );
