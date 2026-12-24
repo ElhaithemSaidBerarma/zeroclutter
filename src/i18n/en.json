@@ -48,7 +48,8 @@
     "proOff": "Pro: turn off (test)",
     "leave1": "Free limit: leave 1 delete today",
     "ageKeeps": "Kept: make all keeps 2 months old",
-    "testNotif": "Notification in 10 s (test)"
+    "testNotif": "Notification in 10 s (test)",
+    "testCrash": "Send test crash to Sentry"
   },
   "errors": {
     "databaseTitle": "Couldn't open your data"

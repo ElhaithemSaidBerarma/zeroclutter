@@ -16,6 +16,7 @@ import { countMedia, deckRange, getMediaAccess, monthKey, storageInfo } from '@/
 import { devSetLeft, setPro } from '@/services/pro';
 import { loadGarden } from '@/services/garden';
 import { devAgeKeeps } from '@/db/queries/kept';
+import { sendTestCrash } from '@/services/crash';
 import { devTestNotification } from '@/services/notifications';
 import { formatBytes, formatDateParts } from '@/utils/format';
 
@@ -213,6 +214,7 @@ export default function HomeScreen() {
                 ['dev.leave1', () => devSetLeft(1)],
                 ['dev.ageKeeps', () => devAgeKeeps(62)],
                 ['dev.testNotif', () => void devTestNotification()],
+                ['dev.testCrash', () => sendTestCrash()],
               ] as const
             ).map(([label, action]) => (
               <Pressable

@@ -48,7 +48,8 @@
     "proOff": "Pro : désactiver (test)",
     "leave1": "Limite : laisser 1 suppression aujourd’hui",
     "ageKeeps": "Gardés : vieillir tous de 2 mois",
-    "testNotif": "Notification dans 10 s (test)"
+    "testNotif": "Notification dans 10 s (test)",
+    "testCrash": "Envoyer un crash test à Sentry"
   },
   "errors": {
     "databaseTitle": "Impossible d'ouvrir vos données"

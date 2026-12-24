@@ -15,11 +15,13 @@ import { Text } from '@/components/Text';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations';
 import { incrementSetting } from '@/db/queries/settings';
+import { initCrashReports } from '@/services/crash';
 import { listenToNotifications, rescheduleNotifications } from '@/services/notifications';
 
 import { FONT_FILES } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
+initCrashReports(); // task 4.6: does nothing until a Sentry DSN is set
 SplashScreen.preventAutoHideAsync();
 
 function DatabaseError({ message }: { message: string }) {
