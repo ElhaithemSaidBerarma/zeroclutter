@@ -36,7 +36,7 @@ Current task = the first unticked one.
 - [x] 4.3 Zitouna garden
 - [x] 4.4 Local notifications
 - [x] 4.5 Stats, settings, share card
-- [ ] 4.6 Crash reports and store prep
+- [x] 4.6 Crash reports and store prep
 - [ ] 4.7 Daily limit survives reinstall
 - [x] 4.8 Kept items screen + show-kept-again timer
 - [x] 4.9 Card order (size / date / random) + Random mix deck
@@ -81,3 +81,4 @@ Current task = the first unticked one.
 - 2026-12-24 · 4.4 · Owner confirmed (heads-up channel, Arabic 0-9 digits, settings rows fix). 4.5 · Stats screen, settings (confirm delete, folders, quiet hours, privacy, rate, version), share card built. Awaiting phone test
 - 2026-12-24 · 4.5 · Owner confirmed. 4.6 · Sentry wiring + scrubbing (tests) and docs/store/ prep written. Waiting: Sentry DSN (free account), contact email, store title choice, hosting the privacy page
 - 2026-12-24 · 4.6 · Sentry project madebyinfinite/zeroclutter created via CLI handoff, DSN in src/services/crash.ts, tracing 1.0 dev / 0.1 prod, no replay (privacy). Store title 'ZeroClutter – Swipe Cleaner'. Public repo https://github.com/ElhaithemSaidBerarma/zeroclutter, privacy page live at https://elhaithemsaidberarma.github.io/zeroclutter/privacy/ (GitHub Pages from /docs). Waiting: test crash from the phone
+- 2026-12-24 · 4.6 · Done: test crash ZEROCLUTTER-1 arrived with [path]/[file], no user or device name; Sentry project set to not store IP addresses. Before the store build: SENTRY_AUTH_TOKEN as EAS secret + remove disableAutoUpload so production stack traces get source maps

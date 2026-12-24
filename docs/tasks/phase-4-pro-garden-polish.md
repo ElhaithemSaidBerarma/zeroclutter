@@ -67,7 +67,7 @@ Done when:
 Status (2026-12-24): code done, waiting on the owner. `src/services/crash.ts` (Sentry, off until SENTRY_DSN is pasted; JS errors only, native crash handler off because it skips beforeSend; no screenshots / view hierarchy / tracing), scrubbing in `src/utils/scrub.ts` (2 unit tests: paths, content/file URIs, file names up to 5 words, user/device name). Home dev button "Send test crash to Sentry" (message holds a fake path + names that must arrive as [path] / [file]). Store prep in `docs/store/`: docs/privacy/index.html (EN/FR/AR, needs [DATE] and [CONTACT EMAIL], then GitHub Pages + PRIVACY_URL), data-safety.md, permissions.md (+ recording script), listing.md (title is 32 chars, Play max 30: owner picks), screenshots.md.
 
 Done when:
-- [ ] A test crash shows in Sentry without any file names.
+- [x] A test crash shows in Sentry without any file names.
 
 ## 4.7 Daily limit survives reinstall (owner question, 2026-12-23)
 
