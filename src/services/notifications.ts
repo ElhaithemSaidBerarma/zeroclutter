@@ -28,7 +28,7 @@ import {
 
 import { syncBackgroundTask } from '../tasks/background';
 import { loadGarden } from './garden';
-import { pendingSmart, smartShown } from './smartNotify';
+import { pendingSmart, smartShown, type SmartPick } from './smartNotify';
 
 type N = typeof import('expo-notifications');
 
@@ -178,11 +178,8 @@ async function reschedule() {
   let smart = pendingSmart();
   for (const p of plan) {
     if (smart && p.type === 'nudge') {
-      const text = pools.smart[smart.type]?.[0];
-      if (text) {
-        const body = text
-          .replace('{{n}}', String(smart.n ?? ''))
-          .replace('{{size}}', smart.size ? formatBytes(smart.size) : '');
+      const body = smartBody(pools, smart);
+      if (body) {
         const id = await Notif.scheduleNotificationAsync({
           content: { title: pools.title, body, data: { url: SMART_URL[smart.type], type: p.type, at: +p.at } },
           trigger: { type: Notif.SchedulableTriggerInputTypes.DATE, date: p.at, channelId: CHANNEL },
@@ -268,4 +265,21 @@ export async function devTestNotification(): Promise<boolean> {
     trigger: { type: Notif.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 10, channelId: CHANNEL },
   });
   return true;
+}
+
+function smartBody(pools: LangPools, smart: SmartPick): string | null {
+  const text = pools.smart[smart.type]?.[0];
+  if (!text) return null;
+  return text.replace('{{n}}', String(smart.n ?? '')).replace('{{size}}', smart.size ? formatBytes(smart.size) : '');
+}
+
+/** Dev: shows a smart message in 10 s (task 6.8 test). */
+export async function devShowSmart(smart: SmartPick) {
+  if (!Notif) return;
+  await ensureChannel();
+  const pools = POOLS[i18n.language] ?? POOLS.en;
+  await Notif.scheduleNotificationAsync({
+    content: { title: pools.title, body: smartBody(pools, smart) ?? '', data: { url: SMART_URL[smart.type] } },
+    trigger: { type: Notif.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 10, channelId: CHANNEL },
+  });
 }

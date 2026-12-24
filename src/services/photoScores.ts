@@ -50,7 +50,9 @@ async function run() {
     if (!ids.length) break;
     // A short pause between batches keeps taps and animations smooth.
     await new Promise<void>((r) => setTimeout(r, 150));
-    const scores = await FileScanner!.imageSignatures(ids).catch(() => []);
+    // A failed call (not a single unreadable photo) leaves the batch for the next run.
+    const scores = await FileScanner!.imageSignatures(ids).catch(() => null);
+    if (!scores) break;
     saveScores(ids, scores);
     emit();
   }

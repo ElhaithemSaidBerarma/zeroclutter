@@ -17,7 +17,7 @@ import migrations from '@/db/migrations';
 import { incrementSetting } from '@/db/queries/settings';
 import { initCrashReports } from '@/services/crash';
 import { isNotifyOn, listenToNotifications, rescheduleNotifications } from '@/services/notifications';
-import { checkSmart } from '@/services/smartNotify';
+import { checkSmartIfDue } from '@/services/smartNotify';
 import { syncBackgroundTask } from '@/tasks/background';
 
 import { FONT_FILES } from '@/theme/fonts';
@@ -41,7 +41,7 @@ function NotificationBridge() {
   useEffect(() => {
     const stop = listenToNotifications();
     // Task 6.8: look for a smart message first, and keep the background check registered.
-    void checkSmart()
+    void checkSmartIfDue(isNotifyOn())
       .catch(() => null)
       .then(() => rescheduleNotifications());
     void syncBackgroundTask(isNotifyOn()).catch(() => undefined);

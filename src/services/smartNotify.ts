@@ -34,9 +34,19 @@ export function smartShown(type: SmartType) {
   setSetting(LAST, JSON.stringify({ ...read<Record<string, string>>(LAST, {}), [type]: localDay() }));
 }
 
+const CHECKED = 'notify.smartCheckedAt';
+const MIN_GAP_MS = 6 * 60 * 60 * 1000;
+
+/** On app open: only when reminders are on and the last check is old (the background task does the rest). */
+export function checkSmartIfDue(notifyOn: boolean) {
+  if (!notifyOn || Date.now() - Number(getSetting(CHECKED) ?? 0) < MIN_GAP_MS) return Promise.resolve(null);
+  return checkSmart();
+}
+
 export async function checkSmart(now = new Date()): Promise<SmartPick | null> {
+  setSetting(CHECKED, String(now.getTime()));
   const today = localDay(now);
-  const groveSize = grove().length;
+  const groveSize = grove().filter((tr) => tr.status === 'grown').length; // dried trees don't count
   const seen = Number(getSetting(GROVE_SEEN) ?? groveSize);
   setSetting(GROVE_SEEN, String(groveSize));
 
@@ -81,4 +91,9 @@ export async function devTestSmart() {
   const pick = await checkSmart();
   const { ToastAndroid } = await import('react-native');
   ToastAndroid.show(`task ${ran ? 'ran' : 'unavailable'} · smart: ${pick ? pick.type : 'none'}`, ToastAndroid.LONG);
+  // Show the picked text in 10 s so it can be read (in the app's language).
+  if (pick) {
+    const { devShowSmart } = await import('./notifications');
+    await devShowSmart(pick);
+  }
 }

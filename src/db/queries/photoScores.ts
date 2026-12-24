@@ -1,5 +1,5 @@
 // photo_scores (tasks 6.5 / 6.6): look-alike hash + sharpness per photo, filled in batches.
-import { count, eq, inArray, isNotNull, isNull, and, ne } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm';
 
 import { db } from '../client';
 import { photoScores } from '../schema';
@@ -58,7 +58,7 @@ export const unscoredIds = (limit: number) =>
     .select({ id: photoScores.platformId })
     .from(photoScores)
     .where(isNull(photoScores.hash))
-    .orderBy(photoScores.createdAt)
+    .orderBy(desc(photoScores.createdAt))
     .limit(limit)
     .all()
     .map((r) => r.id);

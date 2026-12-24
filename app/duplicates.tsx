@@ -11,7 +11,7 @@ import { Icon } from '@/components/Icon';
 import { Image } from '@/components/Image';
 import { Text } from '@/components/Text';
 import { recordDecision } from '@/db/queries/decisions';
-import { upsertItem } from '@/db/queries/items';
+import { findItemByPlatformId, upsertItem } from '@/db/queries/items';
 import { decidedSet } from '@/services/decks';
 import {
   duplicateGroups,
@@ -23,7 +23,9 @@ import {
 } from '@/services/photoScores';
 import { formatBytes } from '@/utils/format';
 
+// Reuse the item if this photo was already swiped elsewhere (keeps its stored path).
 const itemIdOf = (p: ScoredItem) =>
+  findItemByPlatformId('photo', p.platformId)?.id ??
   upsertItem({
     source: 'photo',
     platformId: p.platformId,
