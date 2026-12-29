@@ -467,6 +467,13 @@
     "keep": "Garder",
     "best": "Meilleure",
     "keepOne": "Garder 1, jeter {{count}} ({{size}})",
-    "binned": "{{count}} dans la Corbeille"
+    "binned": "{{count}} dans la Corbeille",
+    "loading": "Recherche des doublons…",
+    "tapHint": "Touche une photo pour choisir Garder ou Corbeille.",
+    "bin": "Corbeille",
+    "binSelected": "Mettre {{count}} à la Corbeille ({{size}})",
+    "keepAll": "Tout garder",
+    "keptAll": "Tout gardé",
+    "allBinned": "Toutes les photos de ce groupe iront à la Corbeille."
   }
 }

@@ -11,7 +11,7 @@ import { getCardOrder, getSetting, setSetting } from '@/db/queries/settings';
 import type { ColorToken } from '@/theme/tokens';
 import { orderItems, type CardOrder } from '@/utils/cardOrder';
 
-import { blurryItems, duplicateGroups } from './photoScores';
+import { blurryItems, duplicateGroups, duplicatesCached } from './photoScores';
 import { isSizeKnown, rememberSize, saveSizes, sizeOf } from './sizeCache';
 import {
   deckRange,
@@ -481,6 +481,8 @@ async function statsFor(deck: DeckDef, allPhotos: MediaItem[]): Promise<DeckStat
     return { count: list.length, bytes: list.reduce((s, p) => s + p.sizeBytes, 0), reviewed: 0 };
   }
   if (deck.id === 'duplicates') {
+    // Only from the cached groups: building them here froze the Decks screen (owner, 2026-12-29).
+    if (!duplicatesCached()) return null;
     const groups = duplicateGroups(decidedSet());
     return {
       count: groups.reduce((s, g) => s + g.photos.length, 0),

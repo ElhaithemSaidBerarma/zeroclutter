@@ -1,10 +1,10 @@
 // Duplicates (task 6.5). No mockup for this screen: built from the Original design system. Each group of
-// look-alike photos suggests the best one (sharpest, then biggest); "Keep best" keeps it and only QUEUES
-// the others in the Bin (deletion safety: nothing is deleted here).
+// look-alike photos suggests keeping the best one (sharpest, then biggest); the user taps photos to choose
+// which ones go to the Bin (owner, 2026-12-29). Binned photos are only QUEUED (deletion safety).
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, ToastAndroid, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, ToastAndroid, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
@@ -14,7 +14,7 @@ import { recordDecision } from '@/db/queries/decisions';
 import { findItemByPlatformId, upsertItem } from '@/db/queries/items';
 import { decidedSet } from '@/services/decks';
 import {
-  duplicateGroups,
+  duplicateGroupsAsync,
   onScoreProgress,
   scoringSupported,
   startScoring,
@@ -38,9 +38,12 @@ const itemIdOf = (p: ScoredItem) =>
 
 export default function DuplicatesScreen() {
   const { t } = useTranslation();
-  const [groups, setGroups] = useState<DuplicateGroup[]>([]);
+  const [groups, setGroups] = useState<DuplicateGroup[] | null>(null);
   const [progress, setProgress] = useState({ done: 0, total: 0, running: false });
-  const reload = useCallback(() => setGroups(duplicateGroups(decidedSet())), []);
+  // The screen draws first; the groups come right after (building them can take a moment).
+  const reload = useCallback(() => {
+    void duplicateGroupsAsync(decidedSet()).then(setGroups);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -54,22 +57,18 @@ export default function DuplicatesScreen() {
     let last = 0;
     return onScoreProgress((p) => {
       setProgress(p);
-      if (!p.running || p.done - last >= 300) {
+      if ((!p.running && p.done !== last) || p.done - last >= 500) {
         last = p.done;
         reload();
       }
     });
   }, [reload]);
 
-  const keep = (group: DuplicateGroup, keepId: string) => {
-    let binned = 0;
-    for (const p of group.photos) {
-      const isKeeper = p.platformId === keepId;
-      recordDecision(itemIdOf(p), isKeeper ? 'keep' : 'delete');
-      if (!isKeeper) binned++;
-    }
-    ToastAndroid.show(t('dupes.binned', { count: binned }), ToastAndroid.SHORT);
-    reload();
+  const apply = (group: DuplicateGroup, toBin: Set<string>) => {
+    for (const p of group.photos) recordDecision(itemIdOf(p), toBin.has(p.platformId) ? 'delete' : 'keep');
+    ToastAndroid.show(toBin.size ? t('dupes.binned', { count: toBin.size }) : t('dupes.keptAll'), ToastAndroid.SHORT);
+    // The handled group leaves the list at once; no need to rebuild every group.
+    setGroups((list) => list?.filter((g) => g !== group) ?? null);
   };
 
   const scanning = progress.running || progress.done < progress.total;
@@ -86,6 +85,12 @@ export default function DuplicatesScreen() {
         <Text className="flex-1 font-headline text-headline-lg text-on-background">{t('decks.duplicates')}</Text>
       </View>
       <Text className="font-body text-body-md text-on-surface-variant">{t('dupes.intro')}</Text>
+      {groups === null && (
+        <View className="flex-row items-center gap-3 py-2">
+          <ActivityIndicator />
+          <Text className="font-body text-body-md text-on-surface-variant">{t('dupes.loading')}</Text>
+        </View>
+      )}
       {!scoringSupported() ? (
         <Text className="font-body text-body-md text-delete">{t('notify.unavailable')}</Text>
       ) : (
@@ -109,51 +114,73 @@ export default function DuplicatesScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <FlatList
-        data={groups}
+        data={groups ?? []}
         keyExtractor={(g) => g.photos.map((p) => p.platformId).join(',')}
         contentContainerClassName="gap-4 px-page-margin pb-8 pt-6"
         ListHeaderComponent={header}
         ListEmptyComponent={
-          scanning ? undefined : (
+          scanning || groups === null ? undefined : (
             <View className="items-center gap-3 py-12">
               <Icon name="check" color="primary" size={40} />
               <Text className="text-center font-title text-title-md text-on-surface">{t('dupes.none')}</Text>
             </View>
           )
         }
-        renderItem={({ item }) => <GroupCard group={item} onKeep={(id) => keep(item, id)} />}
+        renderItem={({ item }) => <GroupCard group={item} onApply={(toBin) => apply(item, toBin)} />}
       />
     </SafeAreaView>
   );
 }
 
-function GroupCard({ group, onKeep }: { group: DuplicateGroup; onKeep: (id: string) => void }) {
+function GroupCard({ group, onApply }: { group: DuplicateGroup; onApply: (toBin: Set<string>) => void }) {
   const { t } = useTranslation();
-  const [chosen, setChosen] = useState(group.best.platformId);
-  const freed = group.photos.reduce((s, p) => s + (p.platformId === chosen ? 0 : p.sizeBytes), 0);
+  // Suggested: keep the best one, bin the others. Each tap switches a photo between Keep and Bin.
+  const [toBin, setToBin] = useState(
+    () => new Set(group.photos.filter((p) => p !== group.best).map((p) => p.platformId)),
+  );
+  const toggle = (id: string) =>
+    setToBin((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const freed = group.photos.reduce((s, p) => s + (toBin.has(p.platformId) ? p.sizeBytes : 0), 0);
+  const allBinned = toBin.size === group.photos.length;
   return (
     <View className="gap-3 rounded-xl border border-outline-variant/50 bg-surface p-4 shadow-sm">
-      <Text className="font-label text-label-sm text-on-surface-variant">
-        {t('dupes.groupInfo', { count: group.photos.length })}
-      </Text>
+      <View className="gap-0.5">
+        <Text className="font-label text-label-sm text-on-surface-variant">
+          {t('dupes.groupInfo', { count: group.photos.length })}
+        </Text>
+        <Text className="font-body text-label-sm text-on-surface-variant">{t('dupes.tapHint')}</Text>
+      </View>
       <View className="flex-row flex-wrap gap-2">
         {group.photos.map((p) => {
-          const active = p.platformId === chosen;
+          const binned = toBin.has(p.platformId);
           return (
             <Pressable
               key={p.platformId}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={t('dupes.choose')}
-              onPress={() => setChosen(p.platformId)}
-              className={`overflow-hidden rounded-lg border-2 ${active ? 'border-keep' : 'border-transparent'}`}>
-              <Image source={{ uri: p.uri }} style={{ width: 96, height: 96 }} contentFit="cover" />
-              {active && (
-                <View className="absolute left-1 top-1 rounded-full bg-keep px-2 py-0.5">
-                  <Text className="font-label text-label-sm text-on-keep">{t('dupes.keep')}</Text>
-                </View>
-              )}
-              {p.platformId === group.best.platformId && (
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: binned }}
+              accessibilityLabel={binned ? t('dupes.bin') : t('dupes.keep')}
+              onPress={() => toggle(p.platformId)}
+              className={`overflow-hidden rounded-lg border-2 ${binned ? 'border-delete' : 'border-keep'}`}>
+              <Image
+                source={{ uri: p.uri }}
+                style={{ width: 96, height: 96, opacity: binned ? 0.55 : 1 }}
+                contentFit="cover"
+              />
+              <View
+                className={`absolute left-1 top-1 flex-row items-center gap-0.5 rounded-full px-2 py-0.5 ${
+                  binned ? 'bg-delete' : 'bg-keep'
+                }`}>
+                <Icon name={binned ? 'delete' : 'check'} color={binned ? 'on-delete' : 'on-keep'} size={12} />
+                <Text className={`font-label text-label-sm ${binned ? 'text-on-delete' : 'text-on-keep'}`}>
+                  {binned ? t('dupes.bin') : t('dupes.keep')}
+                </Text>
+              </View>
+              {p === group.best && (
                 <View className="absolute bottom-1 right-1 rounded-full bg-surface/90 px-2 py-0.5">
                   <Text className="font-label text-label-sm text-primary">{t('dupes.best')}</Text>
                 </View>
@@ -162,13 +189,16 @@ function GroupCard({ group, onKeep }: { group: DuplicateGroup; onKeep: (id: stri
           );
         })}
       </View>
+      {allBinned && <Text className="font-body text-label-sm text-delete">{t('dupes.allBinned')}</Text>}
       <Pressable
         accessibilityRole="button"
-        onPress={() => onKeep(chosen)}
-        className="min-h-12 flex-row items-center justify-center gap-2 rounded-full bg-keep px-5 active:scale-95">
-        <Icon name="check" color="on-keep" size={18} />
-        <Text className="font-label text-label-lg text-on-keep">
-          {t('dupes.keepOne', { count: group.photos.length - 1, size: formatBytes(freed) })}
+        onPress={() => onApply(toBin)}
+        className={`min-h-12 flex-row items-center justify-center gap-2 rounded-full px-5 active:scale-95 ${
+          toBin.size ? 'bg-delete' : 'bg-keep'
+        }`}>
+        <Icon name={toBin.size ? 'delete' : 'check'} color={toBin.size ? 'on-delete' : 'on-keep'} size={18} />
+        <Text className={`font-label text-label-lg ${toBin.size ? 'text-on-delete' : 'text-on-keep'}`}>
+          {toBin.size ? t('dupes.binSelected', { count: toBin.size, size: formatBytes(freed) }) : t('dupes.keepAll')}
         </Text>
       </Pressable>
     </View>

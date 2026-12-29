@@ -108,6 +108,27 @@ export const scoredPhotos = () =>
     .where(and(isNotNull(photoScores.hash), ne(photoScores.hash, '')))
     .all();
 
+/** Light rows for grouping look-alikes: no grey copies (those are read only for close candidates). */
+export const duplicateCandidates = () =>
+  db
+    .select({
+      platformId: photoScores.platformId,
+      createdAt: photoScores.createdAt,
+      sizeBytes: photoScores.sizeBytes,
+      width: photoScores.width,
+      height: photoScores.height,
+      hash: photoScores.hash,
+      sharpness: photoScores.sharpness,
+    })
+    .from(photoScores)
+    .where(and(isNotNull(photoScores.hash), ne(photoScores.hash, ''), eq(photoScores.screenshot, false)))
+    .all();
+
+/** One photo's 16x16 grey copy (null if scored by the first build). */
+export const greyOf = (platformId: string) =>
+  db.select({ grey: photoScores.grey }).from(photoScores).where(eq(photoScores.platformId, platformId)).get()?.grey ??
+  null;
+
 const blurryWhere = (below: number) =>
   and(
     isNotNull(photoScores.sharpness),

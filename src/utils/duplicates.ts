@@ -97,13 +97,18 @@ export function groupDuplicates<T extends ScoredPhoto>(
   photos: T[],
   maxDistance = MAX_DISTANCE,
   maxGapMs = MAX_GAP_MS,
+  /** Reads a grey copy on demand (only close candidates need one), when photos don't carry it. */
+  loadGrey?: (photo: T) => string | null,
 ): T[][] {
   const sorted = photos.filter((p) => /^[0-9a-f]{16}$/.test(p.hash)).sort((a, b) => a.createdAt - b.createdAt);
   const hi = sorted.map((p) => parseInt(p.hash.slice(0, 8), 16));
   const lo = sorted.map((p) => parseInt(p.hash.slice(8), 16));
   const greys = new Map<number, Uint8Array | null>();
   const greyOf = (i: number) => {
-    if (!greys.has(i)) greys.set(i, sorted[i].grey ? parseGrey(sorted[i].grey!) : null);
+    if (!greys.has(i)) {
+      const hex = sorted[i].grey ?? loadGrey?.(sorted[i]) ?? null;
+      greys.set(i, hex ? parseGrey(hex) : null);
+    }
     return greys.get(i)!;
   };
   const detailed = (i: number) => {

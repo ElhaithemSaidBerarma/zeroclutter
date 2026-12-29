@@ -7,7 +7,7 @@ import { getSetting, setSetting } from '@/db/queries/settings';
 import { getStats } from '@/db/queries/stats';
 import { grove } from '@/db/queries/streak';
 import { localDay } from '@/utils/dailyLimit';
-import { chooseSmart, type SmartType } from '@/utils/smartNotify';
+import { chooseSmart, type SmartInput, type SmartType } from '@/utils/smartNotify';
 
 import { FileScanner } from '../../modules/file-scanner';
 import { decidedSet } from './decks';
@@ -43,6 +43,9 @@ export function checkSmartIfDue(notifyOn: boolean) {
   return checkSmart();
 }
 
+/** What the last check saw (dev toast only). */
+let lastInput: SmartInput | null = null;
+
 export async function checkSmart(now = new Date()): Promise<SmartPick | null> {
   setSetting(CHECKED, String(now.getTime()));
   const today = localDay(now);
@@ -69,7 +72,7 @@ export async function checkSmart(now = new Date()): Promise<SmartPick | null> {
   }
   const weekBytes = getStats().weeks.at(-1)?.bytes ?? 0;
 
-  const pick = chooseSmart({
+  const input = {
     today,
     weekday: now.getDay(),
     treeGrownSince: groveSize > seen,
@@ -78,7 +81,9 @@ export async function checkSmart(now = new Date()): Promise<SmartPick | null> {
     biggestUndecidedVideo: biggestVideo,
     freedThisWeek: weekBytes,
     lastUsed: read(LAST, {}),
-  });
+  };
+  lastInput = input;
+  const pick = chooseSmart(input);
   const result = pick ? { ...pick, day: today } : pendingSmart();
   setSetting(KEY, JSON.stringify(result));
   return result;
@@ -93,8 +98,18 @@ export async function devTestSmart() {
   const registered = await isBackgroundTaskOn();
   const pick = await checkSmart();
   const { ToastAndroid } = await import('react-native');
+  const i = lastInput;
+  const mb = (b: number) => `${Math.round(b / 1e6)} MB`;
+  const seen = i
+    ? `\nscreenshots 7d: ${i.newScreenshots7d} (needs 15) · biggest video: ${mb(i.biggestUndecidedVideo)} (needs 300) · storage ${Math.round(i.storageUsedShare * 100)}% (needs 90) · freed this week ${mb(i.freedThisWeek)} (Sundays)` +
+      `\nlast sent (each waits 7 days): ${
+        Object.entries(i.lastUsed)
+          .map(([k, d]) => `${k} ${d}`)
+          .join(', ') || 'none'
+      }`
+    : '';
   ToastAndroid.show(
-    `background check ${registered ? 'on' : 'off (turn reminders on)'} · smart: ${pick ? pick.type : 'none'}`,
+    `background check ${registered ? 'on' : 'off (turn reminders on)'} · smart: ${pick ? pick.type : 'none'}${seen}`,
     ToastAndroid.LONG,
   );
   // Show the picked text in 10 s so it can be read (in the app's language).

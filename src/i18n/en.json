@@ -467,6 +467,13 @@
     "keep": "Keep",
     "best": "Best",
     "keepOne": "Keep 1, bin {{count}} ({{size}})",
-    "binned": "{{count}} moved to the Bin"
+    "binned": "{{count}} moved to the Bin",
+    "loading": "Finding look-alikes…",
+    "tapHint": "Tap a photo to switch it between Keep and Bin.",
+    "bin": "Bin",
+    "binSelected": "Move {{count}} to the Bin ({{size}})",
+    "keepAll": "Keep all",
+    "keptAll": "Kept all",
+    "allBinned": "Every photo of this group is set to Bin."
   }
 }
