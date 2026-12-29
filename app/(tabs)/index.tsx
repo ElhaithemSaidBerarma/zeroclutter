@@ -22,7 +22,9 @@ import { devTestSmart } from '@/services/smartNotify';
 import { formatBytes, formatDateParts } from '@/utils/format';
 import { deckOpen, deckPress } from '@/services/deckNav';
 
-// Links to unfinished or test screens. Only in development builds (__DEV__), never for testers.
+// Links to unfinished or test screens. Development builds and the owner's preview test APK (eas.json
+// preview: EXPO_PUBLIC_TEST_TOOLS=1) only; never in store builds.
+const TEST_TOOLS = __DEV__ || process.env.EXPO_PUBLIC_TEST_TOOLS === '1';
 const DEV_LINKS = [
   [ONBOARDING_ROUTE, 'screens.onboarding'],
   ['/permission', 'screens.permission'],
@@ -198,7 +200,7 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
 
-        {__DEV__ && (
+        {TEST_TOOLS && (
           <View className="gap-gutter-sm pt-2">
             <Text className="font-label text-label-sm uppercase text-on-surface-variant">{t('home.devTools')}</Text>
             {DEV_LINKS.map(([href, label]) => (
