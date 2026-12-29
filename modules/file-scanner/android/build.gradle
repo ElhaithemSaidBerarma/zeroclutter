@@ -11,6 +11,8 @@ android {
   defaultConfig {
     versionCode 1
     versionName "0.1.0"
+    // Keep rules for the app's release (R8) build: optional extras of the archive libraries.
+    consumerProguardFiles "consumer-rules.pro"
   }
 }
 
