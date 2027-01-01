@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeroClutter, swipe your phone clean</title>
+<meta name="description" content="ZeroClutter is an Android app that clears photos, videos and files one card at a time. Left deletes, right keeps. Nothing leaves your phone.">
+<meta name="theme-color" content="#CFF7E4">
+<meta property="og:title" content="ZeroClutter, swipe your phone clean">
+<meta property="og:description" content="An Android app that clears photos, videos and files one card at a time. Nothing leaves your phone.">
+<meta property="og:image" content="https://elhaithemsaidberarma.github.io/zeroclutter/site/img/share.jpg">
+<meta property="og:url" content="https://elhaithemsaidberarma.github.io/zeroclutter/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="site/img/icon.png">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <nav class="bar wrap">
+    <a class="brand" href="./"><img src="site/img/icon.png" width="40" height="40" alt="">ZeroClutter</a>
+    <div class="links">
+      <a href="privacy/">Privacy</a>
+      <a href="https://github.com/ElhaithemSaidBerarma/zeroclutter">GitHub</a>
+    </div>
+  </nav>
+
+  <div class="wrap hero-grid">
+    <div class="pitch">
+      <h1>Your photo library is full. Swipe it clean.</h1>
+      <p class="lead">ZeroClutter is an Android app that goes through your photos, videos and files one card at a time. Left deletes, right keeps, up decides later.</p>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/ElhaithemSaidBerarma/zeroclutter/releases/latest/download/ZeroClutter.apk">Download the app</a>
+        <a class="btn line" href="https://github.com/ElhaithemSaidBerarma/zeroclutter">View the code</a>
+      </div>
+      <p class="note">Free APK for Android phones. No account needed.</p>
+    </div>
+
+    <section class="demo" aria-label="Try the swipe">
+      <p class="tally" id="tally" aria-live="polite">Try it on these photos</p>
+      <div class="deck" id="deck" tabindex="0" role="group" aria-label="Photo cards. Left arrow deletes, right arrow keeps, up arrow decides later."></div>
+      <div class="keys">
+        <button class="key del" data-go="left" aria-label="Delete this photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button class="key maybe" data-go="up" aria-label="Decide later"><span aria-hidden="true">?</span></button>
+        <button class="key keep" data-go="right" aria-label="Keep this photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.5A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.500C20 15 12 20 12 20z"/></svg></button>
+      </div>
+    </section>
+  </div>
+</header>
+
+<main>
+  <section class="wrap clean">
+    <div class="phone"><video id="film" src="site/img/clean.mp4" poster="site/img/swipe.webp" width="720" height="1558" muted loop playsinline preload="metadata" aria-label="Recording of the app: five photos are swiped to the Bin, then deleted"></video></div>
+    <div class="steps-side">
+      <h2>One clean, start to finish</h2>
+      <ol class="steps">
+        <li><h3>Swipe</h3><p>Pick a month, your screenshots, WhatsApp media or the biggest videos. If you go too fast, undo brings the last card back.</p></li>
+        <li><h3>Check the Bin</h3><p>A left swipe only puts a photo aside. Tap one to bring it back, or hold it to see it full screen.</p></li>
+        <li><h3>Delete once</h3><p>One button empties the Bin. Photos go to your phone's own trash, where Android keeps them for 30 days.</p></li>
+      </ol>
+      <p class="note">This is the real app, running on a made-up photo library.</p>
+    </div>
+  </section>
+
+  <section class="dupes">
+    <div class="wrap dupes-grid">
+      <div class="dupes-text">
+        <h2>You took that photo four times. Keep the good one.</h2>
+        <p>ZeroClutter finds photos that look alike and were taken close together, then suggests the sharpest. You choose what stays: tap a photo to switch it between Keep and Bin.</p>
+        <p>Blurry shots get their own deck, worst first.</p>
+      </div>
+      <div class="phone"><img src="site/img/dupes.webp" width="720" height="1559" alt="Duplicates screen: four photos of a red flower, two marked Keep and two marked Bin" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section class="wrap inside">
+    <div class="inside-head">
+      <h2>What's inside, drawn the way the app draws your storage</h2>
+      <p>The storage map shows every folder as a block. The bigger the block, the more room it takes.</p>
+    </div>
+    <div class="map">
+      <div class="t t-map"><h3>Storage map</h3><p>See which folders fill the phone, open them, and start with the biggest files.</p><img src="site/img/map.webp" width="720" height="1559" alt="Storage map screen with a coloured block for each folder" loading="lazy"></div>
+      <div class="t t-decks"><h3>Smart decks</h3><p>By month, screenshots, big videos, WhatsApp, or a random mix for a quick two minutes.</p><img src="site/img/decks.webp" width="720" height="1559" alt="Decks screen with screenshots, big videos, WhatsApp and files" loading="lazy"></div>
+      <div class="t t-files"><h3>Files</h3><p>Old PDFs, APKs and ZIPs, with a preview of what's in them.</p></div>
+      <div class="t t-notify"><h3>Reminders</h3><p>One a day at most, never at night.</p></div>
+      <div class="t t-stats"><h3>Stats</h3><p>Space freed each week, and a card to share.</p></div>
+      <div class="t t-lang"><h3>Languages</h3><p>English, Français, <span lang="ar" dir="rtl">العربية</span></p></div>
+      <div class="t t-looks"><h3>Themes</h3><p>Two designs, one of them in light and dark.</p></div>
+    </div>
+  </section>
+
+  <section class="garden">
+    <div class="wrap">
+      <h2>Clean a little every day and Zitouna grows</h2>
+      <p>Zitouna is your olive tree. 50 swipes or 100 MB freed waters her for the day. Each good day is one more stage, from seed to full tree, and then she joins your grove. Miss too many days and she wilts.</p>
+      <ol class="grow" aria-label="The seven stages of the tree">
+        <li><img src="site/img/tree1.webp" width="400" height="341" alt="Stage 1, a seed" loading="lazy"></li>
+        <li><img src="site/img/tree2.webp" width="400" height="366" alt="Stage 2" loading="lazy"></li>
+        <li><img src="site/img/tree3.webp" width="400" height="366" alt="Stage 3" loading="lazy"></li>
+        <li><img src="site/img/tree4.webp" width="400" height="366" alt="Stage 4" loading="lazy"></li>
+        <li><img src="site/img/tree5.webp" width="400" height="366" alt="Stage 5" loading="lazy"></li>
+        <li><img src="site/img/tree6.webp" width="400" height="366" alt="Stage 6, with olives" loading="lazy"></li>
+        <li><img src="site/img/tree7.webp" width="400" height="366" alt="Stage 7, a full olive tree" loading="lazy"></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="private">
+    <div class="wrap private-grid">
+      <h2>Your photos never leave your phone. There is no server to send them to.</h2>
+      <div>
+        <p>No account, no cloud, no tracking. Only two things ever use the internet:</p>
+        <dl>
+          <div><dt>An ad</dt><dd>Only if you tap to watch one for extra deletes.</dd></div>
+          <div><dt>A crash report</dt><dd>If the app breaks, with every file name and folder removed first.</dd></div>
+        </dl>
+        <p><a href="privacy/">Read the privacy policy</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap looks">
+    <div class="looks-head">
+      <h2>A finished project you can read</h2>
+      <p>ZeroClutter is a portfolio project by MadebyInfinite. Everything is on GitHub: the code, the design files, and a log of each step.</p>
+    </div>
+    <div class="row" tabindex="0" role="group" aria-label="App screens">
+      <div class="phone"><img src="site/img/home.webp" width="720" height="1559" alt="Home screen in the light theme" loading="lazy"></div>
+      <div class="phone"><img src="site/img/garden.webp" width="720" height="1559" alt="Garden screen with the olive tree and a 12-day streak" loading="lazy"></div>
+      <div class="phone"><img src="site/img/darkhome.webp" width="720" height="1559" alt="Home screen in the dark theme" loading="lazy"></div>
+      <div class="phone"><img src="site/img/myth.webp" width="720" height="1559" alt="Home screen in the Electric Myth theme" loading="lazy"></div>
+    </div>
+    <table class="facts">
+      <tbody>
+        <tr><th scope="row">App</th><td>React Native 0.88 with Expo SDK 58, in TypeScript</td></tr>
+        <tr><th scope="row">Phone access</th><td>Its own Kotlin module for folder scanning, look-alike photos, file previews and the system trash</td></tr>
+        <tr><th scope="row">Data</th><td>SQLite on the phone, no backend</td></tr>
+        <tr><th scope="row">Quality</th><td>51 unit tests, and crash reports with private details removed</td></tr>
+        <tr><th scope="row">Languages</th><td>English, French and Arabic, with right-to-left layout</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="get">
+    <div class="wrap">
+      <h2>Make some room</h2>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/ElhaithemSaidBerarma/zeroclutter/releases/latest/download/ZeroClutter.apk">Download the app</a>
+        <a class="btn line" href="https://github.com/ElhaithemSaidBerarma/zeroclutter">View the code</a>
+      </div>
+      <p class="note">Open the file on your phone and allow the install when Android asks. Pro can be turned on for free as a demo.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>ZeroClutter by MadebyInfinite</span>
+  <span><a href="privacy/">Privacy policy</a> <a href="https://github.com/ElhaithemSaidBerarma/zeroclutter">GitHub</a></span>
+</footer>
+
+<script src="site/deck.js"></script>
+</body>
+</html>

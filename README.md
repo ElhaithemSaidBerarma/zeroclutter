@@ -10,10 +10,19 @@
 </p>
 
 <p align="center">
-  <img src="assets/images/onboarding-swipe.webp" width="220" alt="Swipe to clean">
-  <img src="assets/images/permission.webp" width="220" alt="Photo access">
-  <img src="assets/images/onboarding-privacy.webp" width="220" alt="Private and offline">
+  <a href="https://elhaithemsaidberarma.github.io/zeroclutter/"><b>Website</b></a> &nbsp;
+  <a href="https://github.com/ElhaithemSaidBerarma/zeroclutter/releases/latest/download/ZeroClutter.apk"><b>Download the Android app</b></a> &nbsp;
+  <a href="https://elhaithemsaidberarma.github.io/zeroclutter/privacy/"><b>Privacy policy</b></a>
 </p>
+
+<p align="center">
+  <img src="docs/site/img/home.webp" width="200" alt="Home">
+  <img src="docs/site/img/swipe.webp" width="200" alt="Swiping a photo to the Bin">
+  <img src="docs/site/img/dupes.webp" width="200" alt="Duplicates">
+  <img src="docs/site/img/garden.webp" width="200" alt="Garden">
+</p>
+
+The screenshots are the real app running on a made-up photo library.
 
 ## What it does
 
@@ -22,6 +31,8 @@
 - **Safe deleting**: a swipe only queues an item. Everything is deleted in one confirmed batch from the
   Bin, and goes to the phone's trash where Android allows it. Undo, restore, and a "kept" list that can
   resurface old keeps after a chosen time.
+- **Duplicates and blurry photos**: finds look-alike photos taken close together and suggests the sharpest;
+  tap to choose Keep or Bin, hold to see a photo full screen. Blurry photos get their own deck.
 - **Storage map**: a treemap of every folder of shared storage (Android) or of the photo library by month
   and type (iPhone), with drill-down and the biggest files first.
 - **Zitouna garden**: an olive tree that grows with a daily goal (50 swipes or 100 MB freed), streaks,
@@ -31,7 +42,8 @@
 - **Stats and sharing**: space freed per week, keep vs delete, streak calendar, badges, and a story-size
   share card that holds totals only.
 - **Free + Pro**: 150 deletes a day (a rewarded ad gives 150 more, and the limit survives a reinstall),
-  Pro removes the limit. Paywall built; purchases wait for the Play Console account.
+  Pro removes the limit and opens Duplicates and Blurry. This is a portfolio project, so Pro is a free demo:
+  nothing is charged, and the ads are Google's test ads.
 - **Three languages**: English, French and Arabic (right-to-left, Algerian Darija tone, digits 0-9).
 - **Two themes**, light and dark, left-handed mode, haptics.
 
@@ -70,8 +82,9 @@ src/db/              drizzle schema, migrations and queries
 src/utils/           pure, unit-tested logic
 src/i18n/            translations (+ notification messages)
 modules/file-scanner native Kotlin module
+tools/web-preview/   the app in a browser with sample photos, for screenshots
 design/              original Stitch mockups (two themes), the source of every screen
-docs/                plan, decisions, progress log, phase tasks, store preparation, privacy page
+docs/                plan, decisions, progress log, phase tasks, website and privacy page
 ```
 
 ## Run it
@@ -90,10 +103,20 @@ Planned and built task by task from a written plan (`docs/PLAN.md`, `docs/tasks/
 recorded in `docs/DECISIONS.md` and every step logged in `docs/PROGRESS.md`. Screens are ported 1:1 from
 Stitch HTML mockups in `design/`.
 
+## Screenshots without a phone
+
+`tools/web-preview` runs the real screens in a browser with a sample photo library. Only the phone's own parts
+(media library, file scanner) are replaced. The website's screenshots and recording come from it.
+
 ## Status
 
-Phases 0-4 built, each tested on a real Android phone as it was made. Before the Play Store release: Google Play developer
-account, real AdMob ids and RevenueCat products (see `docs/store/`).
+Finished as a portfolio project. Hidden extra: tap the version in Settings five times for the developer tools.
+
+Possible next steps:
+
+- **Google Play release**: needs a developer account, a closed test, real AdMob ids and RevenueCat products
+  (texts and checklists are ready in `docs/store/`)
+- **iPhone version**: the code is shared, but it has not been tested on an iPhone
 
 ---
 

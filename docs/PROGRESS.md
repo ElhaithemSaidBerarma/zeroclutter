@@ -42,6 +42,8 @@ Current task = the first unticked one.
 - [x] 4.9 Card order (size / date / random) + Random mix deck
 
 ## Parked for later (owner, 2026-12-24)
+**2027-01-01: no Google Play release planned. ZeroClutter is a portfolio project, so the store items below stay parked.**
+
 Not blocking the next phases. Come back to these when noted:
 - 4.1 purchases: needs the Google Play developer account ($25). Then add RevenueCat products (library already installed), only `src/services/pro.ts` changes. Test purchase + restore after reinstall.
 - 4.2 rewarded ad: re-test on build 78ddb0bc (retry for "Unable to obtain a JavascriptEngine" added). Tick when the test ad gives +150 exactly once. Real AdMob ids need the account.
@@ -53,14 +55,14 @@ Not blocking the next phases. Come back to these when noted:
 - [ ] 5.2 iPhone launch
 
 ## Phase 6: After launch, started early (docs/tasks/phase-6-later.md, owner approved 2026-12-24)
-- [ ] 6.1 Tree art for Zitouna
-- [ ] 6.2 Store graphics
-- [ ] 6.3 Faster storage map
-- [ ] 6.4 Bug-hunt pass
-- [ ] 6.5 Duplicates deck
-- [ ] 6.6 Blurry deck
-- [ ] 6.7 Garden v2
-- [ ] 6.8 Smart notifications
+- [x] 6.1 Tree art for Zitouna
+- [x] 6.2 Store graphics
+- [x] 6.3 Faster storage map
+- [x] 6.4 Bug-hunt pass
+- [x] 6.5 Duplicates deck
+- [x] 6.6 Blurry deck
+- [x] 6.7 Garden v2
+- [x] 6.8 Smart notifications
 
 ## Log
 <!-- one line per finished task: date, task, short note -->
@@ -110,3 +112,6 @@ Not blocking the next phases. Come back to these when noted:
 - 2026-12-29 · build · Owner: dev build 2bd19382 stayed white (never fetched the code, nothing in Sentry); older dev build 138721f5 works with the server. Made a standalone preview APK (code inside, test buttons via EXPO_PUBLIC_TEST_TOOLS). First try failed in R8 (missing org.slf4j.impl.StaticLoggerBinder from junrar): added consumer-rules.pro dontwarn rules to the file-scanner module (also needed for store builds). Preview 521616f7 FINISHED: https://expo.dev/artifacts/eas/oBQZskiw7NWne0bwuVQ32sLggCErDUbRoCm_Yk_WbP8.apk
 - 2026-12-29 · 6.5 · Owner: standalone APK works. Duplicates froze on open and on back; owner wants to choose what to delete. Fixed: light query + grey copies only for close candidates, groups cached until new scores, screen draws first, Decks stats use the cache only; per-photo Keep/Bin toggle (default: keep the best). Smart check toast now shows what it measured. App logo concepts in designs/app-logo/01-concepts (waiting for pick). Preview 5f8a21b7: https://expo.dev/artifacts/eas/_v9b26rrmOgjEkhF0l_sbLOgoEDvsIeSzdTmIjpl9LE.apk
 - 2027-01-01 · 6.2 · App logo: owner picked E2 (photo swiped by a soft 3D hand), centred. Built by designs/app-logo/07-final/build.py from art-1.jpg: icon.png, adaptive foreground/background/monochrome, splash (120 dp), favicon, notification icon (was Expo's default), play-store-512.png. Preview fd6611d9: https://expo.dev/artifacts/eas/2VdFBpL-MHtyPS7KfL_wJWsIcIvYs5ZjDhfGMIvDHLY.apk Awaiting phone test
+- 2027-01-01 · owner · "The app looks great": phase 6 ticked. Portfolio project, no Google Play. Asked for: hold a photo to see it, developer tools behind 5 taps on the version, opening screen with name + infinity loader, landing page; video later with a skill the owner will name
+- 2027-01-01 · app 1.0.0 · PhotoViewer (Duplicates, Bin, Kept), app/dev/tools, LaunchScreen, CrashScreen + ErrorBoundary, free Pro demo on the paywall (no fake widget line any more), new first welcome picture (the old one showed a dating profile), Doc photos deck removed (never built). Bug hunt with tools/web-preview (real screens in a browser, EN/FR/AR, light/dark, both themes): locked Pro decks said "Coming soon", Duplicates stuck on "Counting", deck tiles not reacting to Pro, "1 items", grove last row stretched, "none found" flash, French vous/tu mix. Not yet tested on the phone
+- 2027-01-01 · website · docs/index.html + docs/site (GitHub Pages): swipeable deck, recording of the real app, screenshots, privacy, tech. Feature graphic in designs/store
