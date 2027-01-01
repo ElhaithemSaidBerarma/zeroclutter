@@ -7,6 +7,7 @@ decks, duplicates, garden and Bin are the app's code.
 ```bash
 WEB_PREVIEW=1 npx expo start --web --port 8090
 node tools/web-preview/serve.js      # then open http://localhost:8091
+python tools/web-preview/capture.py    # screenshots into tools/web-preview/out
 ```
 
 `photos/` holds generated pictures, not anyone's real photos. Nothing here is part of the app builds.

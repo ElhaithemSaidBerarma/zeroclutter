@@ -40,3 +40,6 @@ Thumbs.db
 # Promo video: rendered files (made by designs/promo-video/src/render.py)
 designs/promo-video/*.mp4
 designs/promo-video/src/*.wav
+
+tools/web-preview/out/
+__pycache__/
