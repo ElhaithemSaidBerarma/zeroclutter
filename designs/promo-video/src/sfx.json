@@ -1,0 +1,758 @@
+{
+ "durasi": 32.0,
+ "master": 0,
+ "cue": [
+  {
+   "t": 0.489,
+   "suara": "ketuk",
+   "db": -22.88,
+   "nada": 0
+  },
+  {
+   "t": 0.654,
+   "suara": "genggam",
+   "db": -22.76,
+   "nada": 3
+  },
+  {
+   "t": 0.786,
+   "suara": "ketuk",
+   "db": -22.64,
+   "nada": -1
+  },
+  {
+   "t": 0.899,
+   "suara": "genggam",
+   "db": -22.52,
+   "nada": 2
+  },
+  {
+   "t": 0.999,
+   "suara": "ketuk",
+   "db": -22.4,
+   "nada": -2
+  },
+  {
+   "t": 1.092,
+   "suara": "genggam",
+   "db": -22.28,
+   "nada": 1
+  },
+  {
+   "t": 1.178,
+   "suara": "ketuk",
+   "db": -22.16,
+   "nada": -3
+  },
+  {
+   "t": 1.258,
+   "suara": "genggam",
+   "db": -22.04,
+   "nada": 0
+  },
+  {
+   "t": 1.334,
+   "suara": "ketuk",
+   "db": -21.92,
+   "nada": 3
+  },
+  {
+   "t": 1.407,
+   "suara": "genggam",
+   "db": -21.8,
+   "nada": -1
+  },
+  {
+   "t": 1.477,
+   "suara": "ketuk",
+   "db": -21.68,
+   "nada": 2
+  },
+  {
+   "t": 1.543,
+   "suara": "genggam",
+   "db": -21.56,
+   "nada": -2
+  },
+  {
+   "t": 1.608,
+   "suara": "ketuk",
+   "db": -21.44,
+   "nada": 1
+  },
+  {
+   "t": 1.67,
+   "suara": "genggam",
+   "db": -21.32,
+   "nada": -3
+  },
+  {
+   "t": 1.73,
+   "suara": "ketuk",
+   "db": -21.2,
+   "nada": 0
+  },
+  {
+   "t": 1.789,
+   "suara": "genggam",
+   "db": -21.08,
+   "nada": 3
+  },
+  {
+   "t": 1.846,
+   "suara": "ketuk",
+   "db": -20.96,
+   "nada": -1
+  },
+  {
+   "t": 1.901,
+   "suara": "genggam",
+   "db": -20.84,
+   "nada": 2
+  },
+  {
+   "t": 1.955,
+   "suara": "ketuk",
+   "db": -20.72,
+   "nada": -2
+  },
+  {
+   "t": 2.008,
+   "suara": "genggam",
+   "db": -20.6,
+   "nada": 1
+  },
+  {
+   "t": 2.06,
+   "suara": "ketuk",
+   "db": -20.48,
+   "nada": -3
+  },
+  {
+   "t": 2.11,
+   "suara": "genggam",
+   "db": -20.36,
+   "nada": 0
+  },
+  {
+   "t": 2.16,
+   "suara": "ketuk",
+   "db": -20.240000000000002,
+   "nada": 3
+  },
+  {
+   "t": 2.209,
+   "suara": "genggam",
+   "db": -20.12,
+   "nada": -1
+  },
+  {
+   "t": 2.257,
+   "suara": "ketuk",
+   "db": -20.0,
+   "nada": 2
+  },
+  {
+   "t": 2.304,
+   "suara": "genggam",
+   "db": -19.88,
+   "nada": -2
+  },
+  {
+   "t": 2.35,
+   "suara": "ketuk",
+   "db": -19.76,
+   "nada": 1
+  },
+  {
+   "t": 2.395,
+   "suara": "genggam",
+   "db": -19.64,
+   "nada": -3
+  },
+  {
+   "t": 2.44,
+   "suara": "ketuk",
+   "db": -19.52,
+   "nada": 0
+  },
+  {
+   "t": 2.484,
+   "suara": "genggam",
+   "db": -19.4,
+   "nada": 3
+  },
+  {
+   "t": 2.528,
+   "suara": "ketuk",
+   "db": -19.28,
+   "nada": -1
+  },
+  {
+   "t": 2.57,
+   "suara": "genggam",
+   "db": -19.16,
+   "nada": 2
+  },
+  {
+   "t": 2.613,
+   "suara": "ketuk",
+   "db": -19.04,
+   "nada": -2
+  },
+  {
+   "t": 2.654,
+   "suara": "genggam",
+   "db": -18.92,
+   "nada": 1
+  },
+  {
+   "t": 2.696,
+   "suara": "ketuk",
+   "db": -18.8,
+   "nada": -3
+  },
+  {
+   "t": 2.736,
+   "suara": "genggam",
+   "db": -18.68,
+   "nada": 0
+  },
+  {
+   "t": 2.776,
+   "suara": "ketuk",
+   "db": -18.560000000000002,
+   "nada": 3
+  },
+  {
+   "t": 2.816,
+   "suara": "genggam",
+   "db": -18.44,
+   "nada": -1
+  },
+  {
+   "t": 2.855,
+   "suara": "ketuk",
+   "db": -18.32,
+   "nada": 2
+  },
+  {
+   "t": 2.894,
+   "suara": "genggam",
+   "db": -18.2,
+   "nada": -2
+  },
+  {
+   "t": 2.932,
+   "suara": "ketuk",
+   "db": -18.08,
+   "nada": 1
+  },
+  {
+   "t": 2.97,
+   "suara": "genggam",
+   "db": -17.96,
+   "nada": -3
+  },
+  {
+   "t": 3.008,
+   "suara": "ketuk",
+   "db": -17.84,
+   "nada": 0
+  },
+  {
+   "t": 3.045,
+   "suara": "genggam",
+   "db": -17.72,
+   "nada": 3
+  },
+  {
+   "t": 3.082,
+   "suara": "ketuk",
+   "db": -17.6,
+   "nada": -1
+  },
+  {
+   "t": 3.118,
+   "suara": "genggam",
+   "db": -17.48,
+   "nada": 2
+  },
+  {
+   "t": 3.154,
+   "suara": "ketuk",
+   "db": -17.36,
+   "nada": -2
+  },
+  {
+   "t": 3.08,
+   "suara": "naik",
+   "db": -19,
+   "dur": 1.7
+  },
+  {
+   "t": 3.1,
+   "suara": "hantam",
+   "db": -2
+  },
+  {
+   "t": 4.15,
+   "suara": "whoosh",
+   "db": -13,
+   "arah": 1
+  },
+  {
+   "t": 5.05,
+   "suara": "swell",
+   "db": -12
+  },
+  {
+   "t": 4.9,
+   "suara": "pop",
+   "db": -13,
+   "nada": 0
+  },
+  {
+   "t": 5.1,
+   "suara": "pop",
+   "db": -13,
+   "nada": 2
+  },
+  {
+   "t": 5.3,
+   "suara": "pop",
+   "db": -13,
+   "nada": 4
+  },
+  {
+   "t": 5.75,
+   "suara": "whoosh-pendek",
+   "db": -19
+  },
+  {
+   "t": 6.75,
+   "suara": "tik",
+   "db": -18
+  },
+  {
+   "t": 7.31,
+   "suara": "whoosh-pendek",
+   "db": -11,
+   "arah": -1
+  },
+  {
+   "t": 7.22,
+   "suara": "pop",
+   "db": -16,
+   "nada": -3
+  },
+  {
+   "t": 8.5,
+   "suara": "tik",
+   "db": -18
+  },
+  {
+   "t": 9.06,
+   "suara": "whoosh-pendek",
+   "db": -11,
+   "arah": 1
+  },
+  {
+   "t": 8.97,
+   "suara": "pop",
+   "db": -16,
+   "nada": 2
+  },
+  {
+   "t": 10.0,
+   "suara": "tik",
+   "db": -18
+  },
+  {
+   "t": 10.56,
+   "suara": "whoosh-pendek",
+   "db": -11,
+   "arah": 1
+  },
+  {
+   "t": 10.47,
+   "suara": "pop",
+   "db": -16,
+   "nada": 5
+  },
+  {
+   "t": 11.47,
+   "suara": "tik",
+   "db": -18
+  },
+  {
+   "t": 11.81,
+   "suara": "whoosh-pendek",
+   "db": -13,
+   "arah": -1
+  },
+  {
+   "t": 11.72,
+   "suara": "pop",
+   "db": -18,
+   "nada": 0
+  },
+  {
+   "t": 11.845,
+   "suara": "tik",
+   "db": -18
+  },
+  {
+   "t": 12.185,
+   "suara": "whoosh-pendek",
+   "db": -13,
+   "arah": 1
+  },
+  {
+   "t": 12.095,
+   "suara": "pop",
+   "db": -18,
+   "nada": 0
+  },
+  {
+   "t": 12.22,
+   "suara": "tik",
+   "db": -18
+  },
+  {
+   "t": 12.56,
+   "suara": "whoosh-pendek",
+   "db": -13,
+   "arah": -1
+  },
+  {
+   "t": 12.47,
+   "suara": "pop",
+   "db": -18,
+   "nada": 0
+  },
+  {
+   "t": 12.595,
+   "suara": "tik",
+   "db": -18
+  },
+  {
+   "t": 12.935,
+   "suara": "whoosh-pendek",
+   "db": -13,
+   "arah": 1
+  },
+  {
+   "t": 12.845,
+   "suara": "pop",
+   "db": -18,
+   "nada": 0
+  },
+  {
+   "t": 13.5,
+   "suara": "whoosh",
+   "db": -16,
+   "arah": 1
+  },
+  {
+   "t": 13.9,
+   "suara": "genggam",
+   "db": -15,
+   "nada": 0
+  },
+  {
+   "t": 13.97,
+   "suara": "genggam",
+   "db": -15,
+   "nada": 2
+  },
+  {
+   "t": 14.04,
+   "suara": "genggam",
+   "db": -15,
+   "nada": 4
+  },
+  {
+   "t": 14.11,
+   "suara": "genggam",
+   "db": -15,
+   "nada": 6
+  },
+  {
+   "t": 15.27,
+   "suara": "ding",
+   "db": -15
+  },
+  {
+   "t": 15.52,
+   "suara": "tik",
+   "db": -17,
+   "nada": -3
+  },
+  {
+   "t": 16.5,
+   "suara": "desir",
+   "db": -18
+  },
+  {
+   "t": 15.62,
+   "suara": "tik",
+   "db": -17,
+   "nada": -3
+  },
+  {
+   "t": 16.57,
+   "suara": "desir",
+   "db": -18
+  },
+  {
+   "t": 15.72,
+   "suara": "tik",
+   "db": -17,
+   "nada": -3
+  },
+  {
+   "t": 16.64,
+   "suara": "desir",
+   "db": -18
+  },
+  {
+   "t": 16.95,
+   "suara": "mendarat",
+   "db": -15
+  },
+  {
+   "t": 17.05,
+   "suara": "pop",
+   "db": -20,
+   "nada": 0
+  },
+  {
+   "t": 17.13,
+   "suara": "pop",
+   "db": -20,
+   "nada": 1
+  },
+  {
+   "t": 17.21,
+   "suara": "pop",
+   "db": -20,
+   "nada": 2
+  },
+  {
+   "t": 17.29,
+   "suara": "pop",
+   "db": -20,
+   "nada": 3
+  },
+  {
+   "t": 17.37,
+   "suara": "pop",
+   "db": -20,
+   "nada": 4
+  },
+  {
+   "t": 17.45,
+   "suara": "pop",
+   "db": -20,
+   "nada": 5
+  },
+  {
+   "t": 17.53,
+   "suara": "pop",
+   "db": -20,
+   "nada": 6
+  },
+  {
+   "t": 17.61,
+   "suara": "pop",
+   "db": -20,
+   "nada": 7
+  },
+  {
+   "t": 18.9,
+   "suara": "ketuk",
+   "db": -10
+  },
+  {
+   "t": 19.3,
+   "suara": "swell",
+   "db": -13
+  },
+  {
+   "t": 19.4,
+   "suara": "hantam",
+   "db": -7
+  },
+  {
+   "t": 19.5,
+   "suara": "tik",
+   "db": -26,
+   "nada": 0.0
+  },
+  {
+   "t": 19.56,
+   "suara": "tik",
+   "db": -26,
+   "nada": 0.5
+  },
+  {
+   "t": 19.62,
+   "suara": "tik",
+   "db": -26,
+   "nada": 1.0
+  },
+  {
+   "t": 19.68,
+   "suara": "tik",
+   "db": -26,
+   "nada": 1.5
+  },
+  {
+   "t": 19.74,
+   "suara": "tik",
+   "db": -26,
+   "nada": 2.0
+  },
+  {
+   "t": 19.8,
+   "suara": "tik",
+   "db": -26,
+   "nada": 2.5
+  },
+  {
+   "t": 19.86,
+   "suara": "tik",
+   "db": -26,
+   "nada": 3.0
+  },
+  {
+   "t": 19.92,
+   "suara": "tik",
+   "db": -26,
+   "nada": 3.5
+  },
+  {
+   "t": 19.98,
+   "suara": "tik",
+   "db": -26,
+   "nada": 4.0
+  },
+  {
+   "t": 20.04,
+   "suara": "tik",
+   "db": -26,
+   "nada": 4.5
+  },
+  {
+   "t": 20.1,
+   "suara": "tik",
+   "db": -26,
+   "nada": 5.0
+  },
+  {
+   "t": 20.16,
+   "suara": "tik",
+   "db": -26,
+   "nada": 5.5
+  },
+  {
+   "t": 20.22,
+   "suara": "tik",
+   "db": -26,
+   "nada": 6.0
+  },
+  {
+   "t": 20.28,
+   "suara": "tik",
+   "db": -26,
+   "nada": 6.5
+  },
+  {
+   "t": 21.3,
+   "suara": "plop",
+   "db": -14
+  },
+  {
+   "t": 21.75,
+   "suara": "siul",
+   "db": -21,
+   "dur": 0.5,
+   "naik": -1
+  },
+  {
+   "t": 22.05,
+   "suara": "tetes",
+   "db": -9
+  },
+  {
+   "t": 22.52,
+   "suara": "plop",
+   "db": -17,
+   "nada": 0.0
+  },
+  {
+   "t": 23.02,
+   "suara": "plop",
+   "db": -17,
+   "nada": 1.5
+  },
+  {
+   "t": 23.52,
+   "suara": "plop",
+   "db": -17,
+   "nada": 3.0
+  },
+  {
+   "t": 24.02,
+   "suara": "plop",
+   "db": -17,
+   "nada": 4.5
+  },
+  {
+   "t": 24.52,
+   "suara": "plop",
+   "db": -17,
+   "nada": 6.0
+  },
+  {
+   "t": 25.02,
+   "suara": "plop",
+   "db": -17,
+   "nada": 7.5
+  },
+  {
+   "t": 26.35,
+   "suara": "whoosh",
+   "db": -17,
+   "arah": -1
+  },
+  {
+   "t": 26.75,
+   "suara": "genggam",
+   "db": -15
+  },
+  {
+   "t": 28.95,
+   "suara": "whoosh",
+   "db": -13,
+   "arah": -1
+  },
+  {
+   "t": 29.45,
+   "suara": "whoosh-pendek",
+   "db": -14,
+   "arah": 1
+  },
+  {
+   "t": 29.6,
+   "suara": "mendarat",
+   "db": -10
+  },
+  {
+   "t": 29.66,
+   "suara": "ding",
+   "db": -16
+  }
+ ]
+}

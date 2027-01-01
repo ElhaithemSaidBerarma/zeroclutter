@@ -36,3 +36,7 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Promo video: rendered files (made by designs/promo-video/src/render.py)
+designs/promo-video/*.mp4
+designs/promo-video/src/*.wav

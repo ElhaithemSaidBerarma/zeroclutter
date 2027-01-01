@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Made with the Bang Motion skill by Bang Tutorial (MIT) https://github.com/bangtutorial/bang-motion
+
+  Concept: the mess disappears. 7 moments, one continuous world, no cuts:
+  photos pile up / the phone swallows them / the hand swipes and each swipe colours the world /
+  four look-alikes / the Bin button blooms / the decimal point falls and becomes the seed of the olive tree /
+  the phone folds into the app icon.
+  Signature move: the brand hand swipes, and the field changes colour from that spot.
+  ?debug=1 = scrub bar, ?clean=1 = no autoplay (export). R = restart, Space = pause. -->
+<head>
+<meta charset="utf-8">
+<title>ZeroClutter promo</title>
+<style>
+@font-face{font-family:Gabarito;src:url(assets/gabarito.woff2) format("woff2");font-weight:400 900}
+@font-face{font-family:Inter;src:url(assets/Inter_600SemiBold.ttf);font-weight:600}
+@font-face{font-family:Inter;src:url(assets/Inter_700Bold.ttf);font-weight:700}
+@font-face{font-family:Inter;src:url(assets/Inter_800ExtraBold.ttf);font-weight:800}
+:root{--leaf:#06301f;--mist:#cff7e4;--mint:#2ee59d;--coral:#ff5a5f;--amber:#ffb020;--sky:#7cc4fa;--deep:#00513a}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Gabarito,sans-serif;color:var(--leaf)}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%);overflow:hidden;background:var(--mist)}
+#world{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.abs{position:absolute}
+.hide{visibility:hidden}
+
+/* Colour fields: each opens as a circle from the spot that caused it. */
+.field{position:absolute;inset:-160px;clip-path:circle(0px at 50% 50%)}
+.field::before{content:"";position:absolute;inset:0;background:radial-gradient(1100px 800px at 28% 18%,rgb(255 255 255/.34),transparent 70%),radial-gradient(1200px 900px at 80% 96%,rgb(6 48 31/.16),transparent 70%)}
+#glow{position:absolute;inset:-300px;pointer-events:none;opacity:.45;mix-blend-mode:soft-light}
+#glow i{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff,transparent 68%)}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.say{position:absolute;font-weight:700;line-height:.94;letter-spacing:-.022em;white-space:nowrap}
+.say .w{display:inline-block;opacity:0;will-change:transform,opacity,filter}
+.big{position:absolute;font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+
+/* Loose photos */
+.ph{position:absolute;left:0;top:0;width:300px;height:375px;margin:-187px 0 0 -150px;border-radius:24px;background:#fff;border:9px solid #fff;box-shadow:0 16px 36px -12px rgb(6 48 31/.5);overflow:hidden;opacity:0}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
+.ph .play{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;background:rgb(6 48 31/.8)}
+.ph .play::after{content:"";position:absolute;left:33px;top:25px;border:17px solid transparent;border-left:28px solid #fff;border-right:0}
+.ph .len{position:absolute;right:16px;bottom:16px;padding:4px 12px;border-radius:20px;background:rgb(6 48 31/.85);color:#fff;font:600 22px Inter}
+.chat{height:100%;border-radius:16px;background:#e9efe9;padding:22px 16px;display:flex;flex-direction:column;gap:12px}
+.chat b{display:block;height:38px;border-radius:19px;background:#fff;width:66%}
+.chat b.me{align-self:flex-end;background:#a8ecc8}
+.doc{height:100%;border-radius:16px;background:#f5f6f8;padding:30px 26px;display:flex;flex-direction:column;gap:15px}
+.doc strong{align-self:flex-start;padding:5px 15px;border-radius:10px;background:var(--coral);font:800 27px Inter;margin-bottom:8px}
+.doc b{display:block;height:11px;border-radius:6px;background:#d2d6dd}
+#count{left:960px;top:540px;padding:22px 66px 32px;border-radius:90px;background:#fff;box-shadow:0 30px 70px -20px rgb(6 48 31/.6);font-weight:800;font-size:148px;letter-spacing:-.03em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#count span{display:block;text-align:center}
+
+/* Phone, drawn in the app's own units (412 x 892) */
+.holder{position:absolute;left:0;top:0;width:0;height:0}
+.phone{position:absolute;left:-206px;top:-446px;width:412px;height:892px}
+.body{position:absolute;inset:-11px;border-radius:62px;background:var(--leaf);box-shadow:0 50px 90px -30px rgb(6 48 31/.6)}
+.screen{position:absolute;inset:0;border-radius:51px;background:#f7f8fa;overflow:hidden}
+.bar{position:absolute;left:26px;right:24px;top:12px;display:flex;justify-content:space-between;font:600 14px Inter}
+.bar i{width:22px;height:11px;border:1.6px solid var(--leaf);border-radius:4px;margin-top:3px;position:relative}
+.bar i::after{content:"";position:absolute;inset:1.5px 6px 1.5px 1.5px;background:var(--leaf);border-radius:1px}
+.rnd{position:absolute;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.16)}
+.rnd svg{width:24px;height:24px;fill:none;stroke:#0f1115;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;right:-4px;top:-5px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--coral);font:700 12.5px/22px Inter;text-align:center;color:#1a0002}
+.pill{position:absolute;left:50%;top:57px;transform:translateX(-50%);padding:9px 18px;border-radius:20px;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.14);font:700 14px Inter;color:#0f1115;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc{position:absolute;left:20px;top:118px;width:372px;height:654px;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 14px 30px -10px rgb(0 0 0/.4);will-change:transform}
+.dc img{width:100%;height:100%;object-fit:cover;display:block}
+.chip{position:absolute;top:16px;padding:6px 14px;border-radius:16px;background:rgb(255 255 255/.93);font:600 13px Inter;color:#0f1115}
+.stamp{position:absolute;left:50%;bottom:48px;transform:translateX(-50%) rotate(var(--r,0deg));padding:8px 26px;border-radius:20px;font:800 38px Inter;letter-spacing:.02em;opacity:0;color:#111}
+.edge{position:absolute;inset:0;border-radius:28px;opacity:0}
+
+/* Look-alikes */
+.fc{position:absolute;left:0;top:0;border-radius:31px;overflow:hidden;background:#fff;box-shadow:0 30px 50px -20px rgb(6 48 31/.55)}
+.fc img{width:100%;height:100%;object-fit:cover;display:block}
+.fc .ring{position:absolute;inset:0;border-radius:inherit;border:10px solid var(--c);opacity:0}
+.fc .tag{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);padding:8px 26px 10px;border-radius:30px;background:var(--c);font:700 32px Inter;opacity:0;white-space:nowrap}
+
+/* Bin */
+#sheet{position:absolute;left:0;top:0;width:940px;height:860px;margin:-430px 0 0 -470px;border-radius:56px;background:#f7f8fa;box-shadow:0 50px 100px -30px rgb(6 48 31/.6);padding:52px 56px;font-family:Inter;color:#0f1115}
+#sheet h3{font:800 58px Inter;letter-spacing:-.02em}
+#sheet .will{font:700 34px Inter;color:#007a50;margin-top:8px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:34px}
+.th{position:relative;height:193px;border-radius:26px;overflow:hidden;background:#e6e9ee}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th em{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;background:var(--coral);font:800 24px/36px Inter;text-align:center}
+#del{position:absolute;left:56px;right:56px;bottom:50px;height:112px;border-radius:56px;background:var(--coral);font:700 40px/112px Inter;text-align:center;color:#1a0002}
+
+#num{left:0;right:0;top:540px;display:flex;justify-content:center;align-items:baseline;font-weight:800;font-size:260px;letter-spacing:-.035em;line-height:1;margin-top:-140px;white-space:pre}
+#num .int{display:inline-block;text-align:right}
+#dot{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--leaf)}
+
+#garden{position:absolute;inset:0;clip-path:circle(0px at 1290px 860px);background:linear-gradient(180deg,#bfe9f5 0%,#e4f7e4 52%,#f4fbe6 78%)}
+#garden .sun{position:absolute;left:1480px;top:-60px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#fff6cf 0%,rgb(255 240 180/.7) 30%,transparent 68%)}
+#garden .hill{position:absolute;left:-400px;top:846px;width:3300px;height:900px;border-radius:50%;background:linear-gradient(180deg,#a9dd98,#7cc47b 40%)}
+#garden .hill2{position:absolute;left:-1100px;top:800px;width:2300px;height:900px;border-radius:50%;background:linear-gradient(180deg,#c6e9b4,#a5d99a 40%)}
+#tree{position:absolute;left:1290px;top:930px;width:0;height:0}
+#tree img{position:absolute;width:860px;height:860px;left:-419px;top:-773px;transform-origin:419px 773px;visibility:hidden}
+#tree img:first-child{top:-720px;transform-origin:419px 720px}
+
+#tile{position:absolute;left:0;top:0;overflow:hidden;background:#fff}
+#tile img{position:absolute;left:50%;top:50%;width:462px;height:1000px;transform:translate(-50%,-50%)}
+#tile i{position:absolute;inset:0;background:linear-gradient(135deg,#29c65c,#037c5c)}
+#art{position:absolute;left:0;top:0;width:430px;height:430px;margin:-215px 0 0 -215px}
+#art img{width:100%;height:100%}
+.mask{position:absolute;overflow:hidden;padding:.08em .05em .16em}
+.mask>div{will-change:transform}
+
+#hand{position:absolute;left:0;top:0;width:0;height:0;filter:drop-shadow(0 26px 26px rgb(6 48 31/.32))}
+#hand img{position:absolute;left:-381px;top:-44px;width:652px;height:2423px}
+
+#ui{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:none;gap:14px;align-items:center;padding:10px 16px;border-radius:14px;background:#06301fe6;color:#fff;font:14px Inter;z-index:99}
+#ui.on{display:flex}#ui input{width:420px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="world">
+    <div class="field" id="f0" style="background:var(--mist);clip-path:none"></div>
+    <div id="pile"></div>
+    <div id="count" class="abs"><span id="n"></span></div>
+    <div class="say" id="t1" style="left:150px;top:400px;font-size:190px">One<br>at a time</div>
+    <div class="field" id="fL" style="background:var(--coral)"><div class="big" style="left:290px;top:520px;font-size:320px">Delete</div></div>
+    <div class="field" id="fR" style="background:var(--mint)"><div class="big" style="left:1200px;top:520px;font-size:340px">Keep</div></div>
+    <div class="field" id="fU" style="background:var(--amber)"><div class="big" style="left:0;right:0;top:178px;font-size:380px;text-align:center">Later</div></div>
+    <div id="quick"></div>
+    <div class="field" id="fSky" style="background:var(--sky)"></div>
+    <div class="say" id="t2" style="left:0;right:0;top:130px;font-size:150px;text-align:center">Four of the same</div>
+    <div class="say" id="t3" style="left:0;right:0;top:130px;font-size:150px;text-align:center">Keep the best one</div>
+    <div class="holder" id="P"><div class="phone" id="phone">
+      <div class="body"></div>
+      <div class="screen">
+        <div class="bar"><span>9:41</span><i></i></div>
+        <div class="rnd" style="left:20px;top:50px;width:48px;height:48px"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4"/></svg></div>
+        <div class="pill" id="pill"></div>
+        <div class="rnd" style="right:20px;top:50px;width:48px;height:48px"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg><span class="badge" id="badge"></span></div>
+      </div>
+      <div id="deck"></div>
+      <div class="rnd" id="bx" style="left:86px;top:796px;width:68px;height:68px;background:var(--coral)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+      <div class="rnd" id="bq" style="left:177px;top:801px;width:58px;height:58px;background:var(--amber);font:800 28px Inter;color:#0f1115">?</div>
+      <div class="rnd" id="bk" style="left:258px;top:796px;width:68px;height:68px;background:var(--mint)"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.5A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.5C20 15 12 20 12 20z"/></svg></div>
+    </div></div>
+    <div id="same"></div>
+    <div id="sheet" class="hide">
+      <h3>Review bin</h3><div class="will"><span id="will"></span> GB will be freed</div>
+      <div class="grid" id="grid"></div>
+      <div id="del">Delete 1,204 items</div>
+    </div>
+    <div class="field" id="fBloom" style="background:var(--mint)"></div>
+    <div class="field hide" id="fSafe" style="background:var(--deep);clip-path:none"></div>
+    <div class="say" id="t5" style="left:130px;top:300px;font-size:168px;color:#fff">Nothing<br>leaves your<br>phone</div>
+    <div class="holder hide" id="G"><div class="phone" id="gframe"><div class="body"></div></div></div>
+    <div id="garden">
+      <div class="sun" id="sun"></div><div class="hill2"></div><div class="hill"></div>
+      <div class="say" id="t4" style="left:140px;top:300px;font-size:190px">A little<br>every day</div>
+      <div id="tree"></div>
+    </div>
+    <div class="abs" id="num"><span class="int" id="int">0</span><span id="pt">.</span><span id="dec">0</span><span id="unit"> GB freed</span></div>
+    <div class="abs hide" id="dot"></div>
+    <div class="holder hide" id="S"><div class="phone"><div class="screen"><img src="assets/garden.webp" style="width:412px;height:892px"></div></div></div>
+    <div class="field" id="fEnd" style="background:var(--mist)"></div>
+    <div id="tile" class="hide"><img src="assets/garden.webp"><i id="green"></i></div>
+    <div id="art" class="hide"><img src="assets/logo-art.webp"></div>
+    <div class="mask" style="left:726px;top:382px;font:800 196px/1 Gabarito;letter-spacing:-.035em"><div id="word">ZeroClutter</div></div>
+    <div class="mask" style="left:738px;top:590px;font:600 62px/1.1 Gabarito;letter-spacing:-.01em"><div id="tag">Swipe your phone clean</div></div>
+    <div id="hand"><img src="assets/hand.webp"></div>
+  </div>
+  <div id="glow"><i style="width:1300px;height:1300px" id="g1"></i><i style="width:1000px;height:1000px" id="g2"></i><i style="width:1100px;height:1100px" id="g3"></i></div>
+  <div id="grain"></div>
+</div>
+<audio id="snd" src="assets/sound.m4a" preload="auto"></audio>
+<div id="ui"><input id="scrub" type="range" min="0" max="1000" value="0"><span id="clock"></span></div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+const $ = (s) => document.querySelector(s), W = 1920, H = 1080, DURATION = 32;
+const Q = new URLSearchParams(location.search);
+const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const tl = gsap.timeline({ paused: true, defaults: { immediateRender: false } });
+const num = (v) => Math.round(v).toLocaleString('en-US');
+
+/* ---------- texts: each word is its own piece ---------- */
+document.querySelectorAll('.say').forEach((el) => {
+  el.innerHTML = el.innerHTML.split('<br>').map((l) => l.trim().split(' ').map((w) => `<span class="w">${w}</span>`).join(' ')).join('<br>');
+});
+const sayIn = (id, at, from, gap = 0.08) => tl.fromTo(id + ' .w', { opacity: 0, filter: 'blur(14px)', x: 0, y: 0, rotation: 0, ...from },
+  { opacity: 1, filter: 'blur(0px)', x: 0, y: 0, rotation: 0, duration: 0.7, ease: 'power4.out', stagger: gap }, at);
+const sayOut = (id, at, to) => tl.to(id + ' .w', { opacity: 0, filter: 'blur(12px)', duration: 0.32, ease: 'power2.in', stagger: 0.03, ...to }, at);
+
+/* ---------- camera ---------- */
+const CAM = { s: 2.1, x: 960, y: 540 };
+tl.set(CAM, { s: 2.1, x: 960, y: 540 }, 0);
+const cam = (at, dur, s, x = 960, y = 540, ease = 'power2.inOut') => tl.to(CAM, { s, x, y, duration: dur, ease }, at);
+
+/* ---------- colour field from a point (world coordinates) ---------- */
+const open = (id, at, x, y, dur = 0.5) => tl.fromTo(id, { clipPath: `circle(0px at ${x + 160}px ${y + 160}px)` },
+  { clipPath: `circle(2400px at ${x + 160}px ${y + 160}px)`, duration: dur, ease: 'power2.in' }, at);
+
+/* ---------- the hand: x, y is the fingertip ---------- */
+const hand = (at, dur, v, ease = 'power3.out') => tl.to('#hand', { duration: dur, ease, ...v }, at);
+gsap.set('#hand', { transformOrigin: '0 0', x: 1700, y: 1500, rotation: -28, scale: 0.9 });
+tl.set('#hand', { x: 1700, y: 1500, rotation: -28, scale: 0.9 }, 0);
+
+/* ========== 1. Photos pile up (0 to 4) ========== */
+const PICS = ['cat', 'cove', 'couscous', 'town', 'coffee', 'puppy', 'desert', 'oranges', 'trail', 'street', 'plant', 'car', 'cake', 'flower1', 'pier1', 'pavement'];
+const N = 96, pile = $('#pile');
+for (let i = 0; i < N; i++) {
+  const el = document.createElement('div');
+  el.className = 'ph';
+  const kind = i > 2 && i % 8 === 4 ? 'chat' : i > 2 && i % 13 === 7 ? 'doc' : 'photo';
+  if (kind === 'chat') el.innerHTML = '<div class="chat"><b></b><b class="me" style="width:52%"></b><b style="width:78%"></b><b class="me"></b><b style="width:44%"></b><b class="me" style="width:60%"></b></div>';
+  else if (kind === 'doc') el.innerHTML = '<div class="doc"><strong>PDF</strong><b></b><b></b><b style="width:80%"></b><b></b><b style="width:60%"></b><b></b><b style="width:72%"></b></div>';
+  else el.innerHTML = `<img src="assets/${PICS[i % PICS.length]}.webp">` + (i % 7 === 5 ? `<span class="play"></span><span class="len">0:${10 + (i % 49)}</span>` : '');
+  pile.append(el);
+  /* even spread over the frame, in a shuffled order */
+  const k = (i * 37) % N, col = k % 12, row = Math.floor(k / 12);
+  const x = i === 0 ? 960 : 60 + col * 164 + (rnd(i) - 0.5) * 150, y = i === 0 ? 545 : 40 + row * 143 + (rnd(i + 50) - 0.5) * 130;
+  const r = i === 0 ? -6 : (rnd(i + 99) - 0.5) * 56;
+  const at = Math.max(0, 3.05 * Math.pow(i / N, 0.56) - 0.2);
+  el._p = { x, y, r };
+  if (i < 2) tl.set(el, { x, y, rotation: r, scale: 1, opacity: 1 }, 0);
+  else tl.fromTo(el, { x: x + (rnd(i + 7) - 0.5) * 260, y: y - 150 - rnd(i + 3) * 160, rotation: r + (rnd(i + 5) - 0.5) * 90, scale: 1.75, opacity: 0 },
+      { x, y, rotation: r, scale: 1, duration: 0.36, ease: 'power2.in' }, at)
+    .fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.05, ease: 'none' }, at);
+}
+cam(0, 3.05, 1, 960, 540, 'sine.inOut');
+const C = { v: 2, full: 0 };
+tl.fromTo('#count', { xPercent: -50, yPercent: -50, scale: 0.5, opacity: 0 }, { xPercent: -50, yPercent: -50, scale: 0.62, opacity: 1, duration: 0.35, ease: 'back.out(2)' }, 0.15);
+tl.fromTo(C, { v: 2 }, { v: 2418, duration: 2.7, ease: 'power3.in' }, 0.2);
+tl.to('#count', { scale: 1, duration: 2.5, ease: 'power1.in' }, 0.5);
+/* the counter turns into the message everybody knows */
+tl.set(C, { full: 0 }, 0).set(C, { full: 1 }, 3.1).to('#count', { backgroundColor: '#ff5a5f', duration: 0.05 }, 3.1);
+tl.fromTo('#count', { scale: 1.28 }, { scale: 1.08, duration: 0.5, ease: 'elastic.out(1,.45)' }, 3.1);
+[-3, 3, -2, 1.5, 0].forEach((r, i) => tl.to('#count', { rotation: r, duration: 0.07, ease: 'sine.inOut' }, 3.1 + i * 0.07));
+cam(3.1, 0.8, 1.05, 960, 540, 'sine.out');
+
+/* ========== 2. The phone swallows it all (4.4 to 6.4) ========== */
+const P0 = { x: 960, y: 540, k: 1.12 };
+gsap.set('#phone', { scale: 1.12 });
+gsap.set('#P', { x: 960, y: 1750 });
+tl.set('#P', { x: 960, y: 1750, rotation: 8, scale: 1 }, 0);
+tl.to('#P', { y: 540, rotation: 0, duration: 0.62, ease: 'back.out(1.25)' }, 3.9);
+cam(4.5, 0.8, 1);
+[...pile.children].forEach((el, i) => {
+  const d = Math.hypot(el._p.x - 960, el._p.y - 540);
+  const at = 4.5 + d / 1900 + rnd(i + 21) * 0.1;
+  tl.to(el, { x: 960, y: 560, rotation: el._p.r * 0.2 + (i % 2 ? 50 : -50), scale: 0.3, duration: 0.46, ease: 'power3.in' }, at).set(el, { opacity: 0 }, at + 0.46);
+});
+tl.to('#count', { scale: 0.2, y: 20, rotation: 0, duration: 0.4, ease: 'power3.in' }, 4.45).set('#count', { opacity: 0 }, 4.85);
+[4.9, 5.1, 5.3].forEach((t, i) => tl.to('#P', { scale: 1.05 + i * 0.015, duration: 0.08, ease: 'sine.out' }, t).to('#P', { scale: 1, duration: 0.14, ease: 'sine.in' }, t + 0.08));
+tl.to('#P', { x: 1330, rotation: 3, duration: 0.75, ease: 'power3.inOut' }, 5.45);
+sayIn('#t1', 5.65, { y: 90, rotation: 4 });
+
+/* ========== 3. Swipes (7.2 to 13) ========== */
+const CARDS = [['cove', 'Dec 19', '4.1 MB'], ['cat', 'Dec 19', '4.2 MB'], ['puppy', 'Dec 18', '4.5 MB'], ['pavement', 'Dec 18', '3.1 MB'], ['town', 'Dec 17', '3.7 MB'], ['coffee', 'Dec 16', '3.8 MB'], ['couscous', 'Dec 12', '4.2 MB'], ['flower2', 'Dec 9', '3.0 MB'], ['trail', 'Dec 8', '5.3 MB'], ['desert', 'Dec 6', '2.9 MB']];
+const KIND = { left: ['DELETE', '#ff5a5f', -6], right: ['KEEP', '#2ee59d', 6], up: ['UNSURE', '#ffb020', 0] };
+const deck = $('#deck');
+CARDS.forEach(([f, d, s], i) => {
+  const el = document.createElement('div');
+  el.className = 'dc';
+  el.style.zIndex = 50 - i;
+  el.innerHTML = `<img src="assets/${f}.webp"><span class="chip" style="left:16px">${d}</span><span class="chip" style="right:16px">${s}</span>` +
+    Object.entries(KIND).map(([k, [w, c, r]]) => `<span class="edge ${k}" style="border:7px solid ${c}"></span><span class="stamp ${k}" style="--r:${r}deg;background:${c}">${w}</span>`).join('');
+  deck.append(el);
+});
+const dcs = [...deck.children];
+const REST = [{ y: 0, scale: 1, opacity: 1 }, { y: 18, scale: 0.945, opacity: 1 }, { y: 36, scale: 0.89, opacity: 1 }, { y: 50, scale: 0.84, opacity: 0 }];
+dcs.forEach((el, i) => tl.set(el, { x: 0, rotation: 0, filter: 'blur(0px)', ...REST[Math.min(i, 3)] }, 0));
+const UI = { n: 1, bin: 0 };
+tl.set(UI, { n: 1, bin: 0 }, 0);
+const SWIPES = [
+  /* time, direction, phone x, y, field, drag time */
+  [6.75, 'left', 1330, 540, '#fL', 0.42], [8.5, 'right', 590, 540, '#fR', 0.42], [10.0, 'up', 960, 930, '#fU', 0.42],
+  [11.47, 'left', 960, 540, 'coral', 0.2], [11.845, 'right', 960, 540, 'mint', 0.2], [12.22, 'left', 960, 540, 'coral', 0.2], [12.595, 'right', 960, 540, 'mint', 0.2],
+];
+SWIPES.forEach(([at, dir, px, py, field, drag], n) => {
+  const el = dcs[n], q = (s) => el.querySelector(s + '.' + dir), slow = drag > 0.3;
+  const dx = { left: -150, right: 150, up: 0 }[dir], dy = dir === 'up' ? -210 : 14;
+  const tx = px + 10, ty = py + (dir === 'up' ? -70 : 150);
+  /* phone travels first, the hand arrives on the card, then drags */
+  if (n === 1) tl.to('#P', { x: px, rotation: -3, duration: 0.5, ease: 'power3.inOut' }, at - 0.52);
+  if (n === 2) tl.to('#P', { x: px, y: py, rotation: 0, duration: 0.5, ease: 'power3.inOut' }, at - 0.52);
+  if (n === 3) tl.to('#P', { y: py, duration: 0.34, ease: 'power3.inOut' }, at - 0.35);
+  if (slow) hand(at - 0.52, 0.46, { x: tx, y: ty, rotation: -28, scale: 0.92 }, 'power3.inOut');
+  else hand(at - 0.13, 0.13, { x: tx, y: ty, rotation: -28, scale: 0.92 }, 'sine.inOut');
+  tl.to('#hand', { scale: 0.86, duration: 0.07, ease: 'sine.out' }, at - 0.05);
+  const r = { left: -9, right: 9, up: 0 }[dir];
+  tl.to(el, { x: dx / P0.k, y: dy / P0.k, rotation: r, duration: drag, ease: 'power2.out' }, at);
+  hand(at, drag, { x: tx + dx, y: ty + dy, rotation: -28 + r }, 'power2.out');
+  tl.to([q('.stamp'), q('.edge')], { opacity: 1, duration: drag * 0.6, ease: 'none' }, at + drag * 0.2);
+  /* let go: the card leaves past the lens and the world takes the colour */
+  const go = at + drag, ox = px + dx, oy = py + (dir === 'up' ? -500 : 0);
+  tl.to(el, { x: { left: -1500, right: 1500, up: 0 }[dir], y: dir === 'up' ? -1500 : 120, rotation: r * 3.4, scale: 1.35, filter: 'blur(5px)', duration: slow ? 0.42 : 0.34, ease: 'power2.in' }, go).set(el, { opacity: 0 }, go + 0.43);
+  hand(go, 0.16, { x: tx + dx * 1.5, y: ty + dy * 1.4, scale: 0.94 }, 'power1.out');
+  let id = field;
+  if (!slow) {
+    id = '#q' + n;
+    $('#quick').insertAdjacentHTML('beforeend', `<div class="field" id="q${n}" style="background:var(--${field})"></div>`);
+  }
+  open(id, go - 0.04, ox, oy, slow ? 0.5 : 0.3);
+  const btn = { left: '#bx', right: '#bk', up: '#bq' }[dir];
+  tl.to(btn, { scale: 1.28, duration: 0.1, ease: 'power2.out' }, go - 0.05).to(btn, { scale: 1, duration: 0.3, ease: 'back.out(3)' }, go + 0.05);
+  for (let j = 1; j < 4; j++) if (dcs[n + j]) tl.to(dcs[n + j], { ...REST[j - 1], duration: slow ? 0.36 : 0.24, ease: 'back.out(1.5)' }, go + 0.05);
+  tl.set(UI, { n: n + 2, bin: SWIPES.slice(0, n + 1).filter((s) => s[1] === 'left').length }, go + 0.1);
+});
+/* words travel the way the card went */
+tl.fromTo('#fL .big', { x: 260 }, { x: 0, duration: 1, ease: 'power4.out' }, 7.17);
+tl.fromTo('#fR .big', { x: -260 }, { x: 0, duration: 1, ease: 'power4.out' }, 8.92);
+tl.fromTo('#fU .big', { y: 220 }, { y: 0, duration: 0.9, ease: 'power4.out' }, 10.42);
+cam(6.2, 0.6, 1.07, 1240, 560); cam(7.2, 0.6, 1, 960, 540); cam(8.1, 0.5, 1.07, 680, 560); cam(8.95, 0.6, 1); cam(11.0, 2.0, 1.1, 960, 540, 'sine.inOut');
+tl.to('#hand', { y: 1500, x: 1500, duration: 0.45, ease: 'power2.in' }, 13.16);
+
+/* ========== 4. Four of the same (13.1 to 16.6) ========== */
+const same = $('#same'), FX = (i) => 960 + (i - 1.5) * 385;
+['flower1', 'flower2', 'flower3', 'flower4'].forEach((f, i) => {
+  const el = document.createElement('div');
+  el.className = 'fc';
+  el.style.setProperty('--c', i === 1 ? '#2ee59d' : '#ff5a5f');
+  el.style.zIndex = i === 1 ? 5 : 4 - i;
+  el.innerHTML = `<img src="assets/${f}.webp"><span class="ring"></span><span class="tag">${i === 1 ? 'Keep' : 'Bin'}</span>`;
+  same.append(el);
+  tl.set(el, { opacity: 0 }, 0);
+  /* starts exactly where the phone's top card is */
+  tl.set(el, { opacity: i === 1 ? 1 : 0, x: 960, y: 539, xPercent: -50, yPercent: -50, width: 417, height: 732, rotation: 0, scale: 1 }, 13.3);
+  tl.to(el, { width: 336, height: 448, y: 640, duration: 0.42, ease: 'power3.inOut' }, 13.35);
+  tl.set(el, { opacity: 1 }, 13.72);
+  tl.to(el, { x: FX(i), y: 640 + Math.abs(i - 1.5) ** 2 * 14, rotation: (i - 1.5) * 5, duration: 0.7, ease: 'back.out(1.35)' }, 13.75);
+  tl.to(el, { y: '+=' + (i % 2 ? 14 : -14), duration: 1.5, ease: 'sine.inOut' }, 14.5);
+});
+const fcs = [...same.children];
+tl.set(dcs[7], { opacity: 0 }, 13.3);
+tl.to('#P', { y: 1800, rotation: -7, duration: 0.5, ease: 'power2.in' }, 13.32);
+open('#fSky', 13.32, 960, 540, 0.55); cam(13.3, 0.7, 1);
+sayIn('#t2', 13.95, { y: -70 }, 0.07);
+hand(14.6, 0.6, { x: FX(1) + 20, y: 760, rotation: -24, scale: 0.92 });
+tl.to('#hand', { scale: 0.84, duration: 0.1 }, 15.2).to('#hand', { scale: 0.92, duration: 0.2 }, 15.32);
+sayOut('#t2', 15.12, { y: -60 }); sayIn('#t3', 15.35, { y: 70 }, 0.07);
+fcs.forEach((el, i) => {
+  const at = i === 1 ? 15.27 : 15.5 + i * 0.08;
+  tl.to(el.querySelectorAll('.ring,.tag'), { opacity: 1, duration: 0.08 }, at);
+  tl.fromTo(el, { scale: 1 }, { scale: i === 1 ? 1.14 : 0.94, duration: 0.42, ease: 'back.out(2.4)' }, at);
+  if (i !== 1) tl.to(el, { y: 1560, rotation: (i - 1.5) * 26, duration: 0.55, ease: 'power2.in' }, 16.1 + i * 0.07);
+});
+hand(15.75, 0.5, { x: 1250, y: 1400 }, 'power2.in');
+tl.to(fcs[1], { y: -500, rotation: 7, duration: 0.5, ease: 'power2.in' }, 16.15);
+sayOut('#t3', 16.1, { y: -90 });
+
+/* ========== 5. The Bin (16.5 to 19.2) ========== */
+const TH = ['flower1', 'flower4', 'flower3', 'pavement', 'pier3', 'coffee', 'street', 'cove'];
+$('#grid').innerHTML = TH.map((f) => `<div class="th"><img src="assets/${f}.webp"><em>×</em></div>`).join('');
+tl.set('#sheet', { x: 960, y: 1700, rotation: -4, visibility: 'visible', scale: 1, filter: 'blur(0px)', opacity: 1 }, 16.4);
+tl.to('#sheet', { y: 540, rotation: 0, duration: 0.75, ease: 'back.out(1.1)' }, 16.5);
+tl.set('.th', { scale: 0 }, 16.4);
+document.querySelectorAll('.th').forEach((el, i) => tl.fromTo(el, { scale: 0, rotation: i % 2 ? 24 : -24 }, { scale: 1, rotation: 0, duration: 0.42, ease: 'back.out(1.9)' }, 16.95 + i * 0.08));
+const B = { gb: 0 };
+tl.fromTo(B, { gb: 0 }, { gb: 14.8, duration: 1.1, ease: 'power2.out' }, 17.0);
+cam(17.9, 0.8, 1.5, 960, 800);
+hand(18.0, 0.7, { x: 1010, y: 872, rotation: -26, scale: 0.92 });
+tl.to('#hand', { scale: 0.84, duration: 0.1, ease: 'sine.out' }, 18.85).to('#del', { scale: 0.93, duration: 0.1, ease: 'sine.out' }, 18.86);
+tl.to('#del', { scale: 1.05, duration: 0.18, ease: 'power2.out' }, 19.0);
+open('#fBloom', 19.0, 960, 862, 0.55);
+hand(19.1, 0.5, { x: 1300, y: 1600, scale: 0.92 }, 'power2.in');
+cam(19.05, 0.6, 1);
+
+/* ========== 6. The number, its point, and the tree (19.3 to 26) ========== */
+const F = { v: 0 };
+tl.set('#num', { opacity: 0 }, 0);
+tl.fromTo('#num', { opacity: 0, scale: 0.72, filter: 'blur(16px)', y: 0 }, { opacity: 1, scale: 1, filter: 'blur(0px)', y: 0, duration: 0.55, ease: 'power4.out' }, 19.38);
+tl.fromTo(F, { v: 0 }, { v: 14.8, duration: 1.15, ease: 'power3.out' }, 19.42);
+tl.to('#num', { scale: 1.05, duration: 1.1, ease: 'sine.inOut' }, 20.0);
+const GX = 1290, GY = 872;
+let DOT = { x: 700, y: 620 };
+const fallDot = () => {
+  /* the real place of the decimal point, measured once the font is ready */
+  $('#int').style.width = 'auto'; $('#int').textContent = '14'; $('#dec').textContent = '8';
+  $('#int').style.width = $('#int').offsetWidth + 'px';
+  const r = $('#pt'), n = $('#num');
+  const cx = r.offsetLeft + r.offsetWidth / 2, cy = n.offsetTop + n.offsetHeight * 0.795;
+  DOT = { x: 960 + (cx - 960) * 1.05, y: 540 + (cy - 540) * 1.05 };
+  tl.set('#pt', { opacity: 1 }, 0).set('#pt', { opacity: 0 }, 21.3);
+  tl.set('#dot', { visibility: 'hidden' }, 0).set('#dot', { visibility: 'visible', x: DOT.x, y: DOT.y, scale: 1, opacity: 1 }, 21.3);
+  tl.to('#dot', { y: DOT.y - 300, scale: 1.35, duration: 0.3, ease: 'power2.out' }, 21.3);
+  tl.to('#dot', { x: GX, duration: 0.74, ease: 'sine.in' }, 21.3);
+  tl.to('#dot', { y: GY, scaleY: 1.7, duration: 0.44, ease: 'power2.in' }, 21.6);
+  tl.to('#dot', { scaleY: 0.2, scaleX: 1.9, opacity: 0, duration: 0.12, ease: 'power2.out' }, 22.04);
+};
+tl.to(['#int', '#dec', '#unit'], { y: 200, opacity: 0, filter: 'blur(14px)', duration: 0.3, ease: 'power2.in', stagger: 0.04 }, 21.36);
+tl.set(['#int', '#dec', '#unit'], { y: 0, opacity: 1, filter: 'blur(0px)' }, 0);
+tl.fromTo('#garden', { clipPath: `circle(0px at ${GX}px ${GY}px)` }, { clipPath: `circle(2300px at ${GX}px ${GY}px)`, duration: 0.6, ease: 'power2.in' }, 22.02);
+cam(21.6, 0.5, 1.75, GX - 60, 760); cam(22.7, 1.9, 1, 960, 540, 'sine.inOut');
+for (let i = 1; i <= 7; i++) $('#tree').insertAdjacentHTML('beforeend', `<img src="assets/tree${i}.webp">`);
+const trees = [...document.querySelectorAll('#tree img')];
+trees.forEach((el, i) => {
+  const at = i === 0 ? 22.06 : 22.5 + (i - 1) * 0.5;
+  tl.set(el, { visibility: 'hidden' }, 0).set(el, { visibility: 'visible' }, at);
+  tl.fromTo(el, { scaleY: i ? 0.82 : 0.2, scaleX: i ? 1.07 : 0.6 }, { scaleY: 1, scaleX: 1, duration: 0.46, ease: 'elastic.out(1,.55)' }, at);
+  if (i < 6) tl.set(el, { visibility: 'hidden' }, 22.5 + i * 0.5);
+});
+tl.to('#tree', { rotation: 1.2, duration: 0.5, ease: 'sine.inOut' }, 25).to('#tree', { rotation: 0, duration: 0.5, ease: 'sine.inOut' }, 25.5);
+sayIn('#t4', 24.15, { x: -120 }, 0.1);
+sayOut('#t4', 25.85, { x: -140 });
+
+/* ========== 7. It all stays in the phone (26 to 28.6) ========== */
+const K = 1.12, GPX = 1330;
+tl.set('#fSafe', { visibility: 'hidden' }, 0).set('#fSafe', { visibility: 'visible' }, 24);
+const top7 = 540 - 446 * K, left7 = GPX - 206 * K;
+tl.fromTo('#garden', { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: `inset(${top7}px ${W - GPX - 206 * K}px ${H - 540 - 446 * K}px ${left7}px round ${51 * K}px)`, duration: 0.75, ease: 'power3.inOut' }, 26.0);
+tl.to('#tree', { x: GPX - GX, y: 540 + (246 - 446) * K - 930, scale: (212 * K) / 860, duration: 0.75, ease: 'power3.inOut' }, 26.0);
+tl.set('#tree', { x: 0, y: 0, scale: 1, rotation: 0 }, 0);
+gsap.set('#gframe', { scale: K }); gsap.set('#S .phone', { scale: K });
+tl.set('#G', { visibility: 'hidden', x: GPX, y: 540 }, 0).set('#G', { visibility: 'visible' }, 26.5);
+tl.fromTo('#G', { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'power2.out' }, 26.5);
+tl.set('#S', { visibility: 'hidden', x: GPX, y: 540, opacity: 0 }, 0).set('#S', { visibility: 'visible' }, 26.4).to('#S', { opacity: 1, duration: 0.3, ease: 'none' }, 26.45);
+sayIn('#t5', 26.6, { y: 80 }, 0.09);
+cam(26.9, 1.6, 1.045, 1040, 540, 'sine.inOut');
+
+/* ========== 8. The phone folds into the icon (28.4 to 32) ========== */
+sayOut('#t5', 28.3, { x: -160 });
+tl.set('#tile', { visibility: 'hidden' }, 0)
+  .set('#tile', { visibility: 'visible', x: GPX, y: 540, xPercent: -50, yPercent: -50, width: 412 * K, height: 892 * K, borderRadius: 51 * K, rotation: 0 }, 28.5);
+tl.set(['#G', '#S'], { visibility: 'hidden' }, 28.52).set('#garden', { opacity: 1 }, 0).set('#garden', { opacity: 0 }, 28.52); // opacity: the tree pictures carry their own visibility
+tl.set('#green', { opacity: 0 }, 0).to('#green', { opacity: 1, duration: 0.35, ease: 'none' }, 28.5);
+tl.to('#tile', { x: 452, width: 430, height: 430, borderRadius: 97, rotation: -360, duration: 0.85, ease: 'power3.inOut' }, 28.5);
+open('#fEnd', 28.72, 800, 540, 0.6);
+cam(28.5, 0.8, 1);
+tl.set('#art', { visibility: 'hidden' }, 0).set('#art', { visibility: 'visible' }, 29.22);
+tl.fromTo('#art', { x: -420, y: 620, rotation: -24, scale: 1.25 }, { x: 452, y: 540, rotation: 0, scale: 1, duration: 0.5, ease: 'back.out(1.3)' }, 29.22);
+tl.to('#tile', { scale: 1.07, duration: 0.1, ease: 'power2.out' }, 29.5).to('#tile', { scale: 1, duration: 0.45, ease: 'elastic.out(1,.5)' }, 29.6);
+tl.set('#tile', { scale: 1 }, 0);
+tl.set('#word', { yPercent: 130 }, 0).fromTo('#word', { yPercent: 130, rotation: 5 }, { yPercent: 0, rotation: 0, duration: 0.75, ease: 'power4.out' }, 29.62);
+tl.set('#tag', { yPercent: 160 }, 0).fromTo('#tag', { yPercent: 160 }, { yPercent: 0, duration: 0.7, ease: 'power4.out' }, 30.1);
+cam(29.9, 2.1, 1.035, 960, 540, 'sine.inOut');
+tl.set({}, {}, DURATION);
+
+/* ---------- drawn from the timeline's time only ---------- */
+function render() {
+  const t = tl.time();
+  const s = CAM.s;
+  const x = Math.min(0, Math.max(W - W * s, W / 2 - CAM.x * s)), y = Math.min(0, Math.max(H - H * s, H / 2 - CAM.y * s));
+  $('#world').style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  $('#n').textContent = C.full ? 'Storage full' : num(C.v) + ' photos';
+  $('#pill').textContent = `#${String(UI.n).padStart(3, '0')} / 166`;
+  $('#badge').textContent = UI.bin; $('#badge').style.opacity = UI.bin ? 1 : 0;
+  $('#will').textContent = B.gb.toFixed(1);
+  $('#int').textContent = Math.floor(F.v + 0.0001); $('#dec').textContent = Math.floor((F.v * 10 + 0.001) % 10);
+  $('#g1').style.transform = `translate(${200 + 500 * Math.sin(t * 0.5)}px,${-100 + 260 * Math.cos(t * 0.37)}px)`;
+  $('#g2').style.transform = `translate(${1200 + 420 * Math.cos(t * 0.43)}px,${500 + 300 * Math.sin(t * 0.52)}px)`;
+  $('#g3').style.transform = `translate(${700 + 600 * Math.sin(t * 0.31 + 2)}px,${700 + 240 * Math.cos(t * 0.6)}px)`;
+  $('#sun').style.transform = `scale(${1 + 0.05 * Math.sin(t * 1.6)})`;
+  if (Q.has('debug')) { $('#scrub').value = (t / DURATION) * 1000; $('#clock').textContent = t.toFixed(2); }
+}
+const seek = (t) => { tl.time(Math.max(t, 0.001)); render(); }; // above 0 so the starting states apply
+const fit = () => { $('#stage').style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / W, innerHeight / H)})`; };
+addEventListener('resize', fit); fit();
+window.OPENER = { tl, DURATION, W, H, seek, ready: false };
+
+const snd = $('#snd');
+const play = () => { tl.play(0); snd.currentTime = 0; return snd.play(); };
+document.fonts.load('800 200px Gabarito').then(() => document.fonts.ready).then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {})))).then(() => {
+  fallDot();
+  seek(0);
+  OPENER.ready = true;
+  if (Q.has('clean')) return;
+  gsap.ticker.add(render);
+  tl.eventCallback('onComplete', () => void play());
+  /* never starts silently: waits for a click when the browser blocks sound */
+  play().catch(() => { tl.pause(0); addEventListener('pointerdown', () => void play(), { once: true }); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'r') void play();
+    if (e.key === ' ') { if (tl.paused()) { tl.play(); snd.currentTime = tl.time(); void snd.play(); } else { tl.pause(); snd.pause(); } }
+  });
+  if (Q.has('debug')) { $('#ui').classList.add('on'); $('#scrub').oninput = (e) => { tl.pause((e.target.value / 1000) * DURATION); snd.pause(); render(); }; }
+});
+</script>
+</body>
+</html>
