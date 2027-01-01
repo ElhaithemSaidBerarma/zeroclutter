@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FileTile } from '@/components/FileTile';
 import { Icon } from '@/components/Icon';
 import { Image } from '@/components/Image';
+import { useViewer } from '@/components/PhotoViewer';
 import { Text } from '@/components/Text';
 import { getBinItems, markDeleted, restoreFromBin, type BinItem } from '@/db/queries/bin';
 import { isConfirmDelete, isSkipTrash } from '@/db/queries/settings';
@@ -24,6 +25,7 @@ type Notice = Exclude<DeleteResult, 'deleted'> | null;
 export default function BinScreen() {
   const { t } = useTranslation();
   const [binItems, setBinItems] = useState<BinItem[]>([]);
+  const { open, viewer } = useViewer();
   const [busy, setBusy] = useState(false);
   const [skipTrash, setSkipTrashState] = useState(isSkipTrash);
   const [left, setLeft] = useState(deletesLeftToday); // free plan: 150 a day (task 4.1)
@@ -98,6 +100,11 @@ export default function BinScreen() {
           </View>
         )}
       </View>
+      {binItems.length > 0 && (
+        <Text className="-mt-3 px-page-margin pb-3 font-body text-label-sm text-on-surface-variant">
+          {t('viewer.hint')}
+        </Text>
+      )}
 
       {binItems.length === 0 ? (
         <View className="flex-1 items-center justify-center gap-3 px-page-margin">
@@ -115,7 +122,13 @@ export default function BinScreen() {
           className="flex-1"
           contentContainerClassName="gap-2.5 px-page-margin pb-4"
           columnWrapperClassName="gap-2.5"
-          renderItem={({ item }) => <Thumb item={item} onPress={() => restore(item)} />}
+          renderItem={({ item }) => (
+            <Thumb
+              item={item}
+              onPress={() => restore(item)}
+              onLongPress={() => item.path && open({ source: item.source, uri: item.path })}
+            />
+          )}
         />
       )}
 
@@ -139,18 +152,21 @@ export default function BinScreen() {
           </Text>
         </View>
       )}
+      {viewer}
     </SafeAreaView>
   );
 }
 
-function Thumb({ item, onPress }: { item: BinItem; onPress: () => void }) {
+function Thumb({ item, onPress, onLongPress }: { item: BinItem; onPress: () => void; onLongPress: () => void }) {
   const { t } = useTranslation();
   const big = item.sizeBytes >= BIG_BYTES;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t('bin.restoreA11y')}
+      accessibilityHint={t('viewer.hint')}
       onPress={onPress}
+      onLongPress={onLongPress}
       className="aspect-square overflow-hidden rounded-lg border border-outline-variant/50 bg-surface shadow-sm active:opacity-80"
       style={{ width: '31.5%' }}>
       {item.source === 'file' ? (

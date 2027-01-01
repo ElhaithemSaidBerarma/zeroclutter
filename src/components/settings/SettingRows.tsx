@@ -9,7 +9,7 @@ import { Alert, Pressable, Switch, ToastAndroid, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { Text } from '@/components/Text';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import {
   getCardOrder,
   getSkippedFolders,
@@ -27,9 +27,8 @@ import {
   setLeftHanded,
   setSkipTrash,
 } from '@/db/queries/settings';
-import { PRIVACY_URL } from '@/constants/links';
+import { GITHUB_URL, PRIVACY_URL } from '@/constants/links';
 import { FOLDER_GROUPS } from '@/services/files';
-import { rateApp } from '@/services/rate';
 import { useThemeStore } from '@/store/theme';
 import {
   getNotifyTime,
@@ -380,34 +379,61 @@ export function FolderRows() {
   );
 }
 
-/** Task 4.5: privacy policy, rate app, version. */
+/** Kept while the app stays open: after a restart the developer tools are hidden again. */
+let devToolsShown = false;
+const DEV_TAPS = 5;
+
+/** Task 4.5: privacy policy, project page, version. Five taps on the version show the developer tools. */
 export function AboutRows() {
   const { t } = useTranslation();
   const version = Constants.expoConfig?.version ?? '';
+  const [taps, setTaps] = useState(0);
+  const [devTools, setDevTools] = useState(devToolsShown);
+  const tapVersion = () => {
+    if (devTools) return;
+    setTaps(taps + 1);
+    if (taps + 1 < DEV_TAPS) return;
+    devToolsShown = true;
+    setDevTools(true);
+  };
   return (
     <SettingsCard>
       <Pressable
         accessibilityRole="link"
         className="active:opacity-70"
-        onPress={() =>
-          PRIVACY_URL
-            ? void WebBrowser.openBrowserAsync(PRIVACY_URL)
-            : ToastAndroid.show(t('settings.privacySoon'), ToastAndroid.SHORT)
-        }>
+        onPress={() => void WebBrowser.openBrowserAsync(PRIVACY_URL)}>
         <Row icon="shield" title={t('settings.privacy')} subtitle={t('settings.privacyBody')}>
           <Icon name="chevron_right" color="on-surface-variant" mirrorInRTL />
         </Row>
       </Pressable>
       <Divider />
-      <Pressable accessibilityRole="button" className="active:opacity-70" onPress={() => void rateApp()}>
-        <Row icon="star" title={t('settings.rate')}>
+      <Pressable
+        accessibilityRole="link"
+        className="active:opacity-70"
+        onPress={() => void WebBrowser.openBrowserAsync(GITHUB_URL)}>
+        <Row icon="star" title={t('settings.github')} subtitle={t('settings.githubBody')}>
           <Icon name="chevron_right" color="on-surface-variant" mirrorInRTL />
         </Row>
       </Pressable>
       <Divider />
-      <Row icon="info" title={t('settings.version')}>
-        <Text className="font-body text-body-md text-on-surface-variant">{version}</Text>
-      </Row>
+      <Pressable onPress={tapVersion}>
+        <Row icon="info" title={t('settings.version')}>
+          <Text className="font-body text-body-md text-on-surface-variant">{version}</Text>
+        </Row>
+      </Pressable>
+      {devTools && (
+        <>
+          <Divider />
+          <Pressable
+            accessibilityRole="button"
+            className="active:opacity-70"
+            onPress={() => router.push('/dev/tools' as Href)}>
+            <Row icon="tune" title={t('settings.devTools')} subtitle={t('settings.devToolsBody')}>
+              <Icon name="chevron_right" color="on-surface-variant" mirrorInRTL />
+            </Row>
+          </Pressable>
+        </>
+      )}
     </SettingsCard>
   );
 }

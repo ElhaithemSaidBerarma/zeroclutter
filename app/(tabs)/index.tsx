@@ -1,39 +1,22 @@
-import { Link, router, useFocusEffect, type Href } from 'expo-router';
+import { Link, router, useFocusEffect } from 'expo-router';
 import i18n from 'i18next';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, ToastAndroid, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
+import { Image } from '@/components/Image';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Text } from '@/components/Text';
 import { hasAllFilesAccess } from '@/services/files';
-import { ONBOARDING_ROUTE } from '@/constants/routes';
 import { countDecidedInRange, totalBytesFreed } from '@/db/queries/decks';
 import { BUILT_IN_DECKS, cachedDeckStats, refreshDeckStats, type DeckDef, type DeckStats } from '@/services/decks';
 import { countMedia, deckRange, getMediaAccess, monthKey, storageInfo } from '@/services/media';
-import { devSetLeft, setPro } from '@/services/pro';
+import { useIsPro } from '@/services/pro';
 import { loadGarden } from '@/services/garden';
-import { devAgeKeeps } from '@/db/queries/kept';
-import { sendTestCrash } from '@/services/crash';
-import { devTestNotification } from '@/services/notifications';
-import { devTestSmart } from '@/services/smartNotify';
 import { formatBytes, formatDateParts } from '@/utils/format';
 import { deckOpen, deckPress } from '@/services/deckNav';
-
-// Links to unfinished or test screens. Development builds and the owner's preview test APK (eas.json
-// preview: EXPO_PUBLIC_TEST_TOOLS=1) only; never in store builds.
-const TEST_TOOLS = __DEV__ || process.env.EXPO_PUBLIC_TEST_TOOLS === '1';
-const DEV_LINKS = [
-  [ONBOARDING_ROUTE, 'screens.onboarding'],
-  ['/permission', 'screens.permission'],
-  [{ pathname: '/swipe/[deckId]', params: { deckId: 'unsure' } }, 'dev.swipeUnsure'],
-  [{ pathname: '/swipe/[deckId]', params: { deckId: 'videos' } }, 'dev.swipeVideos'],
-  ['/dev/theme', 'dev.openThemeScreen'],
-  ['/dev/swipe-test', 'dev.swipeTest'],
-  ['/dev/file-scan', 'dev.fileScan'],
-] as const satisfies readonly (readonly [Href, string])[];
 
 type ContinueDeck = { deckId: string; title: string; left: number };
 
@@ -97,9 +80,11 @@ export default function HomeScreen() {
       <ScrollView contentContainerClassName="gap-5 px-page-margin pb-6 pt-6">
         <View className="flex-row items-center justify-between gap-3">
           <View className="flex-row items-center gap-2.5">
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-keep shadow-sm">
-              <Icon name="auto_awesome" color="on-keep" />
-            </View>
+            <Image
+              source={require('../../assets/images/splash-icon.png')}
+              transition={0}
+              style={{ width: 40, height: 40 }}
+            />
             <Text className="font-headline text-headline-md text-on-background">{t('app.name')}</Text>
           </View>
           <View className="flex-row items-center gap-2">
@@ -199,41 +184,6 @@ export default function HomeScreen() {
             ))}
           </ScrollView>
         </View>
-
-        {TEST_TOOLS && (
-          <View className="gap-gutter-sm pt-2">
-            <Text className="font-label text-label-sm uppercase text-on-surface-variant">{t('home.devTools')}</Text>
-            {DEV_LINKS.map(([href, label]) => (
-              <Link key={label} href={href} asChild>
-                <Pressable className="min-h-12 justify-center rounded-xl border border-outline-variant bg-surface px-gutter-lg">
-                  <Text className="font-title text-title-md text-on-surface">{t(label)}</Text>
-                </Pressable>
-              </Link>
-            ))}
-            {/* Task 4.1 test switches: no store account yet, so Pro and the limit are set by hand. */}
-            {(
-              [
-                ['dev.proOn', () => setPro(true)],
-                ['dev.proOff', () => setPro(false)],
-                ['dev.leave1', () => devSetLeft(1)],
-                ['dev.ageKeeps', () => devAgeKeeps(62)],
-                ['dev.testNotif', () => void devTestNotification()],
-                ['dev.testSmart', () => void devTestSmart()],
-                ['dev.testCrash', () => sendTestCrash()],
-              ] as const
-            ).map(([label, action]) => (
-              <Pressable
-                key={label}
-                onPress={() => {
-                  action();
-                  ToastAndroid.show(t(label), ToastAndroid.SHORT);
-                }}
-                className="min-h-12 justify-center rounded-xl border border-outline-variant bg-surface px-gutter-lg">
-                <Text className="font-title text-title-md text-on-surface">{t(label)}</Text>
-              </Pressable>
-            ))}
-          </View>
-        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -250,14 +200,15 @@ function StorageTile({ label, value }: { label: string; value: string }) {
 
 function HomeDeckCard({ deck, stats }: { deck: DeckDef; stats?: DeckStats }) {
   const { t } = useTranslation();
-  const onPress = deckPress(deck);
-  const subtitle = !deckOpen(deck)
-    ? t('decks.soon')
+  const pro = useIsPro();
+  const onPress = deckPress(deck, pro);
+  const subtitle = !deckOpen(deck, pro)
+    ? t(deck.kind === 'pro' ? 'decks.unlock' : 'decks.soon')
     : stats
       ? formatBytes(stats.bytes)
       : deck.kind === 'files' && !hasAllFilesAccess()
         ? t('decks.allowFiles')
-        : t('decks.counting');
+        : t(deck.id === 'duplicates' ? 'decks.tapToCheck' : 'decks.counting');
   return (
     <Pressable
       disabled={!onPress}

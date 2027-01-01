@@ -1,6 +1,6 @@
 // Duplicates (task 6.5). No mockup for this screen: built from the Original design system. Each group of
 // look-alike photos suggests keeping the best one (sharpest, then biggest); the user taps photos to choose
-// which ones go to the Bin (owner, 2026-12-29). Binned photos are only QUEUED (deletion safety).
+// which ones go to the Bin (owner, 2026-12-29) and holds one to see it full screen (2027-01-01). Binned photos are only QUEUED (deletion safety).
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Image } from '@/components/Image';
+import { useViewer, type ViewerItem } from '@/components/PhotoViewer';
 import { Text } from '@/components/Text';
 import { recordDecision } from '@/db/queries/decisions';
 import { findItemByPlatformId, upsertItem } from '@/db/queries/items';
@@ -39,6 +40,7 @@ const itemIdOf = (p: ScoredItem) =>
 export default function DuplicatesScreen() {
   const { t } = useTranslation();
   const [groups, setGroups] = useState<DuplicateGroup[] | null>(null);
+  const { open, viewer } = useViewer();
   const [progress, setProgress] = useState({ done: 0, total: 0, running: false });
   // The screen draws first; the groups come right after (building them can take a moment).
   const reload = useCallback(() => {
@@ -59,6 +61,8 @@ export default function DuplicatesScreen() {
       setProgress(p);
       if ((!p.running && p.done !== last) || p.done - last >= 500) {
         last = p.done;
+        // Nothing shown yet: keep "loading" until the new groups are in, not "none found".
+        setGroups((list) => (list?.length ? list : null));
         reload();
       }
     });
@@ -126,13 +130,22 @@ export default function DuplicatesScreen() {
             </View>
           )
         }
-        renderItem={({ item }) => <GroupCard group={item} onApply={(toBin) => apply(item, toBin)} />}
+        renderItem={({ item }) => <GroupCard group={item} onApply={(toBin) => apply(item, toBin)} onView={open} />}
       />
+      {viewer}
     </SafeAreaView>
   );
 }
 
-function GroupCard({ group, onApply }: { group: DuplicateGroup; onApply: (toBin: Set<string>) => void }) {
+function GroupCard({
+  group,
+  onApply,
+  onView,
+}: {
+  group: DuplicateGroup;
+  onApply: (toBin: Set<string>) => void;
+  onView: (item: ViewerItem) => void;
+}) {
   const { t } = useTranslation();
   // Suggested: keep the best one, bin the others. Each tap switches a photo between Keep and Bin.
   const [toBin, setToBin] = useState(
@@ -164,7 +177,9 @@ function GroupCard({ group, onApply }: { group: DuplicateGroup; onApply: (toBin:
               accessibilityRole="checkbox"
               accessibilityState={{ checked: binned }}
               accessibilityLabel={binned ? t('dupes.bin') : t('dupes.keep')}
+              accessibilityHint={t('viewer.hint')}
               onPress={() => toggle(p.platformId)}
+              onLongPress={() => onView({ source: 'photo', uri: p.uri })}
               className={`overflow-hidden rounded-lg border-2 ${binned ? 'border-delete' : 'border-keep'}`}>
               <Image
                 source={{ uri: p.uri }}

@@ -40,7 +40,7 @@ export default ({ config }: ConfigContext): ExpoConfig =>
     name: APP_NAME,
     slug: APP_SLUG,
     scheme: APP_SCHEME,
-    version: '0.1.0',
+    version: '1.0.0',
     orientation: 'portrait',
     icon: './assets/images/icon.png',
     userInterfaceStyle: 'light',
@@ -78,7 +78,7 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       [
         'expo-splash-screen',
         {
-          backgroundColor: '#FFFFFF',
+          backgroundColor: '#F7F8FA', // theme background, so the opening screen follows without a jump
           image: './assets/images/splash-icon.png',
           imageWidth: 120,
         },

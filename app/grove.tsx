@@ -26,8 +26,8 @@ export default function GroveScreen() {
         data={trees}
         numColumns={3}
         keyExtractor={(tr) => String(tr.id)}
-        columnWrapperClassName="gap-3"
-        contentContainerClassName="gap-3 px-page-margin pb-8 pt-6"
+        columnWrapperClassName="gap-2.5"
+        contentContainerClassName="gap-2.5 px-page-margin pb-8 pt-6"
         ListHeaderComponent={
           <View className="gap-4 pb-2">
             <View className="flex-row items-center gap-3">
@@ -63,7 +63,8 @@ export default function GroveScreen() {
           return (
             <Animated.View
               entering={reduceMotion ? undefined : FadeInUp.delay(Math.min(index, 12) * 40)}
-              className="flex-1 items-center gap-2 rounded-xl border border-outline-variant/50 bg-surface p-3 shadow-sm">
+              style={{ width: '31.5%' }}
+              className="items-center gap-2 rounded-xl border border-outline-variant/50 bg-surface p-3 shadow-sm">
               <Image
                 source={ok ? TREE_STAGES[6] : TREE_DRIED}
                 style={{ width: 72, height: 72, borderRadius: 36 }}

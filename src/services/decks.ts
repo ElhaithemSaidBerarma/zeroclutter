@@ -11,7 +11,7 @@ import { getCardOrder, getSetting, setSetting } from '@/db/queries/settings';
 import type { ColorToken } from '@/theme/tokens';
 import { orderItems, type CardOrder } from '@/utils/cardOrder';
 
-import { blurryItems, duplicateGroups, duplicatesCached } from './photoScores';
+import { blurryItems, duplicateGroups, duplicatesCached, scoringDone } from './photoScores';
 import { isSizeKnown, rememberSize, saveSizes, sizeOf } from './sizeCache';
 import {
   deckRange,
@@ -40,8 +40,7 @@ export type DeckDef = {
     | 'decks.audio'
     | 'decks.random'
     | 'decks.duplicates'
-    | 'decks.blurry'
-    | 'decks.docPhotos';
+    | 'decks.blurry';
   icon: IconName;
   tint: string;
   iconColor: ColorToken;
@@ -147,16 +146,6 @@ export const BUILT_IN_DECKS: DeckDef[] = [
     iconColor: 'on-primary-container',
     bar: 'bg-keep',
     kind: 'media',
-    wide: true,
-  },
-  {
-    id: 'doc-photos',
-    label: 'decks.docPhotos',
-    icon: 'document_scanner',
-    tint: 'bg-surface-container',
-    iconColor: 'on-surface',
-    bar: 'bg-unsure',
-    kind: 'pro',
     wide: true,
   },
 ];
@@ -478,6 +467,7 @@ async function statsFor(deck: DeckDef, allPhotos: MediaItem[]): Promise<DeckStat
   if (deck.id === 'blurry') {
     const decided = decidedSet();
     const list = blurryItems().filter((p) => !decided.has(p.platformId));
+    if (!list.length && !scoringDone()) return null; // still checking: no "0 items" yet
     return { count: list.length, bytes: list.reduce((s, p) => s + p.sizeBytes, 0), reviewed: 0 };
   }
   if (deck.id === 'duplicates') {
@@ -523,6 +513,17 @@ export function refreshDeckStats(onUpdate?: StatsListener, minAgeMs = 30_000): (
   return () => {
     if (onUpdate) listeners.delete(onUpdate);
   };
+}
+
+/** Duplicates and Blurry numbers only. Cheap: Blurry is one query, Duplicates uses groups that are ready. */
+export async function refreshScoredDecks(): Promise<void> {
+  const stats = { ...cachedDeckStats() };
+  for (const deck of BUILT_IN_DECKS) {
+    const result = deck.kind === 'pro' ? await statsFor(deck, []) : null;
+    if (result) stats[deck.id] = result;
+  }
+  setSetting(STATS_KEY, JSON.stringify(stats));
+  listeners.forEach((listener) => listener({ ...stats }, null));
 }
 
 async function runRefresh(): Promise<void> {

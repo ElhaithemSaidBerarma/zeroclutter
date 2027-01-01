@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "ZeroClutter"
+    "name": "ZeroClutter",
+    "tagline": "Swipe to clean your phone. 100% private."
   },
   "language": {
     "title": "Language",
@@ -50,10 +51,17 @@
     "ageKeeps": "Kept: make all keeps 2 months old",
     "testNotif": "Notification in 10 s (test)",
     "testCrash": "Send test crash to Sentry",
-    "testSmart": "Run smart check"
+    "testSmart": "Run smart check",
+    "title": "Developer tools",
+    "screens": "Screens",
+    "restartApp": "Restart the app (opening screen)",
+    "testError": "Show the error screen"
   },
   "errors": {
-    "databaseTitle": "Couldn't open your data"
+    "databaseTitle": "Couldn't open your data",
+    "crashTitle": "Something went wrong",
+    "crashBody": "Your photos and files are safe. Restart the app to continue.",
+    "restart": "Restart the app"
   },
   "tabs": {
     "home": "Home",
@@ -117,6 +125,7 @@
     "unsureAction": "Unsure",
     "undo": "Undo last swipe",
     "openBin": "Review bin, {{count}} items",
+    "openBin_one": "Review bin, {{count}} item",
     "doneTitle": "All done here",
     "doneBody": "You've seen everything in this deck.",
     "back": "Back",
@@ -139,6 +148,7 @@
     "willFree": "{{size}} will be freed",
     "tapToRestore": "Tap to restore",
     "deleteCount": "Delete {{count}} items",
+    "deleteCount_one": "Delete {{count}} item",
     "trashNote": "Goes to system trash for 30 days",
     "emptyTitle": "The bin is empty",
     "emptyBody": "Photos you swipe left wait here until you delete them.",
@@ -148,6 +158,7 @@
     "failed": "Couldn’t delete. Everything is still in the bin.",
     "fileThumb": "File",
     "confirmFilesTitle": "Delete {{count}} files?",
+    "confirmFilesTitle_one": "Delete {{count}} file?",
     "confirmFilesBody": "They go to the phone’s trash when Android allows it. Otherwise they are deleted for good.",
     "confirmCancel": "Cancel",
     "confirmDelete": "Delete",
@@ -155,12 +166,14 @@
     "skipTrashNote": "“Skip the trash” is on: these are deleted for good and the space comes back right away.",
     "confirmFilesForGood": "They will be deleted for good. This can’t be undone.",
     "confirmAllTitle": "Delete {{count}} items ({{size}})?",
+    "confirmAllTitle_one": "Delete {{count}} item ({{size}})?",
     "confirmAllBody": "They go to the phone’s trash, where you can still restore them for a while.",
     "confirmAllForGood": "They are deleted for good. This can’t be undone."
   },
   "success": {
     "freed": "{{size}} freed",
     "movedToTrash": "{{count}} items moved to system trash.",
+    "movedToTrash_one": "{{count}} item moved to system trash.",
     "photos": "Photos",
     "videos": "Videos",
     "files": "Files",
@@ -179,8 +192,7 @@
     "seeAll": "See all",
     "pro": "PRO",
     "settings": "Settings",
-    "devTools": "Developer tools",
-    "streak": "Streak (coming soon)",
+    "streak": "Streak",
     "streakPlaceholder": "–"
   },
   "decks": {
@@ -188,10 +200,12 @@
     "subtitle": "Pick a smart stack to clean",
     "pro": "PRO",
     "itemsSize": "{{count}} items · {{size}}",
+    "itemsSize_one": "{{count}} item · {{size}}",
     "counting": "Counting…",
     "soon": "Coming soon",
     "byMonth": "By month",
     "monthCount": "{{count}} photos",
+    "monthCount_one": "{{count}} photo",
     "allPhotos": "All photos",
     "screenshots": "Screenshots",
     "bigVideos": "Big videos",
@@ -200,10 +214,11 @@
     "files": "Files",
     "duplicates": "Duplicates",
     "blurry": "Blurry",
-    "docPhotos": "Doc photos",
     "allowFiles": "Tap to allow access",
     "audio": "Music & voice notes",
-    "random": "Random mix"
+    "random": "Random mix",
+    "unlock": "Unlock with Pro",
+    "tapToCheck": "Tap to check"
   },
   "filesAccess": {
     "title": "Find big forgotten files",
@@ -219,12 +234,16 @@
   },
   "files": {
     "untouchedDays": "untouched {{count}} days",
+    "untouchedDays_one": "untouched {{count}} day",
     "untouchedMonths": "untouched {{count}} months",
+    "untouchedMonths_one": "untouched {{count}} month",
     "untouchedYears": "untouched {{count}} years",
+    "untouchedYears_one": "untouched {{count}} year",
     "from": "from {{app}}",
     "open": "Open",
     "pages": "{{count}} pages",
-    "openFailed": "Opening files comes with the next app update.",
+    "pages_one": "{{count}} page",
+    "openFailed": "No app on this phone can open this file.",
     "all": "All",
     "pdf": "PDF",
     "apk": "APK",
@@ -236,6 +255,7 @@
     "version": "Version {{version}}",
     "installed": "Already installed",
     "zipCount": "{{count}} files inside",
+    "zipCount_one": "{{count}} file inside",
     "zipMore": "+{{count}} more",
     "play": "Play",
     "pause": "Pause",
@@ -249,9 +269,11 @@
     "scannedMinutes": "scanned {{count}} min ago",
     "scannedHours": "scanned {{count}} h ago",
     "scannedDays": "scanned {{count}} days ago",
+    "scannedDays_one": "scanned {{count}} day ago",
     "updating": "updating…",
     "rescan": "Scan again",
     "scanning": "Scanning… {{count}} files",
+    "scanning_one": "Scanning… {{count}} file",
     "scanHint": "You can leave this screen, the scan keeps going.",
     "appsSystem": "Apps & system",
     "appsBody": "Apps, their data and Android itself. ZeroClutter can’t look inside; clear app data from the phone’s Settings.",
@@ -312,9 +334,11 @@
     "about": "About",
     "privacy": "Privacy policy",
     "privacyBody": "Everything stays on your phone",
-    "privacySoon": "The privacy page comes with the store release.",
-    "rate": "Rate the app",
-    "version": "Version"
+    "version": "Version",
+    "github": "Project on GitHub",
+    "githubBody": "Source code and website",
+    "devTools": "Developer tools",
+    "devToolsBody": "Test buttons and screens"
   },
   "paywall": {
     "title": "ZeroClutter Pro",
@@ -322,9 +346,8 @@
     "limitBody": "You’ve used today’s 150 free deletes. Go Pro for unlimited, or come back tomorrow.",
     "youArePro": "You’re Pro. Thanks for supporting ZeroClutter!",
     "unlimited": "Unlimited daily deletes",
-    "smartDecks": "Duplicates, Blurry & Doc photos",
+    "smartDecks": "Duplicates and Blurry photos",
     "noAds": "No ads",
-    "widget": "Home screen storage widget",
     "lifetime": "Lifetime - one payment",
     "lifetimeBody": "Pay once, own Pro forever",
     "yearly": "Yearly",
@@ -345,11 +368,16 @@
     "watchAd": "Watch an ad: +150 deletes today",
     "adThanks": "+150 deletes added for today",
     "adFailedTitle": "No ad right now",
-    "adFailedBody": "Check your internet and try again in a moment."
+    "adFailedBody": "Check your internet and try again in a moment.",
+    "tryDemo": "Try Pro free (demo)",
+    "demoNote": "This is a demo: nothing is charged.",
+    "demoOn": "Pro is on. Enjoy!",
+    "demoOff": "Turn off Pro"
   },
   "kept": {
     "title": "Kept items",
     "summary": "{{count}} items · {{size}}",
+    "summary_one": "{{count}} item · {{size}}",
     "settingsBody": "Everything you swiped right",
     "filter": {
       "all": "All",
@@ -403,6 +431,7 @@
     "water": "Water her now",
     "revive": "Clean {{goal}} items to revive her",
     "wiltingChip": "{{count}} days missed · Zitouna is wilting",
+    "wiltingChip_one": "{{count}} day missed · Zitouna is wilting",
     "save": "Save Zitouna",
     "useFreeze": "Use a streak freeze",
     "adFreeze": "Watch an ad for a streak freeze",
@@ -412,6 +441,7 @@
     "grove": "Your grove",
     "groveEmpty": "Grow Zitouna to stage 7 to plant your first tree here.",
     "weeds": "{{count}} new photos since your last clean",
+    "weeds_one": "{{count}} new photo since your last clean",
     "seeAll": "See all",
     "groveTitle": "Your grove",
     "groveGrown": "{{count}} grown",
@@ -454,6 +484,7 @@
     "failed": "Sharing isn’t available right now.",
     "iFreed": "I just freed",
     "items": "{{count}} items cleaned with a swipe",
+    "items_one": "{{count}} item cleaned with a swipe",
     "streak": "{{count}}-day streak",
     "tagline": "Swipe your phone clean.",
     "private": "100% on my phone, nothing uploaded."
@@ -469,11 +500,15 @@
     "keepOne": "Keep 1, bin {{count}} ({{size}})",
     "binned": "{{count}} moved to the Bin",
     "loading": "Finding look-alikes…",
-    "tapHint": "Tap a photo to switch it between Keep and Bin.",
+    "tapHint": "Tap a photo to switch it between Keep and Bin. Hold it to see it full screen.",
     "bin": "Bin",
     "binSelected": "Move {{count}} to the Bin ({{size}})",
     "keepAll": "Keep all",
     "keptAll": "Kept all",
     "allBinned": "Every photo of this group is set to Bin."
+  },
+  "viewer": {
+    "close": "Close",
+    "hint": "Hold to see it full screen"
   }
 }

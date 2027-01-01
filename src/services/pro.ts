@@ -1,8 +1,9 @@
 // Pro status and the free daily delete limit (task 4.1). Pro is stored on the phone so the app works
 // offline. Real purchases go through RevenueCat (react-native-purchases), added once the owner has a
-// Google Play developer account; until then buying reports 'unavailable'.
+// Google Play developer account; until then the paywall offers a free demo of Pro (owner, 2027-01-01).
 import { getSetting, setSetting } from '@/db/queries/settings';
 import { Directory, File } from 'expo-file-system';
+import { useSyncExternalStore } from 'react';
 
 import { hasAllFilesAccess } from '@/services/files';
 import { storageRoot } from '@/services/storageMap';
@@ -18,7 +19,18 @@ export type PurchaseResult = 'purchased' | 'cancelled' | 'failed' | 'unavailable
 export const PLAN_PRICES: Record<ProPlan, string> = { lifetime: '$9.99', yearly: '$14.99' };
 
 export const isPro = () => getSetting(PRO) === '1';
-export const setPro = (on: boolean) => setSetting(PRO, on ? '1' : '0');
+export const setPro = (on: boolean) => {
+  setSetting(PRO, on ? '1' : '0');
+  for (const listener of proListeners) listener();
+};
+
+const proListeners = new Set<() => void>();
+const onProChange = (listener: () => void) => {
+  proListeners.add(listener);
+  return () => void proListeners.delete(listener);
+};
+/** Pro status for screens: they redraw as soon as it changes. */
+export const useIsPro = () => useSyncExternalStore(onProChange, isPro);
 
 /** Store connection lands with the Play developer account (see docs/tasks/phase-4). */
 export const purchasesAvailable = () => false;

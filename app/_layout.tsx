@@ -3,19 +3,21 @@ import '@/i18n';
 
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { CrashScreen } from '@/components/CrashScreen';
+import { LAUNCH_MS, LaunchScreen } from '@/components/LaunchScreen';
 import { Text } from '@/components/Text';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations';
 import { incrementSetting } from '@/db/queries/settings';
-import { initCrashReports } from '@/services/crash';
+import { initCrashReports, reportError } from '@/services/crash';
 import { isNotifyOn, listenToNotifications, rescheduleNotifications } from '@/services/notifications';
 import { checkSmartIfDue } from '@/services/smartNotify';
 import { syncBackgroundTask } from '@/tasks/background';
@@ -74,27 +76,46 @@ function ThemedStack() {
   );
 }
 
+/** Any error while drawing a screen lands here instead of closing the app (owner, 2027-01-01). */
+export function ErrorBoundary({ error }: ErrorBoundaryProps) {
+  useEffect(() => {
+    reportError(error);
+    void SplashScreen.hideAsync();
+  }, [error]);
+  return (
+    <ThemeProvider>
+      <CrashScreen message={error.message} />
+    </ThemeProvider>
+  );
+}
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
   // Creates or upgrades the database on every start; already-applied migrations are skipped.
   const migration = useMigrations(db, migrations);
-  const dbDone = migration.success || !!migration.error;
-  const ready = (fontsLoaded || !!fontError) && dbDone;
+  const fontsDone = fontsLoaded || !!fontError;
+  // The opening screen covers the app while it loads, and stays long enough to be read.
+  const [launching, setLaunching] = useState(true);
 
   useEffect(() => {
     if (migration.success) incrementSetting('dev.launchCount');
   }, [migration.success]);
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
-  }, [ready]);
+    if (!fontsDone) return;
+    const timer = setTimeout(() => setLaunching(false), LAUNCH_MS);
+    return () => clearTimeout(timer);
+  }, [fontsDone]);
 
-  if (!ready) return null;
+  if (!fontsDone) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
-        {migration.error ? <DatabaseError message={migration.error.message} /> : <ThemedStack />}
+        {migration.error ? <DatabaseError message={migration.error.message} /> : migration.success && <ThemedStack />}
+        {(launching || (!migration.success && !migration.error)) && (
+          <LaunchScreen onReady={() => void SplashScreen.hideAsync()} />
+        )}
       </ThemeProvider>
     </GestureHandlerRootView>
   );

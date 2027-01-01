@@ -2,14 +2,14 @@
 import { router } from 'expo-router';
 
 import type { DeckDef } from './decks';
-import { isPro } from './pro';
 
 export const openSwipeDeck = (deckId: string) => router.push({ pathname: '/swipe/[deckId]', params: { deckId } });
 
-export function deckPress(deck: DeckDef): (() => void) | undefined {
+/** `pro` comes from useIsPro(), so a deck unlocks on screen the moment Pro is turned on. */
+export function deckPress(deck: DeckDef, pro: boolean): (() => void) | undefined {
   if (deck.kind === 'soon') return undefined;
   if (deck.kind === 'pro') {
-    if (!deck.ready || !isPro()) return () => router.push('/paywall');
+    if (!deck.ready || !pro) return () => router.push('/paywall');
     if (deck.id === 'duplicates') return () => router.push('/duplicates');
     return () => openSwipeDeck(deck.id);
   }
@@ -17,4 +17,5 @@ export function deckPress(deck: DeckDef): (() => void) | undefined {
 }
 
 /** A Pro deck the user can open right now (shows counts instead of "soon"). */
-export const deckOpen = (deck: DeckDef) => deck.kind !== 'soon' && (deck.kind !== 'pro' || (!!deck.ready && isPro()));
+export const deckOpen = (deck: DeckDef, pro: boolean) =>
+  deck.kind !== 'soon' && (deck.kind !== 'pro' || (!!deck.ready && pro));

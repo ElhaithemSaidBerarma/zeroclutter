@@ -39,6 +39,11 @@ export function initCrashReports() {
   on = true;
 }
 
+/** An error caught by the error screen (it would otherwise never be reported). Scrubbed like every event. */
+export function reportError(error: Error) {
+  if (Sentry && on) Sentry.captureException(error);
+}
+
 /** Dev switch: sends a test error whose message holds a fake path and file name (they must arrive scrubbed). */
 export function sendTestCrash(): boolean {
   if (!Sentry || !on) return false;

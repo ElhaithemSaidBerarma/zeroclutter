@@ -13,6 +13,8 @@ const fromEntries = (keys, fn) => Object.fromEntries(keys.map((k) => [k, fn(k)])
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  // The app switches themes with CSS variables, not dark: classes; only the browser preview needs this.
+  darkMode: process.env.WEB_PREVIEW === '1' ? 'class' : 'media',
   content: ['./app/**/*.{js,jsx,ts,tsx}', './src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {

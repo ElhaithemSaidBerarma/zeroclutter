@@ -1,5 +1,5 @@
 // Kept items (task 4.8, owner 2026-12-23). Not in Stitch: same grid and tiles as review_bin.
-// Tap an item: "Review again" (back into its deck) or "Move to Bin".
+// Tap an item: "Review again" (back into its deck) or "Move to Bin". Hold it to see it full screen.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FileTile } from '@/components/FileTile';
 import { Icon } from '@/components/Icon';
 import { Image } from '@/components/Image';
+import { useViewer } from '@/components/PhotoViewer';
 import { Text } from '@/components/Text';
 import { recordDecision } from '@/db/queries/decisions';
 import { getKeptItems, reviewAgain, type KeptItem } from '@/db/queries/kept';
@@ -21,6 +22,7 @@ export default function KeptScreen() {
   const { t } = useTranslation();
   const [all, setAll] = useState<KeptItem[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
+  const { open, viewer } = useViewer();
 
   const reload = useCallback(() => setAll(getKeptItems()), []);
   useFocusEffect(reload);
@@ -66,6 +68,9 @@ export default function KeptScreen() {
             <Text className="font-label text-label-sm text-on-surface-variant">
               {t('kept.summary', { count: shown.length, size: formatBytes(bytes) })}
             </Text>
+            {shown.length > 0 && (
+              <Text className="font-body text-label-sm text-on-surface-variant">{t('viewer.hint')}</Text>
+            )}
           </View>
         </View>
         <View accessibilityRole="tablist" className="flex-row flex-wrap gap-2">
@@ -103,20 +108,29 @@ export default function KeptScreen() {
           className="flex-1"
           contentContainerClassName="gap-2.5 px-page-margin pb-6"
           columnWrapperClassName="gap-2.5"
-          renderItem={({ item }) => <Tile item={item} onPress={() => ask(item)} />}
+          renderItem={({ item }) => (
+            <Tile
+              item={item}
+              onPress={() => ask(item)}
+              onLongPress={() => item.path && open({ source: item.source, uri: item.path })}
+            />
+          )}
         />
       )}
+      {viewer}
     </SafeAreaView>
   );
 }
 
-function Tile({ item, onPress }: { item: KeptItem; onPress: () => void }) {
+function Tile({ item, onPress, onLongPress }: { item: KeptItem; onPress: () => void; onLongPress: () => void }) {
   const { t } = useTranslation();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t('kept.askTitle')}
+      accessibilityHint={t('viewer.hint')}
       onPress={onPress}
+      onLongPress={onLongPress}
       className="aspect-square overflow-hidden rounded-lg border border-outline-variant/50 bg-surface shadow-sm active:opacity-80"
       style={{ width: '31.5%' }}>
       {item.source === 'file' ? (

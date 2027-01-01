@@ -48,6 +48,12 @@ export function startScoring(): Promise<void> {
   return running;
 }
 
+/** Every photo has been checked (the Blurry count is final). */
+export const scoringDone = () => {
+  const p = scoreProgress(v2());
+  return p.total > 0 && p.done >= p.total;
+};
+
 export const stopScoring = () => {
   stopAsked = true;
 };

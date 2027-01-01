@@ -1,6 +1,7 @@
 // Ported from design/theme-1-original/.../paywall/code.html. Prices follow D8 ($9.99 lifetime,
 // $14.99/year; the mockup's $24.99 is outdated). Opened from Pro decks and when the free daily delete
-// limit is reached (?reason=limit). Buying needs RevenueCat, which waits for the Play developer account.
+// limit is reached (?reason=limit). Without a store account there is nothing to buy, so the main button
+// turns Pro on for free as a demo (owner, 2027-01-01); the real purchase code stays ready behind it.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,22 +14,26 @@ import { Text } from '@/components/Text';
 import { adsAvailable, lastAdError, showRewardedAd } from '@/services/ads';
 import {
   grantAdBonus,
-  isPro,
   PLAN_PRICES,
   purchase,
+  purchasesAvailable,
   restorePurchases,
+  setPro,
+  useIsPro,
   type ProPlan,
   type PurchaseResult,
 } from '@/services/pro';
+import { startScoring, stopScoring } from '@/services/photoScores';
 
-const BENEFITS = ['paywall.unlimited', 'paywall.smartDecks', 'paywall.noAds', 'paywall.widget'] as const;
+const BENEFITS = ['paywall.unlimited', 'paywall.smartDecks', 'paywall.noAds'] as const;
 
 export default function PaywallScreen() {
   const { t } = useTranslation();
   const { reason } = useLocalSearchParams<{ reason?: string }>();
   const [plan, setPlan] = useState<ProPlan>('lifetime');
   const [busy, setBusy] = useState(false);
-  const pro = isPro();
+  const pro = useIsPro();
+  const demo = !purchasesAvailable();
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -43,6 +48,15 @@ export default function PaywallScreen() {
     const result = await action();
     setBusy(false);
     report(result);
+  };
+
+  const toggleDemo = (on: boolean) => {
+    setPro(on);
+    if (on) {
+      void startScoring(); // Duplicates / Blurry need the photos checked once
+      ToastAndroid.show(t('paywall.demoOn'), ToastAndroid.SHORT);
+    } else stopScoring();
+    close();
   };
 
   const watchAd = async () => {
@@ -119,7 +133,14 @@ export default function PaywallScreen() {
       </ScrollView>
 
       <View className="gap-2 border-t border-outline-variant/40 bg-background px-page-margin pb-2 pt-3">
-        {!pro && (
+        {demo && !pro && (
+          <>
+            <Button label={t('paywall.tryDemo')} onPress={() => toggleDemo(true)} />
+            <Text className="text-center font-body text-label-sm text-on-surface-variant">{t('paywall.demoNote')}</Text>
+          </>
+        )}
+        {demo && pro && <Button variant="secondary" label={t('paywall.demoOff')} onPress={() => toggleDemo(false)} />}
+        {!demo && !pro && (
           <Button
             label={t(plan === 'lifetime' ? 'paywall.continueLifetime' : 'paywall.continueYearly')}
             disabled={busy}
@@ -137,14 +158,18 @@ export default function PaywallScreen() {
           />
         )}
         <View className="flex-row items-center justify-center gap-6">
-          <Pressable
-            disabled={busy}
-            onPress={() => void run(restorePurchases)}
-            className="min-h-12 justify-center px-2">
-            <Text className="font-label text-label-sm text-on-surface-variant">{t('paywall.restore')}</Text>
-          </Pressable>
+          {!demo && (
+            <Pressable
+              disabled={busy}
+              onPress={() => void run(restorePurchases)}
+              className="min-h-12 justify-center px-2">
+              <Text className="font-label text-label-sm text-on-surface-variant">{t('paywall.restore')}</Text>
+            </Pressable>
+          )}
           <Pressable onPress={close} className="min-h-12 justify-center px-2">
-            <Text className="font-label text-label-sm text-on-surface-variant">{t('paywall.notNow')}</Text>
+            <Text className="font-label text-label-sm text-on-surface-variant">
+              {t(pro ? 'paywall.close' : 'paywall.notNow')}
+            </Text>
           </Pressable>
         </View>
       </View>
