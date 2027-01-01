@@ -185,6 +185,22 @@
     requestAnimationFrame(lean);
   }
 
+  // Promo: one big button until it starts, then the browser's own controls.
+  const promo = document.getElementById('promo');
+  const promoPlay = document.getElementById('promo-play');
+  promo.controls = false;
+  promoPlay.onclick = () => {
+    promo.controls = true;
+    promoPlay.hidden = true;
+    promo.focus({ preventScroll: true });
+    void promo.play();
+  };
+  promo.onended = () => {
+    promo.controls = false;
+    promoPlay.hidden = false;
+    promo.load(); // back to the first picture
+  };
+
   // The recording plays only while it is on screen; with reduced motion it waits for the play button.
   const film = document.getElementById('film');
   if (calm) film.controls = true;

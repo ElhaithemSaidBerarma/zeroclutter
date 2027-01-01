@@ -16,6 +16,10 @@
 </p>
 
 <p align="center">
+  <a href="https://elhaithemsaidberarma.github.io/zeroclutter/#promo"><img src="docs/site/img/promo.webp" width="820" alt="Watch the 32-second promo video"></a>
+</p>
+
+<p align="center">
   <img src="docs/site/img/home.webp" width="200" alt="Home">
   <img src="docs/site/img/swipe.webp" width="200" alt="Swiping a photo to the Bin">
   <img src="docs/site/img/dupes.webp" width="200" alt="Duplicates">
