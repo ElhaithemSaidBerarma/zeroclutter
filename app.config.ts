@@ -51,7 +51,7 @@ export default ({ config }: ConfigContext): ExpoConfig =>
     android: {
       package: APP_ID,
       adaptiveIcon: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: '#16A15C',
         foregroundImage: './assets/images/android-icon-foreground.png',
         backgroundImage: './assets/images/android-icon-background.png',
         monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -80,7 +80,7 @@ export default ({ config }: ConfigContext): ExpoConfig =>
         {
           backgroundColor: '#FFFFFF',
           image: './assets/images/splash-icon.png',
-          imageWidth: 76,
+          imageWidth: 120,
         },
       ],
       [
